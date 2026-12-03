@@ -3,12 +3,13 @@
   import { addDays, dayOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
-  import { targetStatus, targetsOn } from '../domain/targets';
+  import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
   import { formatDay, formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import MealEditor from './MealEditor.svelte';
+  import NutrientTotals from './NutrientTotals.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
 
   let {
@@ -144,32 +145,7 @@
 
     {#if totals}
       <h3>{t('totals')}</h3>
-      <dl>
-        {#each trackedNutrients as key (key)}
-          {@const total = totals.total[key] ?? 0}
-          {@const target = targets[key]}
-          <dt>{nutrientName(key)}</dt>
-          <dd>
-            {formatNumber(total)} {nutrientCatalog[key].unit}
-            {#if target}
-              {@const status = targetStatus(total, target)}
-              <span class="target {status}">
-                {#if target.min === undefined}
-                  ≤ {formatNumber(target.max ?? 0)}
-                {:else if target.max === undefined}
-                  ≥ {formatNumber(target.min)}
-                {:else}
-                  {formatNumber(target.min)}–{formatNumber(target.max)}
-                {/if}
-                {nutrientCatalog[key].unit} · {t(status)}
-              </span>
-            {/if}
-            {#if totals.missing[key]}
-              <span class="incomplete">{t('incomplete')} ({t('entriesWithoutValue')}: {totals.missing[key]})</span>
-            {/if}
-          </dd>
-        {/each}
-      </dl>
+      <NutrientTotals {totals} {trackedNutrients} {targets} missingLabel={t('entriesWithoutValue')} />
     {/if}
   </main>
 {/if}
@@ -252,38 +228,9 @@
     gap: 0.75rem;
   }
 
-  dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 1rem;
-  }
-
-  dd {
-    margin: 0;
-    text-align: end;
-  }
-
   .muted,
-  .empty,
-  .incomplete {
+  .empty {
     color: var(--muted);
-  }
-
-  .target {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--accent);
-  }
-
-  .target.below,
-  .target.above {
-    color: var(--missing);
-    font-weight: bold;
-  }
-
-  .incomplete {
-    display: block;
-    font-size: 0.85rem;
   }
 
   .empty {

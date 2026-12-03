@@ -2,12 +2,13 @@
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
   import type { Food } from '../domain/foods';
-  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import type { NutrientKey } from '../domain/nutrients';
   import { nutrientsPerServing, wouldCycle, type Ingredient, type Recipe } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
-  import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
+  import { t } from '../i18n/i18n.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
+  import NutrientTotals from './NutrientTotals.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   let {
@@ -149,17 +150,7 @@
     {#if perServing}
       <fieldset>
         <legend>{t('nutrientsPerServing')}</legend>
-        <dl>
-          {#each trackedNutrients as key (key)}
-            <dt>{nutrientName(key)}</dt>
-            <dd>
-              {formatNumber(perServing.total[key] ?? 0)} {nutrientCatalog[key].unit}
-              {#if perServing.missing[key]}
-                <span class="incomplete">{t('incomplete')} ({perServing.missing[key]})</span>
-              {/if}
-            </dd>
-          {/each}
-        </dl>
+        <NutrientTotals totals={perServing} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
       </fieldset>
     {/if}
 
@@ -205,19 +196,6 @@
     gap: 0.5rem;
   }
 
-  dl {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.25rem 1rem;
-    margin: 0;
-  }
-
-  dd {
-    margin: 0;
-    text-align: end;
-  }
-
-  .incomplete,
   [role='alert'] {
     color: var(--muted);
   }
