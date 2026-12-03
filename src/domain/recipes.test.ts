@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './foods';
-import { nutrientsPerServing, resolve, wouldCycle, type Ingredient, type Recipe } from './recipes';
+import { nutrientsPerServing, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
 
 function recipe(id: string, ingredients: Ingredient[], servings = 1): Recipe {
   return { id, name: id, servings, ingredients };
@@ -82,5 +82,18 @@ describe('nutrientsPerServing', () => {
       total: { energy: 350, protein: 10, fat: 0 },
       missing: { energy: 0, protein: 1, fat: 2 },
     });
+  });
+});
+
+describe('usagesOf', () => {
+  it('lists the Recipes that use a Food or Recipe directly as an Ingredient', () => {
+    const dough = recipe('dough', [food('flour', 500), food('water', 300)]);
+    const pizza = recipe('pizza', [nested('dough'), food('flour', 20)]);
+    const calzone = recipe('calzone', [nested('pizza')]);
+    const recipes = [dough, pizza, calzone];
+
+    expect(usagesOf('flour', recipes)).toEqual([dough, pizza]);
+    expect(usagesOf('dough', recipes)).toEqual([pizza]);
+    expect(usagesOf('calzone', recipes)).toEqual([]);
   });
 });

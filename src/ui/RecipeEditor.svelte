@@ -4,9 +4,10 @@
   import type { Food } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { nutrientsPerServing, wouldCycle, type Ingredient, type Recipe } from '../domain/recipes';
-  import { foodsById, recipesById, saveRecipe } from '../storage/db';
+  import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import FoodSearch from './FoodSearch.svelte';
+  import DeleteBlocked from './DeleteBlocked.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   let {
@@ -30,6 +31,7 @@
   let pickedFood = $state.raw<Food>();
   let pickedQuantity = $state(100);
   let pickedServingIndex = $state(-1);
+  let blockedBy = $state.raw<Recipe[]>([]);
 
   const foods = liveQuery(() => foodsById());
   const recipes = liveQuery(() => recipesById());
@@ -66,6 +68,12 @@
     event.preventDefault();
     const result = await saveRecipe(draft);
     if (!result.cycle) onDone();
+  }
+
+  async function remove() {
+    const result = await deleteRecipe(initial.id);
+    blockedBy = result.blockedBy;
+    if (blockedBy.length === 0) onDone();
   }
 </script>
 
@@ -156,6 +164,8 @@
     {/if}
 
     <button type="submit" disabled={cycle}>{t('save')}</button>
+    <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
+    <DeleteBlocked {blockedBy} />
   </main>
 </form>
 

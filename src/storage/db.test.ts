@@ -5,8 +5,11 @@ import type { Recipe } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
 import {
   deleteEntry,
+  deleteFood,
+  deleteRecipe,
   readDailyTargets,
   readEntriesOfDay,
+  readFood,
   readSettings,
   saveDailyTarget,
   saveEntry,
@@ -122,5 +125,31 @@ describe('daily targets', () => {
     const saved = await readDailyTargets();
     expect(saved).toHaveLength(3);
     expect(saved).toEqual(expect.arrayContaining([earlier, evening, energy]));
+  });
+});
+
+describe('deleting', () => {
+  it('is refused while a Recipe uses the item, listing those Recipes, and keeps Entries intact', async () => {
+    const butter: Food = { id: 'butter', name: 'Butter', baseUnit: 'g', per100: { fat: 82 }, servings: [], source: 'custom' };
+    const roux: Recipe = { id: 'roux', name: 'Roux', servings: 1, ingredients: [{ kind: 'food', foodId: 'butter', amount: 50 }] };
+    const sauce: Recipe = { id: 'sauce', name: 'Sauce', servings: 2, ingredients: [{ kind: 'recipe', recipeId: 'roux', servings: 1 }] };
+    const portion: Portion = { foodId: 'butter', name: 'Butter', baseUnit: 'g', amount: 10, per100: { fat: 82 } };
+    const snack: Entry = { id: 'butter-snack', kind: 'food', time: '2026-11-10T10:00', portion };
+    await saveFood(butter);
+    await saveRecipe(roux);
+    await saveRecipe(sauce);
+    await saveEntry(snack);
+
+    expect(await deleteFood('butter')).toEqual({ blockedBy: [roux] });
+    expect(await deleteRecipe('roux')).toEqual({ blockedBy: [sauce] });
+    expect(await readFood('butter')).toEqual(butter);
+
+    expect(await deleteRecipe('sauce')).toEqual({ blockedBy: [] });
+    expect(await deleteRecipe('roux')).toEqual({ blockedBy: [] });
+    expect(await deleteFood('butter')).toEqual({ blockedBy: [] });
+
+    expect(await readFood('butter')).toBeUndefined();
+    expect(await searchRecipes('roux')).toEqual([]);
+    expect(await readEntriesOfDay('2026-11-10')).toEqual([snack]);
   });
 });

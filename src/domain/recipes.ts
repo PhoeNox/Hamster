@@ -12,6 +12,14 @@ function nestedRecipeIds(ingredients: Ingredient[]): string[] {
   return ingredients.flatMap((ingredient) => (ingredient.kind === 'recipe' ? [ingredient.recipeId] : []));
 }
 
+function ingredientId(ingredient: Ingredient): string {
+  return ingredient.kind === 'food' ? ingredient.foodId : ingredient.recipeId;
+}
+
+export function usagesOf(id: string, recipes: Recipe[]): Recipe[] {
+  return recipes.filter((recipe) => recipe.ingredients.some((ingredient) => ingredientId(ingredient) === id));
+}
+
 export function wouldCycle(recipe: Recipe, recipes: Map<string, Recipe>): boolean {
   const pending = nestedRecipeIds(recipe.ingredients);
   const visited = new Set<string>();

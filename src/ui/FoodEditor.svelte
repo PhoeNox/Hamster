@@ -2,8 +2,10 @@
   import { untrack } from 'svelte';
   import { knownValues, type BaseUnit, type EnteredValues, type Food, type Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
-  import { saveFood } from '../storage/db';
+  import type { Recipe } from '../domain/recipes';
+  import { deleteFood, saveFood } from '../storage/db';
   import { nutrientName, t } from '../i18n/i18n.svelte';
+  import DeleteBlocked from './DeleteBlocked.svelte';
 
   let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: () => void } =
     $props();
@@ -16,6 +18,7 @@
   let entered = $state<EnteredValues>(initial.per100);
   let servings = $state<Serving[]>(initial.servings);
   let barcode = $state(initial.barcode ?? '');
+  let blockedBy = $state.raw<Recipe[]>([]);
 
   function addServing() {
     servings.push({ name: '', amount: 100 });
@@ -34,6 +37,12 @@
     const saved: Food = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
     await saveFood(saved);
     onDone();
+  }
+
+  async function remove() {
+    const result = await deleteFood(initial.id);
+    blockedBy = result.blockedBy;
+    if (blockedBy.length === 0) onDone();
   }
 </script>
 
@@ -87,6 +96,8 @@
     </label>
 
     <button type="submit">{t('save')}</button>
+    <button type="button" onclick={remove}>{t('deleteFood')}</button>
+    <DeleteBlocked {blockedBy} />
   </main>
 </form>
 

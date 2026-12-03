@@ -72,6 +72,9 @@ const en = {
   below: 'below target',
   within: 'within target',
   above: 'above target',
+  deleteFood: 'Delete Food',
+  deleteRecipe: 'Delete Recipe',
+  deleteBlocked: 'Cannot be deleted while these Recipes use it:',
 };
 
 export type MessageKey = keyof typeof en;
@@ -148,6 +151,9 @@ const de: Record<MessageKey, string> = {
   below: 'unter dem Ziel',
   within: 'im Ziel',
   above: 'über dem Ziel',
+  deleteFood: 'Lebensmittel löschen',
+  deleteRecipe: 'Rezept löschen',
+  deleteBlocked: 'Kann nicht gelöscht werden, solange diese Rezepte es verwenden:',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

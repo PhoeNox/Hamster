@@ -1,7 +1,7 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, type Entry } from '../domain/diary';
 import { findByBarcode, searchByName, type Food } from '../domain/foods';
-import { wouldCycle, type Recipe } from '../domain/recipes';
+import { usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import type { DailyTarget } from '../domain/targets';
 
@@ -57,6 +57,14 @@ export async function readFood(id: string): Promise<Food | undefined> {
   return db.foods.get(id);
 }
 
+export async function deleteFood(id: string): Promise<{ blockedBy: Recipe[] }> {
+  return db.transaction('rw', db.foods, db.recipes, async () => {
+    const blockedBy = usagesOf(id, await db.recipes.toArray());
+    if (blockedBy.length === 0) await db.foods.delete(id);
+    return { blockedBy };
+  });
+}
+
 export async function saveEntry(entry: Entry): Promise<void> {
   const foodIds = foodIdsOf(entry);
   await db.entries.put({ ...entry, foodIds });
@@ -77,6 +85,14 @@ export async function saveRecipe(recipe: Recipe): Promise<{ cycle: boolean }> {
     const cycle = wouldCycle(recipe, recipes);
     if (!cycle) await db.recipes.put(recipe);
     return { cycle };
+  });
+}
+
+export async function deleteRecipe(id: string): Promise<{ blockedBy: Recipe[] }> {
+  return db.transaction('rw', db.recipes, async () => {
+    const blockedBy = usagesOf(id, await db.recipes.toArray());
+    if (blockedBy.length === 0) await db.recipes.delete(id);
+    return { blockedBy };
   });
 }
 
