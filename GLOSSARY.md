@@ -52,6 +52,10 @@ _Avoid_: Component, recipe item
 Something eaten at a point in time, either an amount of a Food or a Meal, with its known Nutrients frozen at the time of logging.
 _Avoid_: Log item, record
 
+**Portion**:
+A Food as it was when logged, with the amount eaten; part of an Entry.
+_Avoid_: Snapshot, frozen food
+
 **Meal**:
 An Entry holding the Ingredients actually eaten, resolved to Foods and scaled to the eaten amount; usually created from a Recipe and changeable without touching it.
 _Avoid_: Recipe instance, dish
