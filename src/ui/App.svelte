@@ -16,7 +16,11 @@
 
 {#if $settings}
   {#if view === 'day'}
-    <DayView onOpenSettings={() => (view = 'settings')} onOpenFoods={() => (view = 'foods')} />
+    <DayView
+      trackedNutrients={$settings.trackedNutrients}
+      onOpenSettings={() => (view = 'settings')}
+      onOpenFoods={() => (view = 'foods')}
+    />
   {:else if view === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} onBack={() => (view = 'day')} />
   {:else}

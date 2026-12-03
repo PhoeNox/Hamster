@@ -1,3 +1,5 @@
+import type { NutrientValues } from './foods';
+
 export type NutrientUnit = 'kcal' | 'g' | 'mg' | 'µg';
 
 // offKey is the Open Food Facts nutriment key; its `_100g` values are in grams for every mass unit.
@@ -37,3 +39,21 @@ export const nutrientCatalog = {
 } as const satisfies Record<string, { unit: NutrientUnit; offKey: string }>;
 
 export type NutrientKey = keyof typeof nutrientCatalog;
+
+export function scale(per100: NutrientValues, amount: number): NutrientValues {
+  const scaled = Object.entries(per100).map(([key, value]) => [key, (value * amount) / 100]);
+  return Object.fromEntries(scaled);
+}
+
+export type Totals = { total: NutrientValues; missing: Partial<Record<NutrientKey, number>> };
+
+export function sum(values: NutrientValues[], keys: NutrientKey[]): Totals {
+  const total: NutrientValues = {};
+  const missing: Totals['missing'] = {};
+  for (const key of keys) {
+    const known = values.map((value) => value[key]).filter((value) => value !== undefined);
+    total[key] = known.reduce((a, b) => a + b, 0);
+    missing[key] = values.length - known.length;
+  }
+  return { total, missing };
+}

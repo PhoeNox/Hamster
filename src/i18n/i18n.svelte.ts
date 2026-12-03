@@ -23,3 +23,8 @@ export function formatDay(day: string): string {
   const format = new Intl.DateTimeFormat(current, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return format.format(localMidnight);
 }
+
+export function formatNumber(value: number): string {
+  const format = new Intl.NumberFormat(current, { maximumFractionDigits: 1 });
+  return format.format(value);
+}

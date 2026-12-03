@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Entry, Portion } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import { readSettings, saveFood, saveSettings, searchFoods } from './db';
+import { deleteEntry, readEntriesOfDay, readSettings, saveEntry, saveFood, saveSettings, searchFoods } from './db';
 
 describe('settings', () => {
   it('default to the browser language until a choice is saved', async () => {
@@ -35,5 +36,24 @@ describe('foods', () => {
 
     const found = await searchFoods('yoghurt');
     expect(found).toEqual([renamed]);
+  });
+});
+
+describe('entries', () => {
+  it('are read per calendar day sorted by time, and can be edited and deleted', async () => {
+    const portion: Portion = { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } };
+    const lateSnack: Entry = { id: 'late', kind: 'food', time: '2026-12-03T23:59', portion };
+    const breakfast: Entry = { id: 'breakfast', kind: 'food', time: '2026-12-03T00:00', portion };
+    const lunch: Entry = { id: 'lunch', kind: 'food', time: '2026-12-03T12:30', portion };
+    const nextMorning: Entry = { id: 'next', kind: 'food', time: '2026-12-04T00:00', portion };
+    const previousNight: Entry = { id: 'previous', kind: 'food', time: '2026-12-02T23:59', portion };
+    for (const entry of [lateSnack, lunch, nextMorning, breakfast, previousNight]) await saveEntry(entry);
+
+    const largerLunch = { ...lunch, portion: { ...portion, amount: 120 } };
+    await saveEntry(largerLunch);
+    await deleteEntry('late');
+
+    const day = await readEntriesOfDay('2026-12-03');
+    expect(day).toEqual([breakfast, largerLunch]);
   });
 });

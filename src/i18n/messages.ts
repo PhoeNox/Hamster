@@ -31,6 +31,13 @@ const en = {
   noProductsFound: 'No products found.',
   openFoodFactsUnavailable: 'Open Food Facts is not reachable.',
   openFoodFactsAttribution: 'Data from Open Food Facts (ODbL)',
+  logFood: 'Log Food',
+  editEntry: 'Edit Entry',
+  time: 'Time',
+  deleteEntry: 'Delete Entry',
+  totals: 'Totals',
+  incomplete: 'incomplete',
+  entriesWithoutValue: 'Entries without value',
 };
 
 export type MessageKey = keyof typeof en;
@@ -66,6 +73,13 @@ const de: Record<MessageKey, string> = {
   noProductsFound: 'Keine Produkte gefunden.',
   openFoodFactsUnavailable: 'Open Food Facts ist nicht erreichbar.',
   openFoodFactsAttribution: 'Daten von Open Food Facts (ODbL)',
+  logFood: 'Lebensmittel eintragen',
+  editEntry: 'Eintrag bearbeiten',
+  time: 'Zeitpunkt',
+  deleteEntry: 'Eintrag löschen',
+  totals: 'Summen',
+  incomplete: 'unvollständig',
+  entriesWithoutValue: 'Einträge ohne Wert',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

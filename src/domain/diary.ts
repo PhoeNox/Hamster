@@ -1,3 +1,16 @@
+import type { BaseUnit, Food, NutrientValues } from './foods';
+import { scale, sum, type NutrientKey, type Totals } from './nutrients';
+
+export type Portion = {
+  foodId: string;
+  name: string;
+  baseUnit: BaseUnit;
+  amount: number;
+  per100: NutrientValues;
+};
+
+export type Entry = { id: string; kind: 'food'; time: string; portion: Portion };
+
 export function dayOf(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -5,8 +18,25 @@ export function dayOf(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function timeOf(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${dayOf(date)}T${hours}:${minutes}`;
+}
+
 export function addDays(day: string, offset: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
   return date.toISOString().slice(0, 10);
+}
+
+export function logFood(food: Food, amount: number, time: string): Entry {
+  const per100 = { ...food.per100 };
+  const portion = { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };
+  return { id: crypto.randomUUID(), kind: 'food', time, portion };
+}
+
+export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
+  const values = entries.map(({ portion }) => scale(portion.per100, portion.amount));
+  return sum(values, tracked);
 }
