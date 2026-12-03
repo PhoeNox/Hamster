@@ -69,7 +69,11 @@ function per100Of(product: OffProduct, tracked: NutrientKey[]): NutrientValues {
 function valuePer100(nutriments: Record<string, number | string>, key: NutrientKey): number | undefined {
   const { unit, offKey } = nutrientCatalog[key];
   const value = nutriments[`${offKey}_100g`];
-  if (typeof value === 'number') return Number((value * factorFromOff[unit]).toPrecision(12));
+  if (typeof value === 'number') {
+    const converted = value * factorFromOff[unit];
+    const rounded = converted.toPrecision(12);
+    return Number(rounded);
+  }
   const kilojoules = nutriments['energy-kj_100g'];
   if (key === 'energy' && typeof kilojoules === 'number') return kilojoules / kilojoulesPerKilocalorie;
   return undefined;

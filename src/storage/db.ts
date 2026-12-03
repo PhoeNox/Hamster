@@ -63,7 +63,8 @@ export async function readFood(id: string): Promise<Food | undefined> {
 
 export async function deleteFood(id: string): Promise<{ blockedBy: Recipe[] }> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
-    const blockedBy = usagesOf(id, await db.recipes.toArray());
+    const recipes = await db.recipes.toArray();
+    const blockedBy = usagesOf(id, recipes);
     if (blockedBy.length === 0) await db.foods.delete(id);
     return { blockedBy };
   });
@@ -105,7 +106,8 @@ export async function saveMealAsRecipe(meal: Meal): Promise<{ deletedFoods: stri
 
 export async function deleteRecipe(id: string): Promise<{ blockedBy: Recipe[] }> {
   return db.transaction('rw', db.recipes, async () => {
-    const blockedBy = usagesOf(id, await db.recipes.toArray());
+    const recipes = await db.recipes.toArray();
+    const blockedBy = usagesOf(id, recipes);
     if (blockedBy.length === 0) await db.recipes.delete(id);
     return { blockedBy };
   });

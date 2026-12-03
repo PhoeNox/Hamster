@@ -12,7 +12,9 @@ export async function exportAll(): Promise<Blob> {
   const tables = await db.transaction('r', db.tables, readTables);
   const backup: Backup = { format, version, tables };
   const json = JSON.stringify(backup);
-  return new Blob([json], { type: 'application/json' });
+  const parts = [json];
+  const options = { type: 'application/json' };
+  return new Blob(parts, options);
 }
 
 export async function importAll(file: Blob): Promise<void> {
