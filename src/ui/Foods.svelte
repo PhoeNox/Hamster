@@ -37,7 +37,7 @@
 
   <main>
     <p><button type="button" onclick={newFood}>{t('newFood')}</button></p>
-    <FoodSearch bind:query onPick={(food) => (editing = food)} />
+    <FoodSearch bind:query {trackedNutrients} onPick={(food) => (editing = food)} />
     <OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={importFood} />
   </main>
 {/if}

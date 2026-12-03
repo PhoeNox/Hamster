@@ -38,6 +38,8 @@ const en = {
   totals: 'Totals',
   incomplete: 'incomplete',
   entriesWithoutValue: 'Entries without value',
+  trackedNutrients: 'Tracked Nutrients',
+  missingValues: 'missing',
 };
 
 export type MessageKey = keyof typeof en;
@@ -80,6 +82,8 @@ const de: Record<MessageKey, string> = {
   totals: 'Summen',
   incomplete: 'unvollständig',
   entriesWithoutValue: 'Einträge ohne Wert',
+  trackedNutrients: 'Erfasste Nährwerte',
+  missingValues: 'fehlt',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

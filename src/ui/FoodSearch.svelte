@@ -1,10 +1,15 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import type { Food } from '../domain/foods';
+  import { missingNutrients, type Food } from '../domain/foods';
+  import type { NutrientKey } from '../domain/nutrients';
   import { searchFoods } from '../storage/db';
-  import { t } from '../i18n/i18n.svelte';
+  import { nutrientName, t } from '../i18n/i18n.svelte';
 
-  let { onPick, query = $bindable('') }: { onPick: (food: Food) => void; query?: string } = $props();
+  let {
+    trackedNutrients,
+    onPick,
+    query = $bindable(''),
+  }: { trackedNutrients: NutrientKey[]; onPick: (food: Food) => void; query?: string } = $props();
 
   const results = $derived.by(() => {
     const currentQuery = query;
@@ -20,9 +25,15 @@
   {:else}
     <ul>
       {#each $results as food (food.id)}
+        {@const missing = missingNutrients(food, trackedNutrients)}
         <li>
-          <button type="button" onclick={() => onPick(food)}>
-            {food.name}
+          <button type="button" class:incomplete={missing.length > 0} onclick={() => onPick(food)}>
+            <span>
+              {food.name}
+              {#if missing.length > 0}
+                <span class="missing">{t('missingValues')}: {missing.map(nutrientName).join(', ')}</span>
+              {/if}
+            </span>
             <span class="unit">{food.baseUnit}</span>
           </button>
         </li>
@@ -49,6 +60,17 @@
     display: flex;
     justify-content: space-between;
     text-align: start;
+  }
+
+  .incomplete {
+    border-style: dashed;
+    border-color: var(--missing);
+  }
+
+  .missing {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--missing);
   }
 
   .unit,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { knownValues, searchByName, type Food } from './foods';
+import { knownValues, missingNutrients, searchByName, type Food } from './foods';
 
 function food(name: string): Food {
   return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
@@ -30,5 +30,13 @@ describe('knownValues', () => {
     const entered = { energy: 0, protein: null, fat: undefined, carbohydrates: 12.5 };
 
     expect(knownValues(entered)).toEqual({ energy: 0, carbohydrates: 12.5 });
+  });
+});
+
+describe('missingNutrients', () => {
+  it('lists the Tracked Nutrients the Food has no value for, counting 0 as known', () => {
+    const milk = { ...food('Milk'), per100: { energy: 64, fat: 0, sodium: 44 } };
+
+    expect(missingNutrients(milk, ['energy', 'fat', 'protein', 'calcium'])).toEqual(['protein', 'calcium']);
   });
 });

@@ -47,7 +47,7 @@
     <button type="button" onclick={() => (picking = false)}>{t('cancel')}</button>
   </header>
   <main>
-    <FoodSearch onPick={startEntry} />
+    <FoodSearch {trackedNutrients} onPick={startEntry} />
   </main>
 {:else}
   <header>

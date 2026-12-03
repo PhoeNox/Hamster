@@ -29,3 +29,7 @@ export function searchByName(foods: Food[], query: string): Food[] {
   });
   return matching.sort((a, b) => a.name.localeCompare(b.name));
 }
+
+export function missingNutrients(food: Food, tracked: NutrientKey[]): NutrientKey[] {
+  return tracked.filter((key) => food.per100[key] === undefined);
+}

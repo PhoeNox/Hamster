@@ -92,7 +92,6 @@
 
 <style>
   main {
-    --missing: light-dark(#a35a00, #f0b060);
     display: grid;
     gap: 1rem;
   }
