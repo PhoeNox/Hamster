@@ -1,7 +1,7 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { today } from '../domain/diary';
-  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import { nutrientCatalog, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { targetsOn, type DailyTarget } from '../domain/targets';
   import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
@@ -17,8 +17,6 @@
     const changed = { ...settings, language };
     await saveSettings(changed);
   }
-
-  const catalogKeys = Object.keys(nutrientCatalog) as NutrientKey[];
 
   async function toggleTracked(key: NutrientKey, event: Event & { currentTarget: HTMLInputElement }) {
     const trackedNutrients = setTracked(settings.trackedNutrients, key, event.currentTarget.checked);
@@ -109,7 +107,7 @@
 
   <fieldset>
     <legend>{t('trackedNutrients')}</legend>
-    {#each catalogKeys as key (key)}
+    {#each nutrientKeys as key (key)}
       <label class="nutrient">
         <input
           type="checkbox"

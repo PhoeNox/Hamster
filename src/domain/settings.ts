@@ -1,4 +1,4 @@
-import { nutrientCatalog, type NutrientKey } from './nutrients';
+import { nutrientKeys, type NutrientKey } from './nutrients';
 
 export const languages = ['en', 'de'] as const;
 export type Language = (typeof languages)[number];
@@ -12,8 +12,7 @@ export function defaultSettings(browserLanguages: readonly string[]): Settings {
 }
 
 export function setTracked(tracked: NutrientKey[], key: NutrientKey, isTracked: boolean): NutrientKey[] {
-  const catalogKeys = Object.keys(nutrientCatalog) as NutrientKey[];
-  return catalogKeys.filter((candidate) => (candidate === key ? isTracked : tracked.includes(candidate)));
+  return nutrientKeys.filter((candidate) => (candidate === key ? isTracked : tracked.includes(candidate)));
 }
 
 function isLanguage(tag: string): tag is Language {

@@ -75,12 +75,8 @@ export function foodIdsOf(entry: Entry): string[] {
 }
 
 export function backfill(entry: Entry, food: Food): Entry {
-  if (entry.kind === 'meal') {
-    const portions = entry.portions.map((portion) => backfillPortion(portion, food));
-    return { ...entry, portions };
-  }
-  const portion = backfillPortion(entry.portion, food);
-  return { ...entry, portion };
+  const portions = portionsOf(entry).map((portion) => backfillPortion(portion, food));
+  return entry.kind === 'meal' ? { ...entry, portions } : { ...entry, portion: portions[0] };
 }
 
 function backfillPortion(portion: Portion, food: Food): Portion {
