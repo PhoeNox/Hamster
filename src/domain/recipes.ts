@@ -1,4 +1,4 @@
-import { portionOf, portionTotals, type Portion } from './diary';
+import { portionOf, portionTotals, type Meal, type Portion } from './diary';
 import type { Food } from './foods';
 import type { NutrientKey, Totals } from './nutrients';
 
@@ -49,6 +49,17 @@ export function resolve(
     const nested = recipes.get(ingredient.recipeId)!;
     return resolve(nested, ingredient.servings * factor, foods, recipes);
   });
+}
+
+export function logRecipe(
+  recipe: Recipe,
+  servingsEaten: number,
+  foods: Map<string, Food>,
+  recipes: Map<string, Recipe>,
+  time: string,
+): Meal {
+  const portions = resolve(recipe, servingsEaten, foods, recipes);
+  return { id: crypto.randomUUID(), kind: 'meal', time, name: recipe.name, recipeId: recipe.id, portions };
 }
 
 export function nutrientsPerServing(

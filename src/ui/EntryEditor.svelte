@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { Entry } from '../domain/diary';
+  import type { FoodEntry } from '../domain/diary';
   import type { Serving } from '../domain/foods';
   import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
 
-  let { entry, servings, isNew, onDone }: { entry: Entry; servings: Serving[]; isNew: boolean; onDone: () => void } =
+  let { entry, servings, isNew, onDone }: { entry: FoodEntry; servings: Serving[]; isNew: boolean; onDone: () => void } =
     $props();
 
   const baseUnitChoice = -1;
@@ -19,7 +19,7 @@
     event.preventDefault();
     const factor = unit === baseUnitChoice ? 1 : servings[unit].amount;
     const portion = { ...initial.portion, amount: quantity * factor };
-    const saved: Entry = { ...initial, time, portion };
+    const saved: FoodEntry = { ...initial, time, portion };
     await saveEntry(saved);
     onDone();
   }

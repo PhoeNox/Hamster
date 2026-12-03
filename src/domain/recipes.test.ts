@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './foods';
-import { nutrientsPerServing, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
+import { logRecipe, nutrientsPerServing, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
 
 function recipe(id: string, ingredients: Ingredient[], servings = 1): Recipe {
   return { id, name: id, servings, ingredients };
@@ -66,6 +66,28 @@ describe('resolve', () => {
       { foodId: 'water', name: 'Water', baseUnit: 'ml', amount: 75, per100: { energy: 0 } },
       { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 10, per100: { energy: 350, protein: 10 } },
     ]);
+  });
+});
+
+describe('logRecipe', () => {
+  it('creates a Meal named after the Recipe with its Portions scaled to a fraction of the yielded Servings', () => {
+    const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
+    const foods = byId([flour, water]);
+    const recipes = byId<Recipe>([]);
+
+    const meal = logRecipe(bread, 0.5, foods, recipes, '2026-12-03T12:00');
+
+    expect(meal).toEqual({
+      id: expect.any(String),
+      kind: 'meal',
+      time: '2026-12-03T12:00',
+      name: 'bread',
+      recipeId: 'bread',
+      portions: [
+        { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 50, per100: { energy: 350, protein: 10 } },
+        { foodId: 'water', name: 'Water', baseUnit: 'ml', amount: 37.5, per100: { energy: 0 } },
+      ],
+    });
   });
 });
 

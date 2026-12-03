@@ -42,7 +42,7 @@ const en = {
   deleteEntry: 'Delete Entry',
   totals: 'Totals',
   incomplete: 'incomplete',
-  entriesWithoutValue: 'Entries without value',
+  foodsWithoutValue: 'Foods without value',
   trackedNutrients: 'Tracked Nutrients',
   missingValues: 'missing',
   reloadTrackedNutrients: 'Reload missing values from Open Food Facts',
@@ -78,6 +78,10 @@ const en = {
   deleteFood: 'Delete Food',
   deleteRecipe: 'Delete Recipe',
   deleteBlocked: 'Cannot be deleted while these Recipes use it:',
+  logRecipe: 'Log Recipe',
+  servingsEaten: 'Servings eaten',
+  editMeal: 'Edit Meal',
+  removeFood: 'Remove Food',
 };
 
 export type MessageKey = keyof typeof en;
@@ -124,7 +128,7 @@ const de: Record<MessageKey, string> = {
   deleteEntry: 'Eintrag löschen',
   totals: 'Summen',
   incomplete: 'unvollständig',
-  entriesWithoutValue: 'Einträge ohne Wert',
+  foodsWithoutValue: 'Lebensmittel ohne Wert',
   trackedNutrients: 'Erfasste Nährwerte',
   missingValues: 'fehlt',
   reloadTrackedNutrients: 'Fehlende Werte von Open Food Facts nachladen',
@@ -160,6 +164,10 @@ const de: Record<MessageKey, string> = {
   deleteFood: 'Lebensmittel löschen',
   deleteRecipe: 'Rezept löschen',
   deleteBlocked: 'Kann nicht gelöscht werden, solange diese Rezepte es verwenden:',
+  logRecipe: 'Rezept eintragen',
+  servingsEaten: 'Gegessene Portionen',
+  editMeal: 'Mahlzeit bearbeiten',
+  removeFood: 'Lebensmittel entfernen',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

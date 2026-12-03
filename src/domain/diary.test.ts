@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, dayOf, dayTotals, logFood, timeOf, type Entry } from './diary';
+import { addDays, backfill, dayOf, dayTotals, foodIdsOf, logFood, timeOf, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -56,6 +56,15 @@ describe('dayTotals', () => {
     expect(total).toEqual({ energy: 300, protein: 6 });
     expect(missing).toEqual({ energy: 0, protein: 1 });
   });
+
+  it('counts every Portion of a Meal', () => {
+    const entries = [logEntry(100, { energy: 50 }), logMeal([portion(200, { energy: 100 }), portion(10, { protein: 20 })])];
+
+    const { total, missing } = dayTotals(entries, ['energy']);
+
+    expect(total).toEqual({ energy: 250 });
+    expect(missing).toEqual({ energy: 1 });
+  });
 });
 
 describe('backfill', () => {
@@ -90,9 +99,34 @@ describe('backfill', () => {
 
     expect(filled).toEqual(entry);
   });
+
+  it('fills only the Meal Portions of that Food', () => {
+    const meal = logMeal([portion(100, { energy: 250 }), portion(50, {}, 'other')]);
+    const corrected: Food = { id: 'food', name: 'Food', baseUnit: 'g', per100: { protein: 8 }, servings: [], source: 'custom' };
+
+    const filled = backfill(meal, corrected);
+
+    expect(filled).toEqual({ ...meal, portions: [portion(100, { energy: 250, protein: 8 }), portion(50, {}, 'other')] });
+  });
 });
 
-function logEntry(amount: number, per100: NutrientValues): Entry {
-  const portion = { foodId: 'food', name: 'Food', baseUnit: 'g' as const, amount, per100 };
-  return { id: crypto.randomUUID(), kind: 'food', time: '2026-12-03T12:00', portion };
+describe('foodIdsOf', () => {
+  it('lists the Food of every Meal Portion', () => {
+    const meal = logMeal([portion(100, {}, 'flour'), portion(50, {}, 'water')]);
+
+    expect(foodIdsOf(meal)).toEqual(['flour', 'water']);
+  });
+});
+
+function portion(amount: number, per100: NutrientValues, foodId = 'food'): Portion {
+  return { foodId, name: 'Food', baseUnit: 'g', amount, per100 };
+}
+
+function logEntry(amount: number, per100: NutrientValues): FoodEntry {
+  const foodPortion = portion(amount, per100);
+  return { id: crypto.randomUUID(), kind: 'food', time: '2026-12-03T12:00', portion: foodPortion };
+}
+
+function logMeal(portions: Portion[]): Entry {
+  return { id: crypto.randomUUID(), kind: 'meal', time: '2026-12-03T12:00', name: 'Meal', portions };
 }

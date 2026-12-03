@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, dayOf, dayTotals, logFood, timeOf, type Entry } from '../domain/diary';
+  import { addDays, dayOf, dayTotals, logFood, portionTotals, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { targetStatus, targetsOn } from '../domain/targets';
@@ -8,6 +8,8 @@
   import { formatDay, formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodSearch from './FoodSearch.svelte';
+  import MealEditor from './MealEditor.svelte';
+  import RecipeLogger from './RecipeLogger.svelte';
 
   let {
     trackedNutrients,
@@ -23,8 +25,9 @@
 
   const today = dayOf(new Date());
   let day = $state(today);
-  let picking = $state(false);
-  let editing = $state.raw<{ entry: Entry; servings: Serving[]; isNew: boolean }>();
+  let picking = $state<'food' | 'recipe'>();
+  let editing = $state.raw<{ entry: FoodEntry; servings: Serving[]; isNew: boolean }>();
+  let editingMeal = $state.raw<Meal>();
 
   const entries = $derived.by(() => {
     const currentDay = day;
@@ -38,11 +41,11 @@
     const now = new Date();
     const time = timeOf(now);
     const entry = logFood(food, 100, time);
-    picking = false;
+    picking = undefined;
     editing = { entry, servings: food.servings, isNew: true };
   }
 
-  async function editEntry(entry: Entry) {
+  async function editEntry(entry: FoodEntry) {
     const food = await readFood(entry.portion.foodId);
     editing = { entry, servings: food?.servings ?? [], isNew: false };
   }
@@ -50,10 +53,14 @@
 
 {#if editing}
   <EntryEditor {...editing} onDone={() => (editing = undefined)} />
-{:else if picking}
+{:else if editingMeal}
+  <MealEditor meal={editingMeal} {trackedNutrients} onDone={() => (editingMeal = undefined)} />
+{:else if picking === 'recipe'}
+  <RecipeLogger onDone={() => (picking = undefined)} />
+{:else if picking === 'food'}
   <header>
     <h1>{t('logFood')}</h1>
-    <button type="button" onclick={() => (picking = false)}>{t('cancel')}</button>
+    <button type="button" onclick={() => (picking = undefined)}>{t('cancel')}</button>
   </header>
   <main>
     <FoodSearch {trackedNutrients} onPick={startEntry} />
@@ -80,7 +87,10 @@
   </nav>
 
   <main>
-    <p><button type="button" onclick={() => (picking = true)}>{t('logFood')}</button></p>
+    <p class="actions">
+      <button type="button" onclick={() => (picking = 'food')}>{t('logFood')}</button>
+      <button type="button" onclick={() => (picking = 'recipe')}>{t('logRecipe')}</button>
+    </p>
 
     {#if $entries}
       {#if $entries.length === 0}
@@ -89,11 +99,35 @@
         <ul class="entries">
           {#each $entries as entry (entry.id)}
             <li>
-              <button type="button" onclick={() => editEntry(entry)}>
-                <span class="muted">{entry.time.slice(11)}</span>
-                <span>{entry.portion.name}</span>
-                <span class="muted">{formatNumber(entry.portion.amount)} {entry.portion.baseUnit}</span>
-              </button>
+              {#if entry.kind === 'food'}
+                <button type="button" class="row" onclick={() => editEntry(entry)}>
+                  <span class="muted">{entry.time.slice(11)}</span>
+                  <span>{entry.portion.name}</span>
+                  <span class="muted">{formatNumber(entry.portion.amount)} {entry.portion.baseUnit}</span>
+                </button>
+              {:else}
+                {@const mealTotals = portionTotals(entry.portions, trackedNutrients)}
+                <details>
+                  <summary class="row">
+                    <span class="muted">{entry.time.slice(11)}</span>
+                    <span>{entry.name}</span>
+                    <span class="muted">
+                      {#each trackedNutrients as key (key)}
+                        <span class="total">{formatNumber(mealTotals.total[key] ?? 0)} {nutrientCatalog[key].unit} {nutrientName(key)}</span>
+                      {/each}
+                    </span>
+                  </summary>
+                  <ul class="portions">
+                    {#each entry.portions as portion, index (index)}
+                      <li>
+                        <span>{portion.name}</span>
+                        <span class="muted">{formatNumber(portion.amount)} {portion.baseUnit}</span>
+                      </li>
+                    {/each}
+                  </ul>
+                  <button type="button" onclick={() => (editingMeal = entry)}>{t('editMeal')}</button>
+                </details>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -123,7 +157,7 @@
               </span>
             {/if}
             {#if totals.missing[key]}
-              <span class="incomplete">{t('incomplete')} ({t('entriesWithoutValue')}: {totals.missing[key]})</span>
+              <span class="incomplete">{t('incomplete')} ({t('foodsWithoutValue')}: {totals.missing[key]})</span>
             {/if}
           </dd>
         {/each}
@@ -170,12 +204,44 @@
     gap: 0.5rem;
   }
 
-  .entries button {
+  .row {
     width: 100%;
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 0.75rem;
     text-align: start;
+  }
+
+  details {
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+  }
+
+  summary {
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .total {
+    display: block;
+    text-align: end;
+  }
+
+  details > :not(summary) {
+    margin: 0 0.8rem 0.6rem;
+  }
+
+  .portions {
+    list-style: none;
+    padding: 0;
+  }
+
+  .portions li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   dl {

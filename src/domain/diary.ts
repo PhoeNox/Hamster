@@ -9,7 +9,11 @@ export type Portion = {
   per100: NutrientValues;
 };
 
-export type Entry = { id: string; kind: 'food'; time: string; portion: Portion };
+export type FoodEntry = { id: string; kind: 'food'; time: string; portion: Portion };
+
+export type Meal = { id: string; kind: 'meal'; time: string; name: string; recipeId?: string; portions: Portion[] };
+
+export type Entry = FoodEntry | Meal;
 
 export function dayOf(date: Date): string {
   const year = date.getFullYear();
@@ -35,7 +39,7 @@ export function portionOf(food: Food, amount: number): Portion {
   return { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };
 }
 
-export function logFood(food: Food, amount: number, time: string): Entry {
+export function logFood(food: Food, amount: number, time: string): FoodEntry {
   const portion = portionOf(food, amount);
   return { id: crypto.randomUUID(), kind: 'food', time, portion };
 }
@@ -45,16 +49,24 @@ export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Tota
   return sum(values, tracked);
 }
 
+export function portionsOf(entry: Entry): Portion[] {
+  return entry.kind === 'food' ? [entry.portion] : entry.portions;
+}
+
 export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
-  const portions = entries.map((entry) => entry.portion);
+  const portions = entries.flatMap(portionsOf);
   return portionTotals(portions, tracked);
 }
 
 export function foodIdsOf(entry: Entry): string[] {
-  return [entry.portion.foodId];
+  return portionsOf(entry).map((portion) => portion.foodId);
 }
 
 export function backfill(entry: Entry, food: Food): Entry {
+  if (entry.kind === 'meal') {
+    const portions = entry.portions.map((portion) => backfillPortion(portion, food));
+    return { ...entry, portions };
+  }
   const portion = backfillPortion(entry.portion, food);
   return { ...entry, portion };
 }

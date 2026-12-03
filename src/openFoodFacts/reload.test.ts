@@ -54,6 +54,6 @@ describe('reloadTrackedNutrients', () => {
     const milkFood = await readFood('milk');
     expect(milkFood?.per100).toEqual({ energy: 70, calcium: 120 });
     const day = await readEntriesOfDay('2026-11-20');
-    expect(day[0].portion.per100).toEqual({ energy: 70, calcium: 120 });
+    expect(day).toMatchObject([{ portion: { per100: { energy: 70, calcium: 120 } } }]);
   });
 });
