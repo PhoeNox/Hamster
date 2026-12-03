@@ -1,0 +1,19 @@
+import type { Language } from '../domain/settings';
+import { messages, type MessageKey } from './messages';
+
+let current = $state<Language>('en');
+
+export function setLanguage(language: Language): void {
+  current = language;
+  document.documentElement.lang = language;
+}
+
+export function t(key: MessageKey): string {
+  return messages[current][key];
+}
+
+export function formatDay(day: string): string {
+  const localMidnight = Date.parse(`${day}T00:00`);
+  const format = new Intl.DateTimeFormat(current, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return format.format(localMidnight);
+}

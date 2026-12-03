@@ -1,0 +1,47 @@
+:root {
+  --accent: light-dark(#2f6f4f, #7fc8a0);
+  --muted: light-dark(#5f5f5f, #a8a8a8);
+  --surface: #f4f1e8;
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: light-dark(var(--surface), #1b1d1c);
+  color: light-dark(#1b1d1c, #ecebe6);
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+button,
+select {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+}
+
+button.link {
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
