@@ -1,5 +1,7 @@
 import type { Language } from '../domain/settings';
+import type { NutrientKey } from '../domain/nutrients';
 import { messages, type MessageKey } from './messages';
+import { nutrientNames } from './nutrientNames';
 
 let current = $state<Language>('en');
 
@@ -10,6 +12,10 @@ export function setLanguage(language: Language): void {
 
 export function t(key: MessageKey): string {
   return messages[current][key];
+}
+
+export function nutrientName(key: NutrientKey): string {
+  return nutrientNames[current][key];
 }
 
 export function formatDay(day: string): string {

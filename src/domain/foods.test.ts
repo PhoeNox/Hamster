@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { knownValues, searchByName, type Food } from './foods';
+
+function food(name: string): Food {
+  return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
+}
+
+describe('searchByName', () => {
+  it('matches every query word anywhere in the name, ignoring case, sorted by name', () => {
+    const foods = [food('Wholegrain Bread'), food('Bread rolls, wholegrain'), food('White bread'), food('Butter')];
+
+    const found = searchByName(foods, ' WHOLEGRAIN bread ');
+
+    const names = found.map((match) => match.name);
+    expect(names).toEqual(['Bread rolls, wholegrain', 'Wholegrain Bread']);
+  });
+
+  it('lists all Foods for an empty query', () => {
+    const foods = [food('Milk'), food('Butter')];
+
+    const found = searchByName(foods, '');
+
+    const names = found.map((match) => match.name);
+    expect(names).toEqual(['Butter', 'Milk']);
+  });
+});
+
+describe('knownValues', () => {
+  it('drops empty values instead of storing 0', () => {
+    const entered = { energy: 0, protein: null, fat: undefined, carbohydrates: 12.5 };
+
+    expect(knownValues(entered)).toEqual({ energy: 0, carbohydrates: 12.5 });
+  });
+});

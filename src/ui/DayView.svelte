@@ -2,7 +2,7 @@
   import { addDays, dayOf } from '../domain/diary';
   import { formatDay, t } from '../i18n/i18n.svelte';
 
-  let { onOpenSettings }: { onOpenSettings: () => void } = $props();
+  let { onOpenSettings, onOpenFoods }: { onOpenSettings: () => void; onOpenFoods: () => void } = $props();
 
   const today = dayOf(new Date());
   let day = $state(today);
@@ -10,7 +10,10 @@
 
 <header>
   <h1>{t('appTitle')}</h1>
-  <button type="button" onclick={onOpenSettings}>{t('settings')}</button>
+  <div class="actions">
+    <button type="button" onclick={onOpenFoods}>{t('foods')}</button>
+    <button type="button" onclick={onOpenSettings}>{t('settings')}</button>
+  </div>
 </header>
 
 <nav class="day-pager">
@@ -29,6 +32,11 @@
 </main>
 
 <style>
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
   .day-pager {
     display: grid;
     grid-template-columns: auto 1fr auto;

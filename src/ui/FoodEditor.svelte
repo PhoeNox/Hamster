@@ -1,0 +1,123 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { knownValues, type BaseUnit, type EnteredValues, type Food, type Serving } from '../domain/foods';
+  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import { saveFood } from '../storage/db';
+  import { nutrientName, t } from '../i18n/i18n.svelte';
+
+  let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: () => void } =
+    $props();
+
+  const baseUnits: BaseUnit[] = ['g', 'ml'];
+
+  const initial = untrack(() => $state.snapshot(food));
+  let name = $state(initial.name);
+  let baseUnit = $state(initial.baseUnit);
+  let entered = $state<EnteredValues>(initial.per100);
+  let servings = $state<Serving[]>(initial.servings);
+  let barcode = $state(initial.barcode ?? '');
+
+  function addServing() {
+    servings.push({ name: '', amount: 100 });
+  }
+
+  function removeServing(index: number) {
+    servings.splice(index, 1);
+  }
+
+  async function save(event: SubmitEvent) {
+    event.preventDefault();
+    const enteredSnapshot = $state.snapshot(entered);
+    const per100 = knownValues(enteredSnapshot);
+    const savedServings = $state.snapshot(servings);
+    const savedBarcode = barcode.trim() || undefined;
+    const saved: Food = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
+    await saveFood(saved);
+    onDone();
+  }
+</script>
+
+<form onsubmit={save}>
+  <header>
+    <h1>{initial.name || t('newFood')}</h1>
+    <button type="button" onclick={onDone}>{t('cancel')}</button>
+  </header>
+
+  <main>
+    <label>
+      {t('name')}
+      <input bind:value={name} required />
+    </label>
+
+    <label>
+      {t('baseUnit')}
+      <select bind:value={baseUnit}>
+        {#each baseUnits as unit (unit)}
+          <option value={unit}>{unit}</option>
+        {/each}
+      </select>
+    </label>
+
+    <fieldset>
+      <legend>{t('valuesPer100')} {baseUnit}</legend>
+      {#each trackedNutrients as key (key)}
+        <label>
+          {nutrientName(key)} ({nutrientCatalog[key].unit})
+          <input type="number" min="0" step="any" bind:value={entered[key]} placeholder={t('unknownValue')} />
+        </label>
+      {/each}
+    </fieldset>
+
+    <fieldset>
+      <legend>{t('servings')}</legend>
+      {#each servings as serving, index (serving)}
+        <div class="serving">
+          <input bind:value={serving.name} required placeholder={t('servingName')} aria-label={t('servingName')} />
+          <input type="number" min="0" step="any" bind:value={serving.amount} required aria-label={t('amount')} />
+          <span>{baseUnit}</span>
+          <button type="button" aria-label={t('removeServing')} onclick={() => removeServing(index)}>×</button>
+        </div>
+      {/each}
+      <button type="button" onclick={addServing}>{t('addServing')}</button>
+    </fieldset>
+
+    <label>
+      {t('barcode')}
+      <input bind:value={barcode} inputmode="numeric" />
+    </label>
+
+    <button type="submit">{t('save')}</button>
+  </main>
+</form>
+
+<style>
+  main {
+    display: grid;
+    gap: 1rem;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 0.5rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.5rem;
+  }
+
+  label input[type='number'] {
+    width: 7rem;
+  }
+
+  .serving {
+    display: grid;
+    grid-template-columns: 1fr 6rem auto auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>
