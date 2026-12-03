@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -26,5 +26,6 @@ export default defineConfig({
   ],
   test: {
     setupFiles: ['fake-indexeddb/auto'],
+    exclude: [...configDefaults.exclude, '.claude/**'],
   },
 });
