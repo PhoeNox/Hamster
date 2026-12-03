@@ -53,6 +53,10 @@ export async function findFoodByBarcode(barcode: string): Promise<Food | undefin
   return findByBarcode(foods, barcode);
 }
 
+export async function readFoods(): Promise<Food[]> {
+  return db.foods.toArray();
+}
+
 export async function readFood(id: string): Promise<Food | undefined> {
   return db.foods.get(id);
 }
