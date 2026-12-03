@@ -26,6 +26,11 @@ const en = {
   barcode: 'Barcode',
   save: 'Save',
   cancel: 'Cancel',
+  searchOpenFoodFacts: 'Search Open Food Facts',
+  searching: 'Searching…',
+  noProductsFound: 'No products found.',
+  openFoodFactsUnavailable: 'Open Food Facts is not reachable.',
+  openFoodFactsAttribution: 'Data from Open Food Facts (ODbL)',
 };
 
 export type MessageKey = keyof typeof en;
@@ -56,6 +61,11 @@ const de: Record<MessageKey, string> = {
   barcode: 'Barcode',
   save: 'Speichern',
   cancel: 'Abbrechen',
+  searchOpenFoodFacts: 'Bei Open Food Facts suchen',
+  searching: 'Suche läuft…',
+  noProductsFound: 'Keine Produkte gefunden.',
+  openFoodFactsUnavailable: 'Open Food Facts ist nicht erreichbar.',
+  openFoodFactsAttribution: 'Daten von Open Food Facts (ODbL)',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

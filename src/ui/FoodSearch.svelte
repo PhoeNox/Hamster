@@ -4,9 +4,8 @@
   import { searchFoods } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
 
-  let { onPick }: { onPick: (food: Food) => void } = $props();
+  let { onPick, query = $bindable('') }: { onPick: (food: Food) => void; query?: string } = $props();
 
-  let query = $state('');
   const results = $derived.by(() => {
     const currentQuery = query;
     return liveQuery(() => searchFoods(currentQuery));

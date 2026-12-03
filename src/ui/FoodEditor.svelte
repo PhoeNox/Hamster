@@ -58,7 +58,7 @@
       </select>
     </label>
 
-    <fieldset>
+    <fieldset class="values">
       <legend>{t('valuesPer100')} {baseUnit}</legend>
       {#each trackedNutrients as key (key)}
         <label>
@@ -92,6 +92,7 @@
 
 <style>
   main {
+    --missing: light-dark(#a35a00, #f0b060);
     display: grid;
     gap: 1rem;
   }
@@ -112,6 +113,15 @@
 
   label input[type='number'] {
     width: 7rem;
+  }
+
+  .values label:has(input:placeholder-shown) {
+    color: var(--missing);
+  }
+
+  .values input:placeholder-shown {
+    border-color: var(--missing);
+    border-style: dashed;
   }
 
   .serving {
