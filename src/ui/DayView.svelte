@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, dayOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, dayTotals, logFood, portionTotals, startMeal, timeOf, today, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -27,8 +27,7 @@
     onOpenRecipes: () => void;
   } = $props();
 
-  const today = dayOf(new Date());
-  let day = $state(today);
+  let day = $state(today());
   let picking = $state<'food' | 'recipe'>();
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[]; isNew: boolean }>();
   let editingMeal = $state.raw<{ meal: Meal; isNew: boolean }>();
@@ -90,8 +89,8 @@
     <button type="button" aria-label={t('previousDay')} onclick={() => (day = addDays(day, -1))}>‹</button>
     <div class="day">
       <h2>{formatDay(day)}</h2>
-      {#if day !== today}
-        <button type="button" class="link" onclick={() => (day = today)}>{t('today')}</button>
+      {#if day !== today()}
+        <button type="button" class="link" onclick={() => (day = today())}>{t('today')}</button>
       {/if}
     </div>
     <button type="button" aria-label={t('nextDay')} onclick={() => (day = addDays(day, 1))}>›</button>

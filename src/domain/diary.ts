@@ -22,6 +22,11 @@ export function dayOf(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function today(): string {
+  const now = new Date();
+  return dayOf(now);
+}
+
 export function timeOf(date: Date): string {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');

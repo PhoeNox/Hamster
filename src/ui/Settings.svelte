@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { dayOf } from '../domain/diary';
+  import { today } from '../domain/diary';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { targetsOn, type DailyTarget } from '../domain/targets';
@@ -46,7 +46,8 @@
     const url = URL.createObjectURL(backup);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `libre-food-tracker-${today}.json`;
+    const day = today();
+    link.download = `libre-food-tracker-${day}.json`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -64,9 +65,12 @@
     }
   }
 
-  const today = dayOf(new Date());
   const targets = liveQuery(() => readDailyTargets());
-  const currentTargets = $derived($targets && targetsOn(today, $targets));
+  const currentTargets = $derived.by(() => {
+    if (!$targets) return undefined;
+    const day = today();
+    return targetsOn(day, $targets);
+  });
 
   async function changeTarget(
     nutrient: NutrientKey,
@@ -75,13 +79,15 @@
   ) {
     const value = event.currentTarget.valueAsNumber;
     const current = currentTargets?.[nutrient];
-    const target: DailyTarget = { nutrient, min: current?.min, max: current?.max, validFrom: today };
+    const validFrom = today();
+    const target: DailyTarget = { nutrient, min: current?.min, max: current?.max, validFrom };
     target[bound] = Number.isNaN(value) ? undefined : value;
     await saveDailyTarget(target);
   }
 
   async function removeTarget(nutrient: NutrientKey) {
-    const ended: DailyTarget = { nutrient, validFrom: today };
+    const validFrom = today();
+    const ended: DailyTarget = { nutrient, validFrom };
     await saveDailyTarget(ended);
   }
 </script>
