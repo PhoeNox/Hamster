@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { productName, toFoodDraft } from './mapping';
+import type { Food } from '../domain/foods';
+import { fillGaps, productName, toFoodDraft } from './mapping';
 import milk from './fixtures/milk-de-liquid-calcium.json';
 import nutella from './fixtures/nutella-solid.json';
 import ritterSport from './fixtures/ritter-sport-marzipan-serving.json';
@@ -64,5 +65,23 @@ describe('productName', () => {
 
     expect(productName(withGenericName, 'de')).toBe('Schokostreusel');
     expect(productName(withoutGermanNames, 'de')).toBe('Hagelslag');
+  });
+});
+
+describe('fillGaps', () => {
+  it('fills only absent Tracked Nutrients and leaves those the product lacks missing', () => {
+    const edited: Food = {
+      id: 'milk',
+      name: 'My Milk',
+      baseUnit: 'ml',
+      per100: { energy: 70, fat: 3.8 },
+      servings: [],
+      barcode: '4008452027602',
+      source: 'openFoodFacts',
+    };
+
+    const filled = fillGaps(edited, milk.product, ['energy', 'fat', 'protein', 'calcium', 'iron']);
+
+    expect(filled).toEqual({ ...edited, per100: { energy: 70, fat: 3.8, protein: 3.5, calcium: 120 } });
   });
 });

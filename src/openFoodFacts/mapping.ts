@@ -34,6 +34,12 @@ export function toFoodDraft(product: OffProduct, tracked: NutrientKey[], languag
   };
 }
 
+export function fillGaps(food: Food, product: OffProduct, tracked: NutrientKey[]): Food {
+  const fetched = per100Of(product, tracked);
+  const per100 = { ...fetched, ...food.per100 };
+  return { ...food, per100 };
+}
+
 export function productName(product: OffProduct, language: Language): string {
   const candidates = [
     product[`product_name_${language}`],

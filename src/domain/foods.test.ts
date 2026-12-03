@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findByBarcode, knownValues, missingNutrients, searchByName, type Food } from './foods';
+import { findByBarcode, foodsToReload, knownValues, missingNutrients, searchByName, type Food } from './foods';
 
 function food(name: string): Food {
   return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
@@ -38,6 +38,17 @@ describe('missingNutrients', () => {
     const milk = { ...food('Milk'), per100: { energy: 64, fat: 0, sodium: 44 } };
 
     expect(missingNutrients(milk, ['energy', 'fat', 'protein', 'calcium'])).toEqual(['protein', 'calcium']);
+  });
+});
+
+describe('foodsToReload', () => {
+  it('picks Imported Foods missing at least one Tracked Nutrient', () => {
+    const complete = { ...food('Complete'), per100: { energy: 64, calcium: 120 }, barcode: '1', source: 'openFoodFacts' as const };
+    const withGap = { ...food('With Gap'), per100: { energy: 64 }, barcode: '2', source: 'openFoodFacts' as const };
+    const custom = { ...food('Custom'), per100: { energy: 64 }, barcode: '3' };
+    const foods = [complete, withGap, custom];
+
+    expect(foodsToReload(foods, ['energy', 'calcium'])).toEqual([withGap]);
   });
 });
 

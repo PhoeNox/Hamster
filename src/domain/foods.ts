@@ -34,6 +34,13 @@ export function missingNutrients(food: Food, tracked: NutrientKey[]): NutrientKe
   return tracked.filter((key) => food.per100[key] === undefined);
 }
 
+export function foodsToReload(foods: Food[], tracked: NutrientKey[]): Food[] {
+  return foods.filter((food) => {
+    const imported = food.source === 'openFoodFacts' && food.barcode;
+    return imported && tracked.some((key) => food.per100[key] === undefined);
+  });
+}
+
 export function findByBarcode(foods: Food[], barcode: string): Food | undefined {
   const wanted = normalizeBarcode(barcode);
   return foods.find((food) => food.barcode !== undefined && normalizeBarcode(food.barcode) === wanted);

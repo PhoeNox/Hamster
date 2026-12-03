@@ -6,6 +6,7 @@
   import { targetsOn, type DailyTarget } from '../domain/targets';
   import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
+  import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
   import { nutrientName, t } from '../i18n/i18n.svelte';
 
@@ -23,6 +24,19 @@
     const trackedNutrients = setTracked(settings.trackedNutrients, key, event.currentTarget.checked);
     const changed = { ...settings, trackedNutrients };
     await saveSettings(changed);
+  }
+
+  let reload: 'busy' | 'done' | 'failed' | undefined = $state();
+
+  async function reloadMissingValues() {
+    reload = 'busy';
+    try {
+      await reloadTrackedNutrients(settings.trackedNutrients);
+      reload = 'done';
+    } catch (error) {
+      console.error(error);
+      reload = 'failed';
+    }
   }
 
   let importFailed = $state(false);
@@ -99,6 +113,14 @@
         {nutrientName(key)}
       </label>
     {/each}
+    <button type="button" disabled={reload === 'busy'} onclick={reloadMissingValues}>{t('reloadTrackedNutrients')}</button>
+    {#if reload === 'busy'}
+      <p>{t('reloading')}</p>
+    {:else if reload === 'done'}
+      <p>{t('reloadDone')}</p>
+    {:else if reload === 'failed'}
+      <p role="alert">{t('openFoodFactsUnavailable')}</p>
+    {/if}
   </fieldset>
 
   {#if currentTargets}
