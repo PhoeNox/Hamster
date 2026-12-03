@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, type Entry } from '../domain/diary';
-import { searchByName, type Food } from '../domain/foods';
+import { findByBarcode, searchByName, type Food } from '../domain/foods';
 import { defaultSettings, type Settings } from '../domain/settings';
 
 const settingsKey = 'settings';
@@ -40,6 +40,11 @@ export async function saveFood(food: Food): Promise<void> {
 export async function searchFoods(query: string): Promise<Food[]> {
   const foods = await db.foods.toArray();
   return searchByName(foods, query);
+}
+
+export async function findFoodByBarcode(barcode: string): Promise<Food | undefined> {
+  const foods = await db.foods.toArray();
+  return findByBarcode(foods, barcode);
 }
 
 export async function readFood(id: string): Promise<Food | undefined> {

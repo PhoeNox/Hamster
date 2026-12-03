@@ -33,3 +33,15 @@ export function searchByName(foods: Food[], query: string): Food[] {
 export function missingNutrients(food: Food, tracked: NutrientKey[]): NutrientKey[] {
   return tracked.filter((key) => food.per100[key] === undefined);
 }
+
+export function findByBarcode(foods: Food[], barcode: string): Food | undefined {
+  const wanted = normalizeBarcode(barcode);
+  return foods.find((food) => food.barcode !== undefined && normalizeBarcode(food.barcode) === wanted);
+}
+
+// Same rule as the Open Food Facts server, so a scanned UPC-A finds the EAN-13 it stores.
+function normalizeBarcode(barcode: string): string {
+  const significant = barcode.trim().replace(/^0+/, '');
+  const ean13 = significant.padStart(13, '0');
+  return ean13.startsWith('00000') ? ean13.slice(5) : ean13;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { knownValues, missingNutrients, searchByName, type Food } from './foods';
+import { findByBarcode, knownValues, missingNutrients, searchByName, type Food } from './foods';
 
 function food(name: string): Food {
   return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
@@ -38,5 +38,17 @@ describe('missingNutrients', () => {
     const milk = { ...food('Milk'), per100: { energy: 64, fat: 0, sodium: 44 } };
 
     expect(missingNutrients(milk, ['energy', 'fat', 'protein', 'calcium'])).toEqual(['protein', 'calcium']);
+  });
+});
+
+describe('findByBarcode', () => {
+  it('matches a scanned barcode the way Open Food Facts normalizes it', () => {
+    const upcA = { ...food('Peanut Butter'), barcode: '0034000002405' };
+    const ean8 = { ...food('Gum'), barcode: '40170725' };
+    const foods = [food('No Barcode'), upcA, ean8];
+
+    expect(findByBarcode(foods, '034000002405')).toBe(upcA);
+    expect(findByBarcode(foods, '0000040170725')).toBe(ean8);
+    expect(findByBarcode(foods, '4001234567890')).toBeUndefined();
   });
 });
