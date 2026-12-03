@@ -21,7 +21,7 @@ export function knownValues(entered: EnteredValues): NutrientValues {
   return Object.fromEntries(known);
 }
 
-export function searchByName<T extends { name: string }>(items: T[], query: string): T[] {
+export function filterByName<T extends { name: string }>(items: T[], query: string): T[] {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const matching = items.filter((item) => {
     const name = item.name.toLocaleLowerCase();

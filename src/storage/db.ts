@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, type Entry, type Meal } from '../domain/diary';
-import { findByBarcode, searchByName, type Food } from '../domain/foods';
+import { findByBarcode, filterByName, type Food } from '../domain/foods';
 import { deletedFoodsOf, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import type { DailyTarget } from '../domain/targets';
@@ -45,7 +45,7 @@ export async function saveFood(food: Food): Promise<void> {
 
 export async function searchFoods(query: string): Promise<Food[]> {
   const foods = await db.foods.toArray();
-  return searchByName(foods, query);
+  return filterByName(foods, query);
 }
 
 export async function findFoodByBarcode(barcode: string): Promise<Food | undefined> {
@@ -115,7 +115,7 @@ export async function deleteRecipe(id: string): Promise<{ blockedBy: Recipe[] }>
 
 export async function searchRecipes(query: string): Promise<Recipe[]> {
   const recipes = await db.recipes.toArray();
-  return searchByName(recipes, query);
+  return filterByName(recipes, query);
 }
 
 export async function foodsById(): Promise<Map<string, Food>> {

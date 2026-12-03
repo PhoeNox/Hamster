@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { findByBarcode, foodsToReload, knownValues, missingNutrients, searchByName, type Food } from './foods';
+import { findByBarcode, foodsToReload, knownValues, missingNutrients, filterByName, type Food } from './foods';
 
 function food(name: string): Food {
   return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
 }
 
-describe('searchByName', () => {
+describe('filterByName', () => {
   it('matches every query word anywhere in the name, ignoring case, sorted by name', () => {
     const foods = [food('Wholegrain Bread'), food('Bread rolls, wholegrain'), food('White bread'), food('Butter')];
 
-    const found = searchByName(foods, ' WHOLEGRAIN bread ');
+    const found = filterByName(foods, ' WHOLEGRAIN bread ');
 
     const names = found.map((match) => match.name);
     expect(names).toEqual(['Bread rolls, wholegrain', 'Wholegrain Bread']);
@@ -18,7 +18,7 @@ describe('searchByName', () => {
   it('lists all Foods for an empty query', () => {
     const foods = [food('Milk'), food('Butter')];
 
-    const found = searchByName(foods, '');
+    const found = filterByName(foods, '');
 
     const names = found.map((match) => match.name);
     expect(names).toEqual(['Butter', 'Milk']);
