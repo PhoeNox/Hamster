@@ -1,20 +1,22 @@
 import { Dexie, type Table } from 'dexie';
-import type { Entry } from '../domain/diary';
+import { backfill, foodIdsOf, type Entry } from '../domain/diary';
 import { searchByName, type Food } from '../domain/foods';
 import { defaultSettings, type Settings } from '../domain/settings';
 
 const settingsKey = 'settings';
 
+type StoredEntry = Entry & { foodIds: string[] };
+
 export const db = new Dexie('libre-food-tracker') as Dexie & {
   settings: Table<Settings, string>;
   foods: Table<Food, string>;
-  entries: Table<Entry, string>;
+  entries: Table<StoredEntry, string>;
 };
 
 db.version(1).stores({
   settings: '',
   foods: 'id',
-  entries: 'id, time',
+  entries: 'id, time, *foodIds',
 });
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {
@@ -27,7 +29,12 @@ export async function saveSettings(settings: Settings): Promise<void> {
 }
 
 export async function saveFood(food: Food): Promise<void> {
-  await db.foods.put(food);
+  await db.transaction('rw', db.foods, db.entries, async () => {
+    await db.foods.put(food);
+    const entries = await db.entries.where('foodIds').equals(food.id).toArray();
+    const filled = entries.map((entry) => ({ ...backfill(entry, food), foodIds: entry.foodIds }));
+    await db.entries.bulkPut(filled);
+  });
 }
 
 export async function searchFoods(query: string): Promise<Food[]> {
@@ -40,7 +47,8 @@ export async function readFood(id: string): Promise<Food | undefined> {
 }
 
 export async function saveEntry(entry: Entry): Promise<void> {
-  await db.entries.put(entry);
+  const foodIds = foodIdsOf(entry);
+  await db.entries.put({ ...entry, foodIds });
 }
 
 export async function deleteEntry(id: string): Promise<void> {
@@ -48,5 +56,6 @@ export async function deleteEntry(id: string): Promise<void> {
 }
 
 export async function readEntriesOfDay(day: string): Promise<Entry[]> {
-  return db.entries.where('time').startsWith(day).toArray();
+  const stored = await db.entries.where('time').startsWith(day).toArray();
+  return stored.map(({ foodIds, ...entry }) => entry);
 }

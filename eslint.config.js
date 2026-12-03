@@ -10,6 +10,7 @@ export default ts.config(
   svelte.configs.recommended,
   {
     languageOptions: { globals: globals.browser },
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] },
   },
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],

@@ -40,3 +40,18 @@ export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
   const values = entries.map(({ portion }) => scale(portion.per100, portion.amount));
   return sum(values, tracked);
 }
+
+export function foodIdsOf(entry: Entry): string[] {
+  return [entry.portion.foodId];
+}
+
+export function backfill(entry: Entry, food: Food): Entry {
+  const portion = backfillPortion(entry.portion, food);
+  return { ...entry, portion };
+}
+
+function backfillPortion(portion: Portion, food: Food): Portion {
+  if (portion.foodId !== food.id) return portion;
+  const per100 = { ...food.per100, ...portion.per100 };
+  return { ...portion, per100 };
+}

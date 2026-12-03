@@ -57,3 +57,26 @@ describe('entries', () => {
     expect(day).toEqual([breakfast, largerLunch]);
   });
 });
+
+describe('saving a Food', () => {
+  it('backfills its missing values into past Entries without changing known ones', async () => {
+    const bread: Food = {
+      id: 'bread',
+      name: 'Bread',
+      baseUnit: 'g',
+      per100: { energy: 250 },
+      servings: [],
+      source: 'custom',
+    };
+    const portion: Portion = { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 100, per100: { energy: 250 } };
+    const past: Entry = { id: 'past', kind: 'food', time: '2026-11-20T08:00', portion };
+    await saveFood(bread);
+    await saveEntry(past);
+
+    const corrected = { ...bread, per100: { energy: 220, protein: 8 } };
+    await saveFood(corrected);
+
+    const day = await readEntriesOfDay('2026-11-20');
+    expect(day).toEqual([{ ...past, portion: { ...portion, per100: { energy: 250, protein: 8 } } }]);
+  });
+});
