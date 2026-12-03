@@ -3,6 +3,7 @@ import { backfill, foodIdsOf, type Entry } from '../domain/diary';
 import { findByBarcode, searchByName, type Food } from '../domain/foods';
 import { wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
+import type { DailyTarget } from '../domain/targets';
 
 const settingsKey = 'settings';
 
@@ -13,6 +14,7 @@ export const db = new Dexie('libre-food-tracker') as Dexie & {
   foods: Table<Food, string>;
   entries: Table<StoredEntry, string>;
   recipes: Table<Recipe, string>;
+  dailyTargets: Table<DailyTarget, [string, string]>;
 };
 
 db.version(1).stores({
@@ -20,6 +22,7 @@ db.version(1).stores({
   foods: 'id',
   entries: 'id, time, *foodIds',
   recipes: 'id',
+  dailyTargets: '[nutrient+validFrom]',
 });
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {
@@ -92,4 +95,12 @@ export async function recipesById(): Promise<Map<string, Recipe>> {
   const recipes = await db.recipes.toArray();
   const pairs = recipes.map((recipe): [string, Recipe] => [recipe.id, recipe]);
   return new Map(pairs);
+}
+
+export async function saveDailyTarget(target: DailyTarget): Promise<void> {
+  await db.dailyTargets.put(target);
+}
+
+export async function readDailyTargets(): Promise<DailyTarget[]> {
+  return db.dailyTargets.toArray();
 }

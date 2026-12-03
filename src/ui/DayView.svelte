@@ -3,7 +3,8 @@
   import { addDays, dayOf, dayTotals, logFood, timeOf, type Entry } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
-  import { readEntriesOfDay, readFood } from '../storage/db';
+  import { targetStatus, targetsOn } from '../domain/targets';
+  import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
   import { formatDay, formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodSearch from './FoodSearch.svelte';
@@ -30,6 +31,8 @@
     return liveQuery(() => readEntriesOfDay(currentDay));
   });
   const totals = $derived($entries && dayTotals($entries, trackedNutrients));
+  const allTargets = liveQuery(() => readDailyTargets());
+  const targets = $derived(targetsOn(day, $allTargets ?? []));
 
   function startEntry(food: Food) {
     const now = new Date();
@@ -101,9 +104,24 @@
       <h3>{t('totals')}</h3>
       <dl>
         {#each trackedNutrients as key (key)}
+          {@const total = totals.total[key] ?? 0}
+          {@const target = targets[key]}
           <dt>{nutrientName(key)}</dt>
           <dd>
-            {formatNumber(totals.total[key] ?? 0)} {nutrientCatalog[key].unit}
+            {formatNumber(total)} {nutrientCatalog[key].unit}
+            {#if target}
+              {@const status = targetStatus(total, target)}
+              <span class="target {status}">
+                {#if target.min === undefined}
+                  ≤ {formatNumber(target.max ?? 0)}
+                {:else if target.max === undefined}
+                  ≥ {formatNumber(target.min)}
+                {:else}
+                  {formatNumber(target.min)}–{formatNumber(target.max)}
+                {/if}
+                {nutrientCatalog[key].unit} · {t(status)}
+              </span>
+            {/if}
             {#if totals.missing[key]}
               <span class="incomplete">{t('incomplete')} ({t('entriesWithoutValue')}: {totals.missing[key]})</span>
             {/if}
@@ -175,6 +193,18 @@
   .empty,
   .incomplete {
     color: var(--muted);
+  }
+
+  .target {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .target.below,
+  .target.above {
+    color: var(--missing);
+    font-weight: bold;
   }
 
   .incomplete {

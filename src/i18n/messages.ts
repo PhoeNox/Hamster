@@ -65,6 +65,13 @@ const en = {
   duplicate: 'Duplicate',
   copySuffix: 'copy',
   recipeCycle: 'A Recipe cannot contain itself, not even through other Recipes.',
+  dailyTargets: 'Daily Targets',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  removeTarget: 'Remove target',
+  below: 'below target',
+  within: 'within target',
+  above: 'above target',
 };
 
 export type MessageKey = keyof typeof en;
@@ -134,6 +141,13 @@ const de: Record<MessageKey, string> = {
   duplicate: 'Duplizieren',
   copySuffix: 'Kopie',
   recipeCycle: 'Ein Rezept kann sich nicht selbst enthalten, auch nicht über andere Rezepte.',
+  dailyTargets: 'Tagesziele',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  removeTarget: 'Ziel entfernen',
+  below: 'unter dem Ziel',
+  within: 'im Ziel',
+  above: 'über dem Ziel',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

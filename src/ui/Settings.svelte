@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { liveQuery } from 'dexie';
+  import { dayOf } from '../domain/diary';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
-  import { saveSettings } from '../storage/db';
+  import { targetsOn, type DailyTarget } from '../domain/targets';
+  import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
-  import { dayOf } from '../domain/diary';
   import { languageNames } from '../i18n/messages';
   import { nutrientName, t } from '../i18n/i18n.svelte';
 
@@ -28,7 +30,6 @@
   async function exportData() {
     const backup = await exportAll();
     const url = URL.createObjectURL(backup);
-    const today = dayOf(new Date());
     const link = document.createElement('a');
     link.href = url;
     link.download = `libre-food-tracker-${today}.json`;
@@ -47,6 +48,27 @@
     } catch {
       importFailed = true;
     }
+  }
+
+  const today = dayOf(new Date());
+  const targets = liveQuery(() => readDailyTargets());
+  const currentTargets = $derived($targets && targetsOn(today, $targets));
+
+  async function changeTarget(
+    nutrient: NutrientKey,
+    bound: 'min' | 'max',
+    event: Event & { currentTarget: HTMLInputElement },
+  ) {
+    const value = event.currentTarget.valueAsNumber;
+    const current = currentTargets?.[nutrient];
+    const target: DailyTarget = { nutrient, min: current?.min, max: current?.max, validFrom: today };
+    target[bound] = Number.isNaN(value) ? undefined : value;
+    await saveDailyTarget(target);
+  }
+
+  async function removeTarget(nutrient: NutrientKey) {
+    const ended: DailyTarget = { nutrient, validFrom: today };
+    await saveDailyTarget(ended);
   }
 </script>
 
@@ -79,6 +101,41 @@
     {/each}
   </fieldset>
 
+  {#if currentTargets}
+    <fieldset class="targets">
+      <legend>{t('dailyTargets')}</legend>
+      {#each settings.trackedNutrients as key (key)}
+        {@const target = currentTargets[key]}
+        <span>{nutrientName(key)}</span>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          aria-label="{nutrientName(key)} {t('minimum')}"
+          placeholder={t('minimum')}
+          value={target?.min ?? ''}
+          onchange={(event) => changeTarget(key, 'min', event)}
+        />
+        <input
+          type="number"
+          min="0"
+          step="any"
+          aria-label="{nutrientName(key)} {t('maximum')}"
+          placeholder={t('maximum')}
+          value={target?.max ?? ''}
+          onchange={(event) => changeTarget(key, 'max', event)}
+        />
+        <span class="unit">{nutrientCatalog[key].unit}</span>
+        <button
+          type="button"
+          aria-label="{nutrientName(key)}: {t('removeTarget')}"
+          disabled={!target}
+          onclick={() => removeTarget(key)}>×</button
+        >
+      {/each}
+    </fieldset>
+  {/if}
+
   <fieldset>
     <legend>{t('backup')}</legend>
     <button type="button" onclick={exportData}>{t('exportData')}</button>
@@ -110,6 +167,16 @@
     gap: 0.25rem;
     border: 1px solid var(--muted);
     border-radius: 0.5rem;
+  }
+
+  fieldset.targets {
+    grid-template-columns: 1fr minmax(0, 6rem) minmax(0, 6rem) 2rem auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .unit {
+    color: var(--muted);
   }
 
   label.nutrient {

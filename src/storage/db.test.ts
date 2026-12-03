@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Entry, Portion } from '../domain/diary';
 import type { Food } from '../domain/foods';
 import type { Recipe } from '../domain/recipes';
+import type { DailyTarget } from '../domain/targets';
 import {
   deleteEntry,
+  readDailyTargets,
   readEntriesOfDay,
   readSettings,
+  saveDailyTarget,
   saveEntry,
   saveFood,
   saveRecipe,
@@ -105,5 +108,19 @@ describe('recipes', () => {
     expect(result).toEqual({ cycle: true });
     const found = await searchRecipes('dough');
     expect(found).toEqual([dough]);
+  });
+});
+
+describe('daily targets', () => {
+  it('keep one target per Nutrient and day, so a second change on the same day replaces the first', async () => {
+    const earlier: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
+    const morning: DailyTarget = { nutrient: 'protein', min: 90, validFrom: '2026-12-03' };
+    const evening: DailyTarget = { nutrient: 'protein', min: 100, max: 150, validFrom: '2026-12-03' };
+    const energy: DailyTarget = { nutrient: 'energy', max: 2200, validFrom: '2026-12-03' };
+    for (const target of [earlier, morning, evening, energy]) await saveDailyTarget(target);
+
+    const saved = await readDailyTargets();
+    expect(saved).toHaveLength(3);
+    expect(saved).toEqual(expect.arrayContaining([earlier, evening, energy]));
   });
 });
