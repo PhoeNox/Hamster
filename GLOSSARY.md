@@ -1,0 +1,61 @@
+# Libre Food Tracker
+
+Personal food diary: records what was eaten and sums up energy, macronutrients and other nutrients against daily targets.
+
+## Language
+
+### Foods and nutrients
+
+**Food**:
+A single edible product with nutrient values per 100 units of its base unit.
+_Avoid_: Product, item, article
+
+**Custom Food**:
+A Food created by the user without an external source.
+_Avoid_: Manual food, user food
+
+**Imported Food**:
+A local copy of an Open Food Facts product, editable and never refreshed automatically.
+_Avoid_: Cached food, OFF food
+
+**Base Unit**:
+The unit a Food is measured in: grams for solids, millilitres for liquids.
+_Avoid_: Measure, unit of measurement
+
+**Serving**:
+A named amount of a Food or Recipe, such as "1 slice" of cheese or "1 serving" of a Recipe.
+_Avoid_: Portion, unit
+
+**Nutrient**:
+One measurable value of a Food, such as energy, protein or calcium.
+_Avoid_: Nutritional value, macro (as umbrella term)
+
+**Tracked Nutrient**:
+A Nutrient the user chose to record, display and complete; energy and Macronutrients by default.
+_Avoid_: Enabled nutrient, active nutrient
+
+**Macronutrients**:
+Protein, fat and carbohydrates.
+_Avoid_: Macros
+
+**Recipe**:
+A named list of Ingredients that yields a stated number of Servings; may contain other Recipes.
+_Avoid_: Dish, combination
+
+**Ingredient**:
+A Food or Recipe with an amount, as part of a Recipe.
+_Avoid_: Component, recipe item
+
+### Diary
+
+**Entry**:
+Something eaten at a point in time, either an amount of a Food or a Meal, with its known Nutrients frozen at the time of logging.
+_Avoid_: Log item, record
+
+**Meal**:
+An Entry holding the Ingredients actually eaten, resolved to Foods and scaled to the eaten amount; usually created from a Recipe and changeable without touching it.
+_Avoid_: Recipe instance, dish
+
+**Daily Target**:
+A minimum, a maximum or both for one Nutrient per day, valid from the day it was set.
+_Avoid_: Goal, limit
