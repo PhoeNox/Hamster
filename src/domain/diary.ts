@@ -44,6 +44,10 @@ export function logFood(food: Food, amount: number, time: string): FoodEntry {
   return { id: crypto.randomUUID(), kind: 'food', time, portion };
 }
 
+export function startMeal(time: string): Meal {
+  return { id: crypto.randomUUID(), kind: 'meal', time, name: '', portions: [] };
+}
+
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {
   const values = portions.map((portion) => scale(portion.per100, portion.amount));
   return sum(values, tracked);

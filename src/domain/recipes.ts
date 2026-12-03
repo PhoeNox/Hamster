@@ -62,6 +62,11 @@ export function logRecipe(
   return { id: crypto.randomUUID(), kind: 'meal', time, name: recipe.name, recipeId: recipe.id, portions };
 }
 
+export function recipeFromMeal(meal: Meal): Recipe {
+  const ingredients = meal.portions.map((portion): Ingredient => ({ kind: 'food', foodId: portion.foodId, amount: portion.amount }));
+  return { id: crypto.randomUUID(), name: meal.name, servings: 1, ingredients };
+}
+
 export function nutrientsPerServing(
   recipe: Recipe,
   tracked: NutrientKey[],

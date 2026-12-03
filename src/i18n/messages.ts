@@ -82,6 +82,9 @@ const en = {
   servingsEaten: 'Servings eaten',
   editMeal: 'Edit Meal',
   removeFood: 'Remove Food',
+  newMeal: 'New Meal',
+  saveAsRecipe: 'Save as Recipe',
+  savedAsRecipe: 'Saved as a new Recipe.',
 };
 
 export type MessageKey = keyof typeof en;
@@ -168,6 +171,9 @@ const de: Record<MessageKey, string> = {
   servingsEaten: 'Gegessene Portionen',
   editMeal: 'Mahlzeit bearbeiten',
   removeFood: 'Lebensmittel entfernen',
+  newMeal: 'Neue Mahlzeit',
+  saveAsRecipe: 'Als Rezept speichern',
+  savedAsRecipe: 'Als neues Rezept gespeichert.',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

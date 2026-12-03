@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, dayOf, dayTotals, logFood, portionTotals, timeOf, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, dayOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { targetStatus, targetsOn } from '../domain/targets';
@@ -27,7 +27,7 @@
   let day = $state(today);
   let picking = $state<'food' | 'recipe'>();
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[]; isNew: boolean }>();
-  let editingMeal = $state.raw<Meal>();
+  let editingMeal = $state.raw<{ meal: Meal; isNew: boolean }>();
 
   const entries = $derived.by(() => {
     const currentDay = day;
@@ -45,6 +45,13 @@
     editing = { entry, servings: food.servings, isNew: true };
   }
 
+  function startNewMeal() {
+    const now = new Date();
+    const time = timeOf(now);
+    const meal = startMeal(time);
+    editingMeal = { meal, isNew: true };
+  }
+
   async function editEntry(entry: FoodEntry) {
     const food = await readFood(entry.portion.foodId);
     editing = { entry, servings: food?.servings ?? [], isNew: false };
@@ -54,7 +61,7 @@
 {#if editing}
   <EntryEditor {...editing} onDone={() => (editing = undefined)} />
 {:else if editingMeal}
-  <MealEditor meal={editingMeal} {trackedNutrients} onDone={() => (editingMeal = undefined)} />
+  <MealEditor {...editingMeal} {trackedNutrients} onDone={() => (editingMeal = undefined)} />
 {:else if picking === 'recipe'}
   <RecipeLogger onDone={() => (picking = undefined)} />
 {:else if picking === 'food'}
@@ -90,6 +97,7 @@
     <p class="actions">
       <button type="button" onclick={() => (picking = 'food')}>{t('logFood')}</button>
       <button type="button" onclick={() => (picking = 'recipe')}>{t('logRecipe')}</button>
+      <button type="button" onclick={startNewMeal}>{t('newMeal')}</button>
     </p>
 
     {#if $entries}
@@ -125,7 +133,7 @@
                       </li>
                     {/each}
                   </ul>
-                  <button type="button" onclick={() => (editingMeal = entry)}>{t('editMeal')}</button>
+                  <button type="button" onclick={() => (editingMeal = { meal: entry, isNew: false })}>{t('editMeal')}</button>
                 </details>
               {/if}
             </li>

@@ -3,12 +3,17 @@
   import { portionOf, type Meal, type Portion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
-  import { deleteEntry, saveEntry } from '../storage/db';
+  import { recipeFromMeal } from '../domain/recipes';
+  import { deleteEntry, saveEntry, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FoodSearch from './FoodSearch.svelte';
 
-  let { meal, trackedNutrients, onDone }: { meal: Meal; trackedNutrients: NutrientKey[]; onDone: () => void } =
-    $props();
+  let {
+    meal,
+    trackedNutrients,
+    isNew,
+    onDone,
+  }: { meal: Meal; trackedNutrients: NutrientKey[]; isNew: boolean; onDone: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);
@@ -19,6 +24,10 @@
   let pickedFood = $state.raw<Food>();
   let pickedQuantity = $state(100);
   let pickedServingIndex = $state(-1);
+  let form = $state<HTMLFormElement>();
+  let savedAsRecipe = $state(false);
+
+  const draft = $derived<Meal>({ ...initial, name: name.trim(), time, portions: $state.snapshot(portions) });
 
   function pickFood(food: Food) {
     pickedFood = food;
@@ -40,9 +49,15 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const saved: Meal = { ...initial, name: name.trim(), time, portions: $state.snapshot(portions) };
-    await saveEntry(saved);
+    await saveEntry(draft);
     onDone();
+  }
+
+  async function saveAsRecipe() {
+    if (!form!.reportValidity()) return;
+    const recipe = recipeFromMeal(draft);
+    await saveRecipe(recipe);
+    savedAsRecipe = true;
   }
 
   async function remove() {
@@ -51,9 +66,9 @@
   }
 </script>
 
-<form onsubmit={save}>
+<form bind:this={form} onsubmit={save}>
   <header>
-    <h1>{t('editMeal')}</h1>
+    <h1>{isNew ? t('newMeal') : t('editMeal')}</h1>
     <button type="button" onclick={onDone}>{t('cancel')}</button>
   </header>
 
@@ -100,7 +115,13 @@
     </fieldset>
 
     <button type="submit">{t('save')}</button>
-    <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+    <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+    {#if savedAsRecipe}
+      <p role="status">{t('savedAsRecipe')}</p>
+    {/if}
+    {#if !isNew}
+      <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+    {/if}
   </main>
 </form>
 

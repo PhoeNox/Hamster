@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './foods';
-import { logRecipe, nutrientsPerServing, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
+import { logRecipe, nutrientsPerServing, recipeFromMeal, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
 
 function recipe(id: string, ingredients: Ingredient[], servings = 1): Recipe {
   return { id, name: id, servings, ingredients };
@@ -88,6 +88,25 @@ describe('logRecipe', () => {
         { foodId: 'water', name: 'Water', baseUnit: 'ml', amount: 37.5, per100: { energy: 0 } },
       ],
     });
+  });
+});
+
+describe('recipeFromMeal', () => {
+  it('creates a new Recipe named after the Meal that yields one Serving of its Portions', () => {
+    const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
+    const foods = byId([flour, water]);
+    const recipes = byId<Recipe>([]);
+    const meal = logRecipe(bread, 0.5, foods, recipes, '2026-12-03T12:00');
+
+    const saved = recipeFromMeal(meal);
+
+    expect(saved).toEqual({
+      id: expect.any(String),
+      name: 'bread',
+      servings: 1,
+      ingredients: [food('flour', 50), food('water', 37.5)],
+    });
+    expect(saved.id).not.toBe('bread');
   });
 });
 
