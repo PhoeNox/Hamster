@@ -45,6 +45,11 @@ const en = {
   entriesWithoutValue: 'Entries without value',
   trackedNutrients: 'Tracked Nutrients',
   missingValues: 'missing',
+  backup: 'Backup',
+  exportData: 'Export all data',
+  importData: 'Import data',
+  confirmImport: 'Importing replaces all data on this device. Continue?',
+  importFailed: 'This file is not a valid backup. Nothing was changed.',
 };
 
 export type MessageKey = keyof typeof en;
@@ -94,6 +99,11 @@ const de: Record<MessageKey, string> = {
   entriesWithoutValue: 'Einträge ohne Wert',
   trackedNutrients: 'Erfasste Nährwerte',
   missingValues: 'fehlt',
+  backup: 'Datensicherung',
+  exportData: 'Alle Daten exportieren',
+  importData: 'Daten importieren',
+  confirmImport: 'Der Import ersetzt alle Daten auf diesem Gerät. Fortfahren?',
+  importFailed: 'Diese Datei ist keine gültige Sicherung. Es wurde nichts geändert.',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

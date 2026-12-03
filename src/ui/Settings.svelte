@@ -2,6 +2,8 @@
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { saveSettings } from '../storage/db';
+  import { exportAll, importAll } from '../backup/backup';
+  import { dayOf } from '../domain/diary';
   import { languageNames } from '../i18n/messages';
   import { nutrientName, t } from '../i18n/i18n.svelte';
 
@@ -19,6 +21,32 @@
     const trackedNutrients = setTracked(settings.trackedNutrients, key, event.currentTarget.checked);
     const changed = { ...settings, trackedNutrients };
     await saveSettings(changed);
+  }
+
+  let importFailed = $state(false);
+
+  async function exportData() {
+    const backup = await exportAll();
+    const url = URL.createObjectURL(backup);
+    const today = dayOf(new Date());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `libre-food-tracker-${today}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importData(event: Event & { currentTarget: HTMLInputElement }) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !confirm(t('confirmImport'))) return;
+    try {
+      await importAll(file);
+      importFailed = false;
+    } catch {
+      importFailed = true;
+    }
   }
 </script>
 
@@ -49,6 +77,18 @@
         {nutrientName(key)}
       </label>
     {/each}
+  </fieldset>
+
+  <fieldset>
+    <legend>{t('backup')}</legend>
+    <button type="button" onclick={exportData}>{t('exportData')}</button>
+    <label>
+      {t('importData')}
+      <input type="file" accept="application/json,.json" onchange={importData} />
+    </label>
+    {#if importFailed}
+      <p role="alert">{t('importFailed')}</p>
+    {/if}
   </fieldset>
 </main>
 
