@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import type { Food } from './foods';
+import { nutrientsPerServing, resolve, wouldCycle, type Ingredient, type Recipe } from './recipes';
+
+function recipe(id: string, ingredients: Ingredient[], servings = 1): Recipe {
+  return { id, name: id, servings, ingredients };
+}
+
+function nested(recipeId: string, servings = 1): Ingredient {
+  return { kind: 'recipe', recipeId, servings };
+}
+
+function food(foodId: string, amount: number): Ingredient {
+  return { kind: 'food', foodId, amount };
+}
+
+function byId<T extends { id: string }>(items: T[]): Map<string, T> {
+  const pairs = items.map((item): [string, T] => [item.id, item]);
+  return new Map(pairs);
+}
+
+describe('wouldCycle', () => {
+  it('detects a Recipe containing itself directly', () => {
+    const pizza = recipe('pizza', [nested('pizza')]);
+
+    const recipes = byId<Recipe>([]);
+    expect(wouldCycle(pizza, recipes)).toBe(true);
+  });
+
+  it('detects a Recipe containing itself through saved Recipes, using its edited Ingredients', () => {
+    const savedDough = recipe('dough', [nested('sauce')]);
+    const sauce = recipe('sauce', [nested('pizza')]);
+    const pizza = recipe('pizza', [nested('dough')]);
+    const recipes = byId([savedDough, sauce, pizza]);
+
+    const editedDough = recipe('dough', []);
+
+    expect(wouldCycle(savedDough, recipes)).toBe(true);
+    expect(wouldCycle(editedDough, recipes)).toBe(false);
+  });
+
+  it('allows the same Recipe nested twice', () => {
+    const dough = recipe('dough', []);
+    const half = recipe('half', [nested('dough')]);
+    const pizza = recipe('pizza', [nested('dough'), nested('half')]);
+    const recipes = byId([dough, half]);
+
+    expect(wouldCycle(pizza, recipes)).toBe(false);
+  });
+});
+
+const flour: Food = { id: 'flour', name: 'Flour', baseUnit: 'g', per100: { energy: 350, protein: 10 }, servings: [], source: 'custom' };
+const water: Food = { id: 'water', name: 'Water', baseUnit: 'ml', per100: { energy: 0 }, servings: [], source: 'custom' };
+
+describe('resolve', () => {
+  it('resolves nested Recipes flat to Portions, scaled by the Servings eaten per yielded Servings', () => {
+    const dough = recipe('dough', [food('flour', 500), food('water', 300)], 2);
+    const pizza = recipe('pizza', [nested('dough', 1), food('flour', 20)], 4);
+    const foods = byId([flour, water]);
+    const recipes = byId([dough]);
+
+    const portions = resolve(pizza, 2, foods, recipes);
+
+    expect(portions).toEqual([
+      { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 125, per100: { energy: 350, protein: 10 } },
+      { foodId: 'water', name: 'Water', baseUnit: 'ml', amount: 75, per100: { energy: 0 } },
+      { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 10, per100: { energy: 350, protein: 10 } },
+    ]);
+  });
+});
+
+describe('nutrientsPerServing', () => {
+  it('sums known values of one Serving and counts Foods lacking a value', () => {
+    const dough = recipe('dough', [food('flour', 400), food('water', 200)], 2);
+    const bread = recipe('bread', [nested('dough', 2)], 4);
+    const foods = byId([flour, water]);
+    const recipes = byId([dough]);
+
+    const perServing = nutrientsPerServing(bread, ['energy', 'protein', 'fat'], foods, recipes);
+
+    expect(perServing).toEqual({
+      total: { energy: 350, protein: 10, fat: 0 },
+      missing: { energy: 0, protein: 1, fat: 2 },
+    });
+  });
+});

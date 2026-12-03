@@ -1,6 +1,7 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, type Entry } from '../domain/diary';
 import { findByBarcode, searchByName, type Food } from '../domain/foods';
+import { wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 
 const settingsKey = 'settings';
@@ -11,12 +12,14 @@ export const db = new Dexie('libre-food-tracker') as Dexie & {
   settings: Table<Settings, string>;
   foods: Table<Food, string>;
   entries: Table<StoredEntry, string>;
+  recipes: Table<Recipe, string>;
 };
 
 db.version(1).stores({
   settings: '',
   foods: 'id',
   entries: 'id, time, *foodIds',
+  recipes: 'id',
 });
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {
@@ -63,4 +66,30 @@ export async function deleteEntry(id: string): Promise<void> {
 export async function readEntriesOfDay(day: string): Promise<Entry[]> {
   const stored = await db.entries.where('time').startsWith(day).toArray();
   return stored.map(({ foodIds, ...entry }) => entry);
+}
+
+export async function saveRecipe(recipe: Recipe): Promise<{ cycle: boolean }> {
+  return db.transaction('rw', db.recipes, async () => {
+    const recipes = await recipesById();
+    const cycle = wouldCycle(recipe, recipes);
+    if (!cycle) await db.recipes.put(recipe);
+    return { cycle };
+  });
+}
+
+export async function searchRecipes(query: string): Promise<Recipe[]> {
+  const recipes = await db.recipes.toArray();
+  return searchByName(recipes, query);
+}
+
+export async function foodsById(): Promise<Map<string, Food>> {
+  const foods = await db.foods.toArray();
+  const pairs = foods.map((food): [string, Food] => [food.id, food]);
+  return new Map(pairs);
+}
+
+export async function recipesById(): Promise<Map<string, Recipe>> {
+  const recipes = await db.recipes.toArray();
+  const pairs = recipes.map((recipe): [string, Recipe] => [recipe.id, recipe]);
+  return new Map(pairs);
 }

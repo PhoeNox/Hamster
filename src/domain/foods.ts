@@ -21,10 +21,10 @@ export function knownValues(entered: EnteredValues): NutrientValues {
   return Object.fromEntries(known);
 }
 
-export function searchByName(foods: Food[], query: string): Food[] {
+export function searchByName<T extends { name: string }>(items: T[], query: string): T[] {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const matching = foods.filter((food) => {
-    const name = food.name.toLocaleLowerCase();
+  const matching = items.filter((item) => {
+    const name = item.name.toLocaleLowerCase();
     return words.every((word) => name.includes(word));
   });
   return matching.sort((a, b) => a.name.localeCompare(b.name));

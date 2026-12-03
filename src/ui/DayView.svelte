@@ -12,7 +12,13 @@
     trackedNutrients,
     onOpenSettings,
     onOpenFoods,
-  }: { trackedNutrients: NutrientKey[]; onOpenSettings: () => void; onOpenFoods: () => void } = $props();
+    onOpenRecipes,
+  }: {
+    trackedNutrients: NutrientKey[];
+    onOpenSettings: () => void;
+    onOpenFoods: () => void;
+    onOpenRecipes: () => void;
+  } = $props();
 
   const today = dayOf(new Date());
   let day = $state(today);
@@ -54,6 +60,7 @@
     <h1>{t('appTitle')}</h1>
     <div class="actions">
       <button type="button" onclick={onOpenFoods}>{t('foods')}</button>
+      <button type="button" onclick={onOpenRecipes}>{t('recipes')}</button>
       <button type="button" onclick={onOpenSettings}>{t('settings')}</button>
     </div>
   </header>

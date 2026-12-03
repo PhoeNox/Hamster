@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Portion } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import { deleteEntry, readEntriesOfDay, readSettings, saveEntry, saveFood, saveSettings, searchFoods } from './db';
+import type { Recipe } from '../domain/recipes';
+import {
+  deleteEntry,
+  readEntriesOfDay,
+  readSettings,
+  saveEntry,
+  saveFood,
+  saveRecipe,
+  saveSettings,
+  searchFoods,
+  searchRecipes,
+} from './db';
 
 describe('settings', () => {
   it('default to the browser language until a choice is saved', async () => {
@@ -78,5 +89,21 @@ describe('saving a Food', () => {
 
     const day = await readEntriesOfDay('2026-11-20');
     expect(day).toEqual([{ ...past, portion: { ...portion, per100: { energy: 250, protein: 8 } } }]);
+  });
+});
+
+describe('recipes', () => {
+  it('are found by name once saved, and saving one that would contain itself is rejected', async () => {
+    const dough: Recipe = { id: 'dough', name: 'Pizza Dough', servings: 1, ingredients: [] };
+    const pizza: Recipe = { id: 'pizza', name: 'Pizza', servings: 4, ingredients: [{ kind: 'recipe', recipeId: 'dough', servings: 1 }] };
+    await saveRecipe(dough);
+    await saveRecipe(pizza);
+
+    const doughWithPizza: Recipe = { ...dough, ingredients: [{ kind: 'recipe', recipeId: 'pizza', servings: 1 }] };
+    const result = await saveRecipe(doughWithPizza);
+
+    expect(result).toEqual({ cycle: true });
+    const found = await searchRecipes('dough');
+    expect(found).toEqual([dough]);
   });
 });

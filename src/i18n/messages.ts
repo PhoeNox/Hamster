@@ -50,6 +50,21 @@ const en = {
   importData: 'Import data',
   confirmImport: 'Importing replaces all data on this device. Continue?',
   importFailed: 'This file is not a valid backup. Nothing was changed.',
+  recipes: 'Recipes',
+  newRecipe: 'New Recipe',
+  searchRecipes: 'Search Recipes',
+  noRecipesFound: 'No Recipes found.',
+  yieldedServings: 'Yields Servings',
+  recipeServings: 'Servings',
+  ingredients: 'Ingredients',
+  addFood: 'Add Food',
+  addRecipe: 'Add Recipe',
+  add: 'Add',
+  removeIngredient: 'Remove Ingredient',
+  nutrientsPerServing: 'Nutrients per Serving',
+  duplicate: 'Duplicate',
+  copySuffix: 'copy',
+  recipeCycle: 'A Recipe cannot contain itself, not even through other Recipes.',
 };
 
 export type MessageKey = keyof typeof en;
@@ -104,6 +119,21 @@ const de: Record<MessageKey, string> = {
   importData: 'Daten importieren',
   confirmImport: 'Der Import ersetzt alle Daten auf diesem Gerät. Fortfahren?',
   importFailed: 'Diese Datei ist keine gültige Sicherung. Es wurde nichts geändert.',
+  recipes: 'Rezepte',
+  newRecipe: 'Neues Rezept',
+  searchRecipes: 'Rezepte suchen',
+  noRecipesFound: 'Keine Rezepte gefunden.',
+  yieldedServings: 'Ergibt Portionen',
+  recipeServings: 'Portionen',
+  ingredients: 'Zutaten',
+  addFood: 'Lebensmittel hinzufügen',
+  addRecipe: 'Rezept hinzufügen',
+  add: 'Hinzufügen',
+  removeIngredient: 'Zutat entfernen',
+  nutrientsPerServing: 'Nährwerte pro Portion',
+  duplicate: 'Duplizieren',
+  copySuffix: 'Kopie',
+  recipeCycle: 'Ein Rezept kann sich nicht selbst enthalten, auch nicht über andere Rezepte.',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

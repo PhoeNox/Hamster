@@ -4,10 +4,11 @@
   import { setLanguage } from '../i18n/i18n.svelte';
   import DayView from './DayView.svelte';
   import Foods from './Foods.svelte';
+  import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
 
   const settings = liveQuery(() => readSettings(navigator.languages));
-  let view = $state<'day' | 'settings' | 'foods'>('day');
+  let view = $state<'day' | 'settings' | 'foods' | 'recipes'>('day');
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
@@ -20,9 +21,12 @@
       trackedNutrients={$settings.trackedNutrients}
       onOpenSettings={() => (view = 'settings')}
       onOpenFoods={() => (view = 'foods')}
+      onOpenRecipes={() => (view = 'recipes')}
     />
   {:else if view === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} onBack={() => (view = 'day')} />
+  {:else if view === 'recipes'}
+    <Recipes trackedNutrients={$settings.trackedNutrients} onBack={() => (view = 'day')} />
   {:else}
     <Settings settings={$settings} onBack={() => (view = 'day')} />
   {/if}

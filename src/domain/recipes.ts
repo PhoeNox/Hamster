@@ -1,0 +1,54 @@
+import { portionOf, portionTotals, type Portion } from './diary';
+import type { Food } from './foods';
+import type { NutrientKey, Totals } from './nutrients';
+
+export type Ingredient =
+  | { kind: 'food'; foodId: string; amount: number }
+  | { kind: 'recipe'; recipeId: string; servings: number };
+
+export type Recipe = { id: string; name: string; servings: number; ingredients: Ingredient[] };
+
+function nestedRecipeIds(ingredients: Ingredient[]): string[] {
+  return ingredients.flatMap((ingredient) => (ingredient.kind === 'recipe' ? [ingredient.recipeId] : []));
+}
+
+export function wouldCycle(recipe: Recipe, recipes: Map<string, Recipe>): boolean {
+  const pending = nestedRecipeIds(recipe.ingredients);
+  const visited = new Set<string>();
+  while (pending.length > 0) {
+    const id = pending.pop()!;
+    if (id === recipe.id) return true;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const ingredients = recipes.get(id)?.ingredients ?? [];
+    pending.push(...nestedRecipeIds(ingredients));
+  }
+  return false;
+}
+
+export function resolve(
+  recipe: Recipe,
+  servingsEaten: number,
+  foods: Map<string, Food>,
+  recipes: Map<string, Recipe>,
+): Portion[] {
+  const factor = servingsEaten / recipe.servings;
+  return recipe.ingredients.flatMap((ingredient) => {
+    if (ingredient.kind === 'food') {
+      const food = foods.get(ingredient.foodId)!;
+      return [portionOf(food, ingredient.amount * factor)];
+    }
+    const nested = recipes.get(ingredient.recipeId)!;
+    return resolve(nested, ingredient.servings * factor, foods, recipes);
+  });
+}
+
+export function nutrientsPerServing(
+  recipe: Recipe,
+  tracked: NutrientKey[],
+  foods: Map<string, Food>,
+  recipes: Map<string, Recipe>,
+): Totals {
+  const portions = resolve(recipe, 1, foods, recipes);
+  return portionTotals(portions, tracked);
+}
