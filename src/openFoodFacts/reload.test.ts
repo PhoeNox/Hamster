@@ -14,7 +14,7 @@ const importedMilk: Food = {
   barcode: '4008452027602',
   source: 'openFoodFacts',
 };
-const unknownProduct: Food = { ...importedMilk, id: 'unknown', barcode: '00000000' };
+const unknownProduct: Food = { ...importedMilk, id: 'absent', barcode: '00000000' };
 const coffee: Entry = {
   id: 'coffee',
   kind: 'food',
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe('reloadTrackedNutrients', () => {
-  it('fills gaps of Imported Foods and their past Entries, one product read every 4 seconds', async () => {
+  it('fills gaps of Imported Foods as edited meanwhile and of their past Entries, one product read every 4 seconds', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const fetchProduct = vi.fn(answer);
     vi.stubGlobal('fetch', fetchProduct);
@@ -45,6 +45,8 @@ describe('reloadTrackedNutrients', () => {
 
     const reload = reloadTrackedNutrients(['energy', 'calcium']);
     await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+    const editedMilk: Food = { ...importedMilk, name: 'Whole Milk', per100: { energy: 64 } };
+    await saveFood(editedMilk);
     vi.advanceTimersByTime(3_999);
     expect(fetchProduct).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1);
@@ -52,7 +54,7 @@ describe('reloadTrackedNutrients', () => {
 
     expect(fetchProduct).toHaveBeenCalledTimes(2);
     const milkFood = await readFood('milk');
-    expect(milkFood?.per100).toEqual({ energy: 70, calcium: 120 });
+    expect(milkFood).toEqual({ ...editedMilk, per100: { energy: 64, calcium: 120 } });
     const day = await readEntriesOfDay('2026-11-20');
     expect(day).toMatchObject([{ portion: { per100: { energy: 70, calcium: 120 } } }]);
   });

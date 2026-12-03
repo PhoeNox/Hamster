@@ -1,6 +1,6 @@
 import { foodsToReload } from '../domain/foods';
 import type { NutrientKey } from '../domain/nutrients';
-import { readFoods, saveFood } from '../storage/db';
+import { readFood, readFoods, saveFood } from '../storage/db';
 import { fetchByBarcode } from './client';
 import { fillGaps } from './mapping';
 
@@ -13,8 +13,9 @@ export async function reloadTrackedNutrients(tracked: NutrientKey[]): Promise<vo
   for (const [index, food] of toReload.entries()) {
     if (index > 0) await pause(productReadInterval);
     const product = await fetchByBarcode(food.barcode!);
-    if (!product) continue;
-    const filled = fillGaps(food, product, tracked);
+    const current = await readFood(food.id);
+    if (!product || !current) continue;
+    const filled = fillGaps(current, product, tracked);
     await saveFood(filled);
   }
 }
