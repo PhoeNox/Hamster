@@ -57,3 +57,13 @@ export function sum(values: NutrientValues[], keys: NutrientKey[]): Totals {
   }
   return { total, missing };
 }
+
+export function combine(parts: Totals[], keys: NutrientKey[]): Totals {
+  const total: NutrientValues = {};
+  const missing: Totals['missing'] = {};
+  for (const key of keys) {
+    total[key] = parts.reduce((subtotal, part) => subtotal + (part.total[key] ?? 0), 0);
+    missing[key] = parts.filter((part) => (part.missing[key] ?? 0) > 0).length;
+  }
+  return { total, missing };
+}

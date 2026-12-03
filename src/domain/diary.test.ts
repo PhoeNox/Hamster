@@ -57,13 +57,14 @@ describe('dayTotals', () => {
     expect(missing).toEqual({ energy: 0, protein: 1 });
   });
 
-  it('counts every Portion of a Meal', () => {
-    const entries = [logEntry(100, { energy: 50 }), logMeal([portion(200, { energy: 100 }), portion(10, { protein: 20 })])];
+  it('adds every Portion of a Meal and counts a Meal lacking a value as one Entry', () => {
+    const meal = logMeal([portion(200, { energy: 100 }), portion(10, { protein: 20 }), portion(10, {})]);
+    const entries = [logEntry(100, { energy: 50 }), meal, logEntry(10, {})];
 
     const { total, missing } = dayTotals(entries, ['energy']);
 
     expect(total).toEqual({ energy: 250 });
-    expect(missing).toEqual({ energy: 1 });
+    expect(missing).toEqual({ energy: 2 });
   });
 });
 

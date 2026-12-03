@@ -165,7 +165,7 @@
               </span>
             {/if}
             {#if totals.missing[key]}
-              <span class="incomplete">{t('incomplete')} ({t('foodsWithoutValue')}: {totals.missing[key]})</span>
+              <span class="incomplete">{t('incomplete')} ({t('entriesWithoutValue')}: {totals.missing[key]})</span>
             {/if}
           </dd>
         {/each}

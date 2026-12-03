@@ -1,5 +1,5 @@
 import type { BaseUnit, Food, NutrientValues } from './foods';
-import { scale, sum, type NutrientKey, type Totals } from './nutrients';
+import { combine, scale, sum, type NutrientKey, type Totals } from './nutrients';
 
 export type Portion = {
   foodId: string;
@@ -58,8 +58,11 @@ export function portionsOf(entry: Entry): Portion[] {
 }
 
 export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
-  const portions = entries.flatMap(portionsOf);
-  return portionTotals(portions, tracked);
+  const entryTotals = entries.map((entry) => {
+    const portions = portionsOf(entry);
+    return portionTotals(portions, tracked);
+  });
+  return combine(entryTotals, tracked);
 }
 
 export function foodIdsOf(entry: Entry): string[] {
