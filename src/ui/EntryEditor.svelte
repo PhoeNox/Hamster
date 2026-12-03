@@ -4,21 +4,20 @@
   import type { Serving } from '../domain/foods';
   import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import ServingSelect, { amountOf, baseUnitChoice } from './ServingSelect.svelte';
 
   let { entry, servings, isNew, onDone }: { entry: FoodEntry; servings: Serving[]; isNew: boolean; onDone: () => void } =
     $props();
 
-  const baseUnitChoice = -1;
-
   const initial = untrack(() => $state.snapshot(entry));
   let quantity = $state(initial.portion.amount);
-  let unit = $state(baseUnitChoice);
+  let choice = $state(baseUnitChoice);
   let time = $state(initial.time);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const factor = unit === baseUnitChoice ? 1 : servings[unit].amount;
-    const portion = { ...initial.portion, amount: quantity * factor };
+    const amount = amountOf(quantity, servings, choice);
+    const portion = { ...initial.portion, amount };
     const saved: FoodEntry = { ...initial, time, portion };
     await saveEntry(saved);
     onDone();
@@ -41,12 +40,7 @@
 
     <div class="amount">
       <input type="number" min="0" step="any" bind:value={quantity} required aria-label={t('amount')} />
-      <select bind:value={unit} aria-label={t('servings')}>
-        <option value={baseUnitChoice}>{initial.portion.baseUnit}</option>
-        {#each servings as serving, index (serving)}
-          <option value={index}>× {serving.name} ({serving.amount} {initial.portion.baseUnit})</option>
-        {/each}
-      </select>
+      <ServingSelect baseUnit={initial.portion.baseUnit} {servings} bind:choice />
     </div>
 
     <label>

@@ -3,22 +3,25 @@
   import { addDays, dayOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
+  import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
   import { formatDay, formatNumber, t } from '../i18n/i18n.svelte';
   import EntryEditor from './EntryEditor.svelte';
-  import FoodSearch from './FoodSearch.svelte';
+  import FoodPicker from './FoodPicker.svelte';
   import MealEditor from './MealEditor.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
 
   let {
     trackedNutrients,
+    language,
     onOpenSettings,
     onOpenFoods,
     onOpenRecipes,
   }: {
     trackedNutrients: NutrientKey[];
+    language: Language;
     onOpenSettings: () => void;
     onOpenFoods: () => void;
     onOpenRecipes: () => void;
@@ -62,17 +65,17 @@
 {#if editing}
   <EntryEditor {...editing} onDone={() => (editing = undefined)} />
 {:else if editingMeal}
-  <MealEditor {...editingMeal} {trackedNutrients} onDone={() => (editingMeal = undefined)} />
+  <MealEditor {...editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
 {:else if picking === 'recipe'}
   <RecipeLogger onDone={() => (picking = undefined)} />
 {:else if picking === 'food'}
-  <header>
-    <h1>{t('logFood')}</h1>
-    <button type="button" onclick={() => (picking = undefined)}>{t('cancel')}</button>
-  </header>
-  <main>
-    <FoodSearch {trackedNutrients} onPick={startEntry} />
-  </main>
+  <FoodPicker
+    title={t('logFood')}
+    {trackedNutrients}
+    {language}
+    onPick={startEntry}
+    onCancel={() => (picking = undefined)}
+  />
 {:else}
   <header>
     <h1>{t('appTitle')}</h1>

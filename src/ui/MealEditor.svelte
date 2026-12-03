@@ -3,17 +3,20 @@
   import { portionOf, type Meal, type Portion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
+  import type { Language } from '../domain/settings';
   import { recipeFromMeal } from '../domain/recipes';
   import { deleteEntry, saveEntry, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
-  import FoodSearch from './FoodSearch.svelte';
+  import FoodPicker from './FoodPicker.svelte';
+  import PickedFood from './PickedFood.svelte';
 
   let {
     meal,
     trackedNutrients,
+    language,
     isNew,
     onDone,
-  }: { meal: Meal; trackedNutrients: NutrientKey[]; isNew: boolean; onDone: () => void } = $props();
+  }: { meal: Meal; trackedNutrients: NutrientKey[]; language: Language; isNew: boolean; onDone: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);
@@ -22,8 +25,6 @@
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
-  let pickedQuantity = $state(100);
-  let pickedServingIndex = $state(-1);
   let form = $state<HTMLFormElement>();
   let savedAsRecipe = $state(false);
 
@@ -31,16 +32,13 @@
 
   function pickFood(food: Food) {
     pickedFood = food;
-    pickedQuantity = 100;
-    pickedServingIndex = -1;
+    adding = false;
   }
 
-  function addPickedFood(food: Food) {
-    const servingAmount = food.servings[pickedServingIndex]?.amount ?? 1;
-    const portion = portionOf(food, pickedQuantity * servingAmount);
+  function addPickedFood(food: Food, amount: number) {
+    const portion = portionOf(food, amount);
     portions.push(portion);
     pickedFood = undefined;
-    adding = false;
   }
 
   function removePortion(index: number) {
@@ -66,64 +64,56 @@
   }
 </script>
 
-<form bind:this={form} onsubmit={save}>
-  <header>
-    <h1>{isNew ? t('newMeal') : t('editMeal')}</h1>
-    <button type="button" onclick={onDone}>{t('cancel')}</button>
-  </header>
+{#if adding}
+  <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = false)} />
+{:else}
+  <form bind:this={form} onsubmit={save}>
+    <header>
+      <h1>{isNew ? t('newMeal') : t('editMeal')}</h1>
+      <button type="button" onclick={onDone}>{t('cancel')}</button>
+    </header>
 
-  <main>
-    <label>
-      {t('name')}
-      <input bind:value={name} required />
-    </label>
+    <main>
+      <label>
+        {t('name')}
+        <input bind:value={name} required />
+      </label>
 
-    <label>
-      {t('time')}
-      <input type="datetime-local" bind:value={time} required />
-    </label>
+      <label>
+        {t('time')}
+        <input type="datetime-local" bind:value={time} required />
+      </label>
 
-    <fieldset>
-      <legend>{t('foods')}</legend>
-      {#each portions as portion, index (portion)}
-        <div class="portion">
-          <span>{portion.name}</span>
-          <input type="number" min="0" step="any" bind:value={portion.amount} required aria-label={t('amount')} />
-          <span>{portion.baseUnit}</span>
-          <button type="button" aria-label={t('removeFood')} onclick={() => removePortion(index)}>×</button>
-        </div>
-      {/each}
+      <fieldset>
+        <legend>{t('foods')}</legend>
+        {#each portions as portion, index (portion)}
+          <div class="portion">
+            <span>{portion.name}</span>
+            <input type="number" min="0" step="any" bind:value={portion.amount} required aria-label={t('amount')} />
+            <span>{portion.baseUnit}</span>
+            <button type="button" aria-label={t('removeFood')} onclick={() => removePortion(index)}>×</button>
+          </div>
+        {/each}
 
-      {#if pickedFood}
-        {@const food = pickedFood}
-        <div class="portion">
-          <span>{food.name}</span>
-          <input type="number" min="0" step="any" bind:value={pickedQuantity} aria-label={t('amount')} />
-          <select bind:value={pickedServingIndex} aria-label={t('servings')}>
-            <option value={-1}>{food.baseUnit}</option>
-            {#each food.servings as serving, servingIndex (servingIndex)}
-              <option value={servingIndex}>{serving.name}</option>
-            {/each}
-          </select>
-          <button type="button" onclick={() => addPickedFood(food)}>{t('add')}</button>
-        </div>
-      {:else if adding}
-        <FoodSearch {trackedNutrients} onPick={pickFood} />
-      {:else}
-        <p><button type="button" onclick={() => (adding = true)}>{t('addFood')}</button></p>
+        {#if pickedFood}
+          {@const food = pickedFood}
+          <PickedFood {food} onAdd={(amount) => addPickedFood(food, amount)} />
+        {:else}
+          <p><button type="button" onclick={() => (adding = true)}>{t('addFood')}</button></p>
+        {/if}
+      </fieldset>
+
+      <button type="submit">{t('save')}</button>
+      <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+      {#if savedAsRecipe}
+        <p role="status">{t('savedAsRecipe')}</p>
       {/if}
-    </fieldset>
-
-    <button type="submit">{t('save')}</button>
-    <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
-    {#if savedAsRecipe}
-      <p role="status">{t('savedAsRecipe')}</p>
-    {/if}
-    {#if !isNew}
-      <button type="button" onclick={remove}>{t('deleteEntry')}</button>
-    {/if}
-  </main>
-</form>
+      {#if !isNew}
+        <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+      {/if}
+    </main>
+  </form>
+{/if}
 
 <style>
   main {

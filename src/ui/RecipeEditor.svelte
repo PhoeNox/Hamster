@@ -3,22 +3,26 @@
   import { untrack } from 'svelte';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
+  import type { Language } from '../domain/settings';
   import { nutrientsPerServing, wouldCycle, type Ingredient, type Recipe } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
-  import FoodSearch from './FoodSearch.svelte';
+  import FoodPicker from './FoodPicker.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
+  import PickedFood from './PickedFood.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   let {
     recipe,
     trackedNutrients,
+    language,
     onDone,
     onDuplicate,
   }: {
     recipe: Recipe;
     trackedNutrients: NutrientKey[];
+    language: Language;
     onDone: () => void;
     onDuplicate: (recipe: Recipe) => void;
   } = $props();
@@ -30,8 +34,6 @@
 
   let adding = $state<'food' | 'recipe'>();
   let pickedFood = $state.raw<Food>();
-  let pickedQuantity = $state(100);
-  let pickedServingIndex = $state(-1);
   let blockedBy = $state.raw<Recipe[]>([]);
 
   const foods = liveQuery(() => foodsById());
@@ -45,15 +47,12 @@
 
   function pickFood(food: Food) {
     pickedFood = food;
-    pickedQuantity = 100;
-    pickedServingIndex = -1;
+    adding = undefined;
   }
 
-  function addPickedFood(food: Food) {
-    const servingAmount = food.servings[pickedServingIndex]?.amount ?? 1;
-    ingredients.push({ kind: 'food', foodId: food.id, amount: pickedQuantity * servingAmount });
+  function addPickedFood(food: Food, amount: number) {
+    ingredients.push({ kind: 'food', foodId: food.id, amount });
     pickedFood = undefined;
-    adding = undefined;
   }
 
   function addRecipe(nested: Recipe) {
@@ -78,87 +77,79 @@
   }
 </script>
 
-<form onsubmit={save}>
-  <header>
-    <h1>{initial.name || t('newRecipe')}</h1>
-    <div class="actions">
-      <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
-      <button type="button" onclick={onDone}>{t('cancel')}</button>
-    </div>
-  </header>
+{#if adding === 'food'}
+  <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = undefined)} />
+{:else}
+  <form onsubmit={save}>
+    <header>
+      <h1>{initial.name || t('newRecipe')}</h1>
+      <div class="actions">
+        <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
+        <button type="button" onclick={onDone}>{t('cancel')}</button>
+      </div>
+    </header>
 
-  <main>
-    <label>
-      {t('name')}
-      <input bind:value={name} required />
-    </label>
+    <main>
+      <label>
+        {t('name')}
+        <input bind:value={name} required />
+      </label>
 
-    <label>
-      {t('yieldedServings')}
-      <input type="number" min="0.01" step="any" bind:value={servings} required />
-    </label>
+      <label>
+        {t('yieldedServings')}
+        <input type="number" min="0.01" step="any" bind:value={servings} required />
+      </label>
 
-    {#if $foods && $recipes}
-      <fieldset>
-        <legend>{t('ingredients')}</legend>
-        {#each ingredients as ingredient, index (ingredient)}
-          <div class="ingredient">
-            {#if ingredient.kind === 'food'}
-              {@const food = $foods.get(ingredient.foodId)!}
-              <span>{food.name}</span>
-              <input type="number" min="0" step="any" bind:value={ingredient.amount} required aria-label={t('amount')} />
-              <span>{food.baseUnit}</span>
-            {:else}
-              <span>{$recipes.get(ingredient.recipeId)!.name}</span>
-              <input type="number" min="0" step="any" bind:value={ingredient.servings} required aria-label={t('amount')} />
-              <span>{t('recipeServings')}</span>
-            {/if}
-            <button type="button" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>×</button>
-          </div>
-        {/each}
+      {#if $foods && $recipes}
+        <fieldset>
+          <legend>{t('ingredients')}</legend>
+          {#each ingredients as ingredient, index (ingredient)}
+            <div class="ingredient">
+              {#if ingredient.kind === 'food'}
+                {@const food = $foods.get(ingredient.foodId)!}
+                <span>{food.name}</span>
+                <input type="number" min="0" step="any" bind:value={ingredient.amount} required aria-label={t('amount')} />
+                <span>{food.baseUnit}</span>
+              {:else}
+                <span>{$recipes.get(ingredient.recipeId)!.name}</span>
+                <input type="number" min="0" step="any" bind:value={ingredient.servings} required aria-label={t('amount')} />
+                <span>{t('recipeServings')}</span>
+              {/if}
+              <button type="button" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>×</button>
+            </div>
+          {/each}
 
-        {#if pickedFood}
-          {@const food = pickedFood}
-          <div class="ingredient">
-            <span>{food.name}</span>
-            <input type="number" min="0" step="any" bind:value={pickedQuantity} aria-label={t('amount')} />
-            <select bind:value={pickedServingIndex} aria-label={t('servings')}>
-              <option value={-1}>{food.baseUnit}</option>
-              {#each food.servings as serving, servingIndex (servingIndex)}
-                <option value={servingIndex}>{serving.name}</option>
-              {/each}
-            </select>
-            <button type="button" onclick={() => addPickedFood(food)}>{t('add')}</button>
-          </div>
-        {:else if adding === 'food'}
-          <FoodSearch {trackedNutrients} onPick={pickFood} />
-        {:else if adding === 'recipe'}
-          <RecipeSearch onPick={addRecipe} />
-        {:else}
-          <div class="actions">
-            <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
-            <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
-          </div>
-        {/if}
-      </fieldset>
-    {/if}
+          {#if pickedFood}
+            {@const food = pickedFood}
+            <PickedFood {food} onAdd={(amount) => addPickedFood(food, amount)} />
+          {:else if adding === 'recipe'}
+            <RecipeSearch onPick={addRecipe} />
+          {:else}
+            <div class="actions">
+              <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
+              <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
+            </div>
+          {/if}
+        </fieldset>
+      {/if}
 
-    {#if cycle}
-      <p role="alert">{t('recipeCycle')}</p>
-    {/if}
+      {#if cycle}
+        <p role="alert">{t('recipeCycle')}</p>
+      {/if}
 
-    {#if perServing}
-      <fieldset>
-        <legend>{t('nutrientsPerServing')}</legend>
-        <NutrientTotals totals={perServing} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
-      </fieldset>
-    {/if}
+      {#if perServing}
+        <fieldset>
+          <legend>{t('nutrientsPerServing')}</legend>
+          <NutrientTotals totals={perServing} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
+        </fieldset>
+      {/if}
 
-    <button type="submit" disabled={cycle}>{t('save')}</button>
-    <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
-    <DeleteBlocked {blockedBy} />
-  </main>
-</form>
+      <button type="submit" disabled={cycle}>{t('save')}</button>
+      <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
+      <DeleteBlocked {blockedBy} />
+    </main>
+  </form>
+{/if}
 
 <style>
   main {

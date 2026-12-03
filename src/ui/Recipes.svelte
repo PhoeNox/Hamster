@@ -1,11 +1,16 @@
 <script lang="ts">
   import type { Recipe } from '../domain/recipes';
   import type { NutrientKey } from '../domain/nutrients';
+  import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
   import RecipeEditor from './RecipeEditor.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
-  let { trackedNutrients, onBack }: { trackedNutrients: NutrientKey[]; onBack: () => void } = $props();
+  let {
+    trackedNutrients,
+    language,
+    onBack,
+  }: { trackedNutrients: NutrientKey[]; language: Language; onBack: () => void } = $props();
 
   let editing = $state.raw<Recipe>();
 
@@ -23,7 +28,7 @@
 
 {#if editing}
   {#key editing.id}
-    <RecipeEditor recipe={editing} {trackedNutrients} onDone={() => (editing = undefined)} onDuplicate={duplicate} />
+    <RecipeEditor recipe={editing} {trackedNutrients} {language} onDone={() => (editing = undefined)} onDuplicate={duplicate} />
   {/key}
 {:else}
   <header>

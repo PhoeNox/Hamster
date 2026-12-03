@@ -7,7 +7,7 @@
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
 
-  let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: () => void } =
+  let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
     $props();
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
@@ -36,7 +36,7 @@
     const savedBarcode = barcode.trim() || undefined;
     const saved: Food = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
     await saveFood(saved);
-    onDone();
+    onDone(saved);
   }
 
   async function remove() {
@@ -49,7 +49,7 @@
 <form onsubmit={save}>
   <header>
     <h1>{initial.name || t('newFood')}</h1>
-    <button type="button" onclick={onDone}>{t('cancel')}</button>
+    <button type="button" onclick={() => onDone()}>{t('cancel')}</button>
   </header>
 
   <main>
