@@ -2,10 +2,10 @@
   import { liveQuery } from 'dexie';
   import { addDays, dayOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
-  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import type { NutrientKey } from '../domain/nutrients';
   import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
-  import { formatDay, formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
+  import { formatDay, formatNumber, t } from '../i18n/i18n.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import MealEditor from './MealEditor.svelte';
@@ -120,11 +120,7 @@
                   <summary class="row">
                     <span class="muted">{entry.time.slice(11)}</span>
                     <span>{entry.name}</span>
-                    <span class="muted">
-                      {#each trackedNutrients as key (key)}
-                        <span class="total">{formatNumber(mealTotals.total[key] ?? 0)} {nutrientCatalog[key].unit} {nutrientName(key)}</span>
-                      {/each}
-                    </span>
+                    <NutrientTotals totals={mealTotals} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
                   </summary>
                   <ul class="portions">
                     {#each entry.portions as portion, index (index)}
@@ -206,11 +202,6 @@
     padding: 0.4rem 0.8rem;
     cursor: pointer;
     list-style: none;
-  }
-
-  .total {
-    display: block;
-    text-align: end;
   }
 
   details > :not(summary) {
