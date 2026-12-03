@@ -1,7 +1,7 @@
 import { Dexie, type Table } from 'dexie';
-import { backfill, foodIdsOf, type Entry } from '../domain/diary';
+import { backfill, foodIdsOf, type Entry, type Meal } from '../domain/diary';
 import { findByBarcode, searchByName, type Food } from '../domain/foods';
-import { usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
+import { deletedFoodsOf, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import type { DailyTarget } from '../domain/targets';
 
@@ -85,6 +85,17 @@ export async function saveRecipe(recipe: Recipe): Promise<{ cycle: boolean }> {
     const cycle = wouldCycle(recipe, recipes);
     if (!cycle) await db.recipes.put(recipe);
     return { cycle };
+  });
+}
+
+export async function saveMealAsRecipe(meal: Meal): Promise<{ deletedFoods: string[] }> {
+  return db.transaction('rw', db.foods, db.recipes, async () => {
+    const foods = await foodsById();
+    const deletedFoods = deletedFoodsOf(meal, foods);
+    if (deletedFoods.length > 0) return { deletedFoods };
+    const recipe = recipeFromMeal(meal);
+    await db.recipes.put(recipe);
+    return { deletedFoods };
   });
 }
 

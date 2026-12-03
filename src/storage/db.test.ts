@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry, Portion } from '../domain/diary';
+import type { Entry, Meal, Portion } from '../domain/diary';
 import type { Food } from '../domain/foods';
 import type { Recipe } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
@@ -14,6 +14,7 @@ import {
   saveDailyTarget,
   saveEntry,
   saveFood,
+  saveMealAsRecipe,
   saveRecipe,
   saveSettings,
   searchFoods,
@@ -111,6 +112,29 @@ describe('recipes', () => {
     expect(result).toEqual({ cycle: true });
     const found = await searchRecipes('dough');
     expect(found).toEqual([dough]);
+  });
+});
+
+describe('saving a Meal as a Recipe', () => {
+  it('is refused while the Food of a Portion was deleted, naming those Foods', async () => {
+    const oats: Food = { id: 'oats', name: 'Oats', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
+    const oatPortion: Portion = { foodId: 'oats', name: 'Oats', baseUnit: 'g', amount: 60, per100: {} };
+    const gonePortion: Portion = { foodId: 'gone', name: 'Old Honey', baseUnit: 'g', amount: 10, per100: {} };
+    const porridge: Meal = { id: 'porridge', kind: 'meal', time: '2026-12-03T07:00', name: 'Porridge', portions: [oatPortion, gonePortion] };
+    await saveFood(oats);
+
+    const refused = await saveMealAsRecipe(porridge);
+
+    expect(refused).toEqual({ deletedFoods: ['Old Honey'] });
+    const nothingSaved = await searchRecipes('porridge');
+    expect(nothingSaved).toEqual([]);
+
+    const plain: Meal = { ...porridge, portions: [oatPortion] };
+    const saved = await saveMealAsRecipe(plain);
+
+    expect(saved).toEqual({ deletedFoods: [] });
+    const recipes = await searchRecipes('porridge');
+    expect(recipes).toMatchObject([{ name: 'Porridge', ingredients: [{ foodId: 'oats', amount: 60 }] }]);
   });
 });
 

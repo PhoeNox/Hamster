@@ -4,8 +4,7 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { recipeFromMeal } from '../domain/recipes';
-  import { deleteEntry, saveEntry, saveRecipe } from '../storage/db';
+  import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import PickedFood from './PickedFood.svelte';
@@ -27,6 +26,7 @@
   let pickedFood = $state.raw<Food>();
   let form = $state<HTMLFormElement>();
   let savedAsRecipe = $state(false);
+  let deletedFoods = $state.raw<string[]>([]);
 
   const draft = $derived<Meal>({ ...initial, name: name.trim(), time, portions: $state.snapshot(portions) });
 
@@ -53,9 +53,9 @@
 
   async function saveAsRecipe() {
     if (!form!.reportValidity()) return;
-    const recipe = recipeFromMeal(draft);
-    await saveRecipe(recipe);
-    savedAsRecipe = true;
+    const result = await saveMealAsRecipe(draft);
+    deletedFoods = result.deletedFoods;
+    savedAsRecipe = deletedFoods.length === 0;
   }
 
   async function remove() {
@@ -108,6 +108,16 @@
       {#if savedAsRecipe}
         <p role="status">{t('savedAsRecipe')}</p>
       {/if}
+      {#if deletedFoods.length > 0}
+        <div role="alert">
+          <p>{t('deletedFoodsBlockRecipe')}</p>
+          <ul>
+            {#each deletedFoods as name, index (index)}
+              <li>{name}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
       {#if !isNew}
         <button type="button" onclick={remove}>{t('deleteEntry')}</button>
       {/if}
@@ -144,5 +154,9 @@
 
   p {
     margin: 0;
+  }
+
+  [role='alert'] {
+    color: var(--muted);
   }
 </style>

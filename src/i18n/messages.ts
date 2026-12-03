@@ -86,6 +86,7 @@ const en = {
   newMeal: 'New Meal',
   saveAsRecipe: 'Save as Recipe',
   savedAsRecipe: 'Saved as a new Recipe.',
+  deletedFoodsBlockRecipe: 'Cannot be saved as a Recipe while these Foods are deleted:',
 };
 
 export type MessageKey = keyof typeof en;
@@ -176,6 +177,7 @@ const de: Record<MessageKey, string> = {
   newMeal: 'Neue Mahlzeit',
   saveAsRecipe: 'Als Rezept speichern',
   savedAsRecipe: 'Als neues Rezept gespeichert.',
+  deletedFoodsBlockRecipe: 'Kann nicht als Rezept gespeichert werden, solange diese Lebensmittel gelöscht sind:',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

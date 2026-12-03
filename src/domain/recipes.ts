@@ -67,6 +67,11 @@ export function recipeFromMeal(meal: Meal): Recipe {
   return { id: crypto.randomUUID(), name: meal.name, servings: 1, ingredients };
 }
 
+export function deletedFoodsOf(meal: Meal, foods: Map<string, Food>): string[] {
+  const deleted = meal.portions.filter((portion) => !foods.has(portion.foodId));
+  return deleted.map((portion) => portion.name);
+}
+
 export function nutrientsPerServing(
   recipe: Recipe,
   tracked: NutrientKey[],

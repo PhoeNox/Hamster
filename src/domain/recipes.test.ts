@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './foods';
-import { logRecipe, nutrientsPerServing, recipeFromMeal, resolve, usagesOf, wouldCycle, type Ingredient, type Recipe } from './recipes';
+import {
+  deletedFoodsOf,
+  logRecipe,
+  nutrientsPerServing,
+  recipeFromMeal,
+  resolve,
+  usagesOf,
+  wouldCycle,
+  type Ingredient,
+  type Recipe,
+} from './recipes';
 
 function recipe(id: string, ingredients: Ingredient[], servings = 1): Recipe {
   return { id, name: id, servings, ingredients };
@@ -107,6 +117,20 @@ describe('recipeFromMeal', () => {
       ingredients: [food('flour', 50), food('water', 37.5)],
     });
     expect(saved.id).not.toBe('bread');
+  });
+});
+
+describe('deletedFoodsOf', () => {
+  it('names the Portions of a Meal whose Food no longer exists', () => {
+    const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
+    const foods = byId([flour, water]);
+    const recipes = byId<Recipe>([]);
+    const meal = logRecipe(bread, 1, foods, recipes, '2026-12-03T12:00');
+    const remaining = byId([water]);
+
+    const deleted = deletedFoodsOf(meal, remaining);
+
+    expect(deleted).toEqual(['Flour']);
   });
 });
 
