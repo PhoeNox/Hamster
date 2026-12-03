@@ -33,6 +33,10 @@ export function timeOf(date: Date): string {
   return `${dayOf(date)}T${hours}:${minutes}`;
 }
 
+export function clockTimeOf(time: string): string {
+  return time.slice(11);
+}
+
 export function addDays(day: string, offset: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);

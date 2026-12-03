@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, dayTotals, logFood, portionTotals, startMeal, timeOf, today, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, clockTimeOf, dayTotals, logFood, portionTotals, startMeal, timeOf, today, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -112,7 +112,7 @@
             <li>
               {#if entry.kind === 'food'}
                 <button type="button" class="row" onclick={() => editEntry(entry)}>
-                  <span class="muted">{entry.time.slice(11)}</span>
+                  <span class="muted">{clockTimeOf(entry.time)}</span>
                   <span>{entry.portion.name}</span>
                   <span class="muted">{formatNumber(entry.portion.amount)} {entry.portion.baseUnit}</span>
                 </button>
@@ -120,7 +120,7 @@
                 {@const mealTotals = portionTotals(entry.portions, trackedNutrients)}
                 <details>
                   <summary class="row">
-                    <span class="muted">{entry.time.slice(11)}</span>
+                    <span class="muted">{clockTimeOf(entry.time)}</span>
                     <span>{entry.name}</span>
                     <NutrientTotals totals={mealTotals} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
                   </summary>

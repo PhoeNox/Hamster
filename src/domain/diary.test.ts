@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, dayOf, dayTotals, foodIdsOf, logFood, timeOf, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, clockTimeOf, dayOf, dayTotals, foodIdsOf, logFood, timeOf, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -20,6 +20,14 @@ describe('timeOf', () => {
   it('is the local date and time to the minute', () => {
     const lateEvening = new Date(2026, 11, 3, 23, 5, 42);
     expect(timeOf(lateEvening)).toBe('2026-12-03T23:05');
+  });
+});
+
+describe('clockTimeOf', () => {
+  it('is the hours and minutes of an Entry time', () => {
+    const clockTime = clockTimeOf('2026-12-03T23:05');
+
+    expect(clockTime).toBe('23:05');
   });
 });
 
