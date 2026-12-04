@@ -8,15 +8,21 @@
   import Foods from './Foods.svelte';
   import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
+  import TabBar, { type Tab } from './TabBar.svelte';
 
   const settings = liveQuery(() => readSettings(navigator.languages));
-  let view = $state<'day' | 'settings' | 'foods' | 'recipes'>('day');
+  let tab = $state<Tab>('day');
   let day = $state(today());
   let loggingFood = $state(false);
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
   });
+
+  function select(selected: Tab) {
+    loggingFood = false;
+    tab = selected;
+  }
 </script>
 
 {#if $settings}
@@ -26,21 +32,20 @@
       language={$settings.language}
       onDone={() => (loggingFood = false)}
     />
-  {:else if view === 'day'}
+  {:else if tab === 'day'}
     <DayView
       bind:day
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
       onLogFood={() => (loggingFood = true)}
-      onOpenSettings={() => (view = 'settings')}
-      onOpenFoods={() => (view = 'foods')}
-      onOpenRecipes={() => (view = 'recipes')}
     />
-  {:else if view === 'foods'}
-    <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} onBack={() => (view = 'day')} />
-  {:else if view === 'recipes'}
-    <Recipes trackedNutrients={$settings.trackedNutrients} language={$settings.language} onBack={() => (view = 'day')} />
+  {:else if tab === 'foods'}
+    <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
+  {:else if tab === 'recipes'}
+    <Recipes trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
   {:else}
-    <Settings settings={$settings} onBack={() => (view = 'day')} />
+    <Settings settings={$settings} />
   {/if}
+
+  <TabBar current={tab} onSelect={select} onLog={() => (loggingFood = true)} />
 {/if}

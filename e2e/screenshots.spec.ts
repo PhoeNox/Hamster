@@ -22,25 +22,29 @@ test('day view in dark mode', async ({ page }) => {
 });
 
 test('day view with more than five Tracked Nutrients', async ({ page }) => {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await tabBar(page).getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('checkbox', { name: 'Calcium' }).check();
   await page.getByRole('checkbox', { name: 'Iron' }).check();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await tabBar(page).getByRole('button', { name: 'Day' }).click();
   await expect(page.getByRole('button', { name: 'Show 3 more' })).toBeVisible();
   await expect(page).toHaveScreenshot('day-view-many-nutrients.png', { fullPage: true });
 });
 
 test('recipe editor', async ({ page }) => {
-  await page.getByRole('button', { name: 'Recipes' }).click();
+  await tabBar(page).getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
   await expect(page.getByRole('group', { name: 'Nutrients per Serving' })).toBeVisible();
   await expect(page).toHaveScreenshot('recipe-editor.png', { fullPage: true });
 });
 
+function tabBar(page: Page) {
+  return page.getByRole('navigation', { name: 'Main navigation' });
+}
+
 async function importSampleBackup(page: Page) {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await tabBar(page).getByRole('button', { name: 'Settings' }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByLabel('Import data').setInputFiles('e2e/sample-backup.json');
   await expect(page.getByRole('checkbox', { name: 'Fibre' })).toBeChecked();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await tabBar(page).getByRole('button', { name: 'Day' }).click();
 }

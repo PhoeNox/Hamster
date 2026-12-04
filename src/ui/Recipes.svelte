@@ -6,11 +6,7 @@
   import RecipeEditor from './RecipeEditor.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
-  let {
-    trackedNutrients,
-    language,
-    onBack,
-  }: { trackedNutrients: NutrientKey[]; language: Language; onBack: () => void } = $props();
+  let { trackedNutrients, language }: { trackedNutrients: NutrientKey[]; language: Language } = $props();
 
   let editing = $state.raw<Recipe>();
 
@@ -33,7 +29,6 @@
 {:else}
   <header>
     <h1>{t('recipes')}</h1>
-    <button type="button" onclick={onBack}>{t('back')}</button>
   </header>
 
   <main>

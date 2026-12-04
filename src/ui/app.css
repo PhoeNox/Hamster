@@ -56,6 +56,7 @@
   --radius-pill: 999px;
 
   --tap-target: 2.75rem;
+  --tab-bar-height: 4rem;
 
   font-family: var(--font-body);
   font-size: var(--text-m);
@@ -72,7 +73,8 @@ body {
 #app {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 0 var(--space-5) var(--space-8);
+  padding: env(safe-area-inset-top) var(--space-5)
+    calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-8));
 }
 
 header {
@@ -100,6 +102,10 @@ h2 {
 
 h3 {
   font-size: var(--text-l);
+}
+
+fieldset {
+  min-inline-size: 0;
 }
 
 button,

@@ -19,17 +19,11 @@
     trackedNutrients,
     language,
     onLogFood,
-    onOpenSettings,
-    onOpenFoods,
-    onOpenRecipes,
   }: {
     day: string;
     trackedNutrients: NutrientKey[];
     language: Language;
     onLogFood: () => void;
-    onOpenSettings: () => void;
-    onOpenFoods: () => void;
-    onOpenRecipes: () => void;
   } = $props();
 
   let loggingRecipe = $state(false);
@@ -67,11 +61,6 @@
 {:else}
   <header>
     <h1>{t('appTitle')}</h1>
-    <div class="actions">
-      <button type="button" onclick={onOpenFoods}>{t('foods')}</button>
-      <button type="button" onclick={onOpenRecipes}>{t('recipes')}</button>
-      <button type="button" onclick={onOpenSettings}>{t('settings')}</button>
-    </div>
   </header>
 
   <nav class="day-pager">

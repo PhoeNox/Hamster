@@ -10,7 +10,7 @@
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import { today } from './clock';
 
-  let { settings, onBack }: { settings: Settings; onBack: () => void } = $props();
+  let { settings }: { settings: Settings } = $props();
 
   async function changeLanguage(event: Event & { currentTarget: HTMLSelectElement }) {
     const language = event.currentTarget.value as Language;
@@ -92,7 +92,6 @@
 
 <header>
   <h1>{t('settings')}</h1>
-  <button type="button" onclick={onBack}>{t('back')}</button>
 </header>
 
 <main>
@@ -208,5 +207,10 @@
   label.nutrient {
     justify-content: start;
     gap: 0.5rem;
+  }
+
+  input[type='file'] {
+    width: 100%;
+    min-width: 0;
   }
 </style>
