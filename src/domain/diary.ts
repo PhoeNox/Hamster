@@ -28,6 +28,11 @@ export function timeOf(date: Date): string {
   return `${dayOf(date)}T${hours}:${minutes}`;
 }
 
+export function timeOnDay(day: string, date: Date): string {
+  const time = timeOf(date);
+  return `${day}T${clockTimeOf(time)}`;
+}
+
 export function clockTimeOf(time: string): string {
   return time.slice(11);
 }

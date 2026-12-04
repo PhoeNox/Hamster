@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { logFood, timeOf, type FoodEntry } from '../domain/diary';
+  import { logFood, timeOnDay, type FoodEntry } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -8,16 +8,17 @@
   import FoodPicker from './FoodPicker.svelte';
 
   let {
+    day,
     trackedNutrients,
     language,
     onDone,
-  }: { trackedNutrients: NutrientKey[]; language: Language; onDone: () => void } = $props();
+  }: { day: string; trackedNutrients: NutrientKey[]; language: Language; onDone: () => void } = $props();
 
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[] }>();
 
   function startEntry(food: Food) {
     const now = new Date();
-    const time = timeOf(now);
+    const time = timeOnDay(day, now);
     const id = crypto.randomUUID();
     const entry = logFood(id, food, 100, time);
     editing = { entry, servings: food.servings };

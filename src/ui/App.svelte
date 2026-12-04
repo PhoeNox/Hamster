@@ -28,6 +28,7 @@
 {#if $settings}
   {#if loggingFood}
     <FoodLogger
+      {day}
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
       onDone={() => (loggingFood = false)}
