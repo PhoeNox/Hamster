@@ -8,7 +8,7 @@
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
   import { nutrientGroupName, nutrientName, t } from '../i18n/i18n.svelte';
-  import { today } from './clock';
+  import { today } from './clock.svelte';
 
   let { settings }: { settings: Settings } = $props();
 

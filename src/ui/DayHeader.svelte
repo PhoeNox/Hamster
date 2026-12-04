@@ -1,7 +1,7 @@
 <script lang="ts">
   import { addDays, relativeDay } from '../domain/diary';
   import { formatDay, t } from '../i18n/i18n.svelte';
-  import { today } from './clock';
+  import { today } from './clock.svelte';
   import Icon from './Icon.svelte';
 
   let { day = $bindable() }: { day: string } = $props();

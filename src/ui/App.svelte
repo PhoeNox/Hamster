@@ -3,7 +3,7 @@
   import { startMeal, timeOnDay, type Meal } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage } from '../i18n/i18n.svelte';
-  import { today } from './clock';
+  import { today } from './clock.svelte';
   import DayView from './DayView.svelte';
   import FoodLogger from './FoodLogger.svelte';
   import Foods from './Foods.svelte';
