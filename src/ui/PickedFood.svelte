@@ -16,7 +16,7 @@
 
 <div class="picked">
   <span>{food.name}</span>
-  <input type="number" min="0" step="any" bind:value={quantity} aria-label={t('amount')} />
+  <input type="number" inputmode="decimal" min="0" step="any" bind:value={quantity} aria-label={t('amount')} />
   <ServingSelect baseUnit={food.baseUnit} servings={food.servings} bind:choice />
   <button type="button" onclick={add}>{t('add')}</button>
 </div>
@@ -24,8 +24,16 @@
 <style>
   .picked {
     display: grid;
-    grid-template-columns: 1fr 6rem auto auto;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  span {
+    grid-column: 1 / -1;
+  }
+
+  .picked :global(select) {
+    min-width: 0;
   }
 </style>

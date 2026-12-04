@@ -15,6 +15,7 @@
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import PickedFood from './PickedFood.svelte';
@@ -88,15 +89,7 @@
   <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = undefined)} />
 {:else}
   <form onsubmit={save}>
-    <header>
-      <h1>{initial.name || t('newRecipe')}</h1>
-      <div class="actions">
-        <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
-        <button type="button" onclick={onDone}>{t('cancel')}</button>
-      </div>
-    </header>
-
-    <main>
+    <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone}>
       <label>
         {t('name')}
         <input bind:value={name} required />
@@ -104,7 +97,7 @@
 
       <label>
         {t('yieldedServings')}
-        <input type="number" min="0.01" step="any" bind:value={servings} required />
+        <input type="number" inputmode="decimal" min="0.01" step="any" bind:value={servings} required />
       </label>
 
       {#if $foods && $recipes}
@@ -115,11 +108,27 @@
               {#if ingredient.kind === 'food'}
                 {@const food = ingredientFood(ingredient.foodId, $foods)}
                 <span>{food.name}</span>
-                <input type="number" min="0" step="any" bind:value={ingredient.amount} required aria-label={t('amount')} />
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  bind:value={ingredient.amount}
+                  required
+                  aria-label={t('amount')}
+                />
                 <span>{food.baseUnit}</span>
               {:else}
                 <span>{ingredientRecipe(ingredient.recipeId, $recipes).name}</span>
-                <input type="number" min="0" step="any" bind:value={ingredient.servings} required aria-label={t('amount')} />
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  bind:value={ingredient.servings}
+                  required
+                  aria-label={t('amount')}
+                />
                 <span>{t('recipeServings')}</span>
               {/if}
               <button type="button" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>×</button>
@@ -132,7 +141,7 @@
           {:else if adding === 'recipe'}
             <RecipeSearch onPick={addRecipe} />
           {:else}
-            <div class="actions">
+            <div class="add">
               <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
               <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
             </div>
@@ -151,19 +160,20 @@
         </fieldset>
       {/if}
 
-      <button type="submit" disabled={cycle}>{t('save')}</button>
-      <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
-      <DeleteBlocked {blockedBy} />
-    </main>
+      {#snippet destructive()}
+        <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
+        <DeleteBlocked {blockedBy} />
+      {/snippet}
+
+      {#snippet actions()}
+        <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
+        <button type="submit" class="primary" disabled={cycle}>{t('save')}</button>
+      {/snippet}
+    </FullScreenPage>
   </form>
 {/if}
 
 <style>
-  main {
-    display: grid;
-    gap: 1rem;
-  }
-
   label {
     display: flex;
     justify-content: space-between;
@@ -176,13 +186,15 @@
   }
 
   fieldset {
+    min-inline-size: 0;
     display: grid;
     gap: 0.5rem;
-    border: 1px solid var(--muted);
-    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--card);
   }
 
-  .actions {
+  .add {
     display: flex;
     gap: 0.5rem;
   }

@@ -7,6 +7,7 @@
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
   import PickedFood from './PickedFood.svelte';
 
   let {
@@ -65,16 +66,19 @@
   }
 </script>
 
+{#snippet deleteButton()}
+  <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+{/snippet}
+
 {#if adding}
   <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = false)} />
 {:else}
   <form bind:this={form} onsubmit={save}>
-    <header>
-      <h1>{isNew ? t('newMeal') : t('editMeal')}</h1>
-      <button type="button" onclick={onDone}>{t('cancel')}</button>
-    </header>
-
-    <main>
+    <FullScreenPage
+      title={isNew ? t('newMeal') : t('editMeal')}
+      onCancel={onDone}
+      destructive={isNew ? undefined : deleteButton}
+    >
       <label>
         {t('name')}
         <input bind:value={name} required />
@@ -90,7 +94,15 @@
         {#each portions as portion, index (portion)}
           <div class="portion">
             <span>{portion.name}</span>
-            <input type="number" min="0" step="any" bind:value={portion.amount} required aria-label={t('amount')} />
+            <input
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              bind:value={portion.amount}
+              required
+              aria-label={t('amount')}
+            />
             <span>{portion.baseUnit}</span>
             <button type="button" aria-label={t('removeFood')} onclick={() => removePortion(index)}>×</button>
           </div>
@@ -104,8 +116,6 @@
         {/if}
       </fieldset>
 
-      <button type="submit">{t('save')}</button>
-      <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
       {#if savedAsRecipe}
         <p role="status">{t('savedAsRecipe')}</p>
       {/if}
@@ -119,19 +129,16 @@
           </ul>
         </div>
       {/if}
-      {#if !isNew}
-        <button type="button" onclick={remove}>{t('deleteEntry')}</button>
-      {/if}
-    </main>
+
+      {#snippet actions()}
+        <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+        <button type="submit" class="primary">{t('save')}</button>
+      {/snippet}
+    </FullScreenPage>
   </form>
 {/if}
 
 <style>
-  main {
-    display: grid;
-    gap: 1rem;
-  }
-
   label {
     display: flex;
     justify-content: space-between;
@@ -140,10 +147,12 @@
   }
 
   fieldset {
+    min-inline-size: 0;
     display: grid;
     gap: 0.5rem;
-    border: 1px solid var(--muted);
-    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--card);
   }
 
   .portion {

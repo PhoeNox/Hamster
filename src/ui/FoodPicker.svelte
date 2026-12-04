@@ -2,9 +2,9 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { t } from '../i18n/i18n.svelte';
   import FoodEditor from './FoodEditor.svelte';
   import FoodFinder from './FoodFinder.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
 
   let {
     title,
@@ -31,11 +31,7 @@
 {#if draft}
   <FoodEditor food={draft} {trackedNutrients} onDone={finishDraft} />
 {:else}
-  <header>
-    <h1>{title}</h1>
-    <button type="button" onclick={onCancel}>{t('cancel')}</button>
-  </header>
-  <main>
+  <FullScreenPage {title} {onCancel}>
     <FoodFinder {trackedNutrients} {language} {onPick} onDraft={(created) => (draft = created)} />
-  </main>
+  </FullScreenPage>
 {/if}

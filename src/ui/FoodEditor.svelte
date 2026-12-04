@@ -6,6 +6,7 @@
   import { deleteFood, saveFood } from '../storage/db';
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
 
   let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
     $props();
@@ -47,12 +48,7 @@
 </script>
 
 <form onsubmit={save}>
-  <header>
-    <h1>{initial.name || t('newFood')}</h1>
-    <button type="button" onclick={() => onDone()}>{t('cancel')}</button>
-  </header>
-
-  <main>
+  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()}>
     <label>
       {t('name')}
       <input bind:value={name} required />
@@ -72,7 +68,14 @@
       {#each trackedNutrients as key (key)}
         <label>
           {nutrientName(key)} ({nutrientCatalog[key].unit})
-          <input type="number" min="0" step="any" bind:value={entered[key]} placeholder={t('unknownValue')} />
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            bind:value={entered[key]}
+            placeholder={t('unknownValue')}
+          />
         </label>
       {/each}
     </fieldset>
@@ -82,7 +85,15 @@
       {#each servings as serving, index (serving)}
         <div class="serving">
           <input bind:value={serving.name} required placeholder={t('servingName')} aria-label={t('servingName')} />
-          <input type="number" min="0" step="any" bind:value={serving.amount} required aria-label={t('amount')} />
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            bind:value={serving.amount}
+            required
+            aria-label={t('amount')}
+          />
           <span>{baseUnit}</span>
           <button type="button" aria-label={t('removeServing')} onclick={() => removeServing(index)}>×</button>
         </div>
@@ -95,18 +106,18 @@
       <input bind:value={barcode} inputmode="numeric" />
     </label>
 
-    <button type="submit">{t('save')}</button>
-    <button type="button" onclick={remove}>{t('deleteFood')}</button>
-    <DeleteBlocked {blockedBy} />
-  </main>
+    {#snippet destructive()}
+      <button type="button" onclick={remove}>{t('deleteFood')}</button>
+      <DeleteBlocked {blockedBy} />
+    {/snippet}
+
+    {#snippet actions()}
+      <button type="submit" class="primary">{t('save')}</button>
+    {/snippet}
+  </FullScreenPage>
 </form>
 
 <style>
-  main {
-    display: grid;
-    gap: 1rem;
-  }
-
   label {
     display: flex;
     justify-content: space-between;
@@ -115,10 +126,12 @@
   }
 
   fieldset {
+    min-inline-size: 0;
     display: grid;
     gap: 0.5rem;
-    border: 1px solid var(--muted);
-    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--card);
   }
 
   label input[type='number'] {
@@ -136,8 +149,12 @@
 
   .serving {
     display: grid;
-    grid-template-columns: 1fr 6rem auto auto;
+    grid-template-columns: minmax(0, 1fr) 6rem auto auto;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .serving input {
+    min-width: 0;
   }
 </style>

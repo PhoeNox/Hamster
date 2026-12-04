@@ -4,6 +4,7 @@
   import { logRecipe, type Recipe } from '../domain/recipes';
   import { foodsById, recipesById, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   let { day, onDone }: { day: string; onDone: () => void } = $props();
@@ -25,39 +26,31 @@
   }
 </script>
 
-<form onsubmit={log}>
-  <header>
-    <h1>{t('logRecipe')}</h1>
-    <button type="button" onclick={onDone}>{t('cancel')}</button>
-  </header>
+{#snippet saveButton()}
+  <button type="submit" class="primary">{t('save')}</button>
+{/snippet}
 
-  <main>
+<form onsubmit={log}>
+  <FullScreenPage title={t('logRecipe')} onCancel={onDone} actions={picked ? saveButton : undefined}>
     {#if picked}
       <h2>{picked.name}</h2>
 
       <label>
         {t('servingsEaten')}
-        <input type="number" min="0" step="any" bind:value={servingsEaten} required />
+        <input type="number" inputmode="decimal" min="0" step="any" bind:value={servingsEaten} required />
       </label>
 
       <label>
         {t('time')}
         <input type="datetime-local" bind:value={time} required />
       </label>
-
-      <button type="submit">{t('save')}</button>
     {:else}
       <RecipeSearch onPick={(recipe) => (picked = recipe)} />
     {/if}
-  </main>
+  </FullScreenPage>
 </form>
 
 <style>
-  main {
-    display: grid;
-    gap: 1rem;
-  }
-
   h2 {
     font-size: 1.1rem;
     margin: 0;

@@ -65,6 +65,10 @@
     border-top: 1px solid var(--line);
   }
 
+  :global(body:has(.full-screen-page)) nav {
+    display: none;
+  }
+
   .tab {
     display: flex;
     flex-direction: column;

@@ -4,6 +4,7 @@
   import type { Serving } from '../domain/foods';
   import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
   import ServingSelect, { amountOf, baseUnitChoice } from './ServingSelect.svelte';
 
   let { entry, servings, isNew, onDone }: { entry: FoodEntry; servings: Serving[]; isNew: boolean; onDone: () => void } =
@@ -29,17 +30,28 @@
   }
 </script>
 
-<form onsubmit={save}>
-  <header>
-    <h1>{isNew ? t('logFood') : t('editEntry')}</h1>
-    <button type="button" onclick={onDone}>{t('cancel')}</button>
-  </header>
+{#snippet deleteButton()}
+  <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+{/snippet}
 
-  <main>
+<form onsubmit={save}>
+  <FullScreenPage
+    title={isNew ? t('logFood') : t('editEntry')}
+    onCancel={onDone}
+    destructive={isNew ? undefined : deleteButton}
+  >
     <h2>{initial.portion.name}</h2>
 
     <div class="amount">
-      <input type="number" min="0" step="any" bind:value={quantity} required aria-label={t('amount')} />
+      <input
+        type="number"
+        inputmode="decimal"
+        min="0"
+        step="any"
+        bind:value={quantity}
+        required
+        aria-label={t('amount')}
+      />
       <ServingSelect baseUnit={initial.portion.baseUnit} {servings} bind:choice />
     </div>
 
@@ -48,19 +60,13 @@
       <input type="datetime-local" bind:value={time} required />
     </label>
 
-    <button type="submit">{t('save')}</button>
-    {#if !isNew}
-      <button type="button" onclick={remove}>{t('deleteEntry')}</button>
-    {/if}
-  </main>
+    {#snippet actions()}
+      <button type="submit" class="primary">{t('save')}</button>
+    {/snippet}
+  </FullScreenPage>
 </form>
 
 <style>
-  main {
-    display: grid;
-    gap: 1rem;
-  }
-
   h2 {
     font-size: 1.1rem;
     margin: 0;
