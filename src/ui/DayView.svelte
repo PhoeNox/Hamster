@@ -6,13 +6,14 @@
   import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
-  import { formatDay, formatNumber, t } from '../i18n/i18n.svelte';
-  import { today } from './clock';
+  import { formatNumber, t } from '../i18n/i18n.svelte';
+  import DayHeader from './DayHeader.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import MealEditor from './MealEditor.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
   import TotalsOverview from './TotalsOverview.svelte';
+  import { swipe } from './swipe';
 
   let {
     day = $bindable(),
@@ -59,22 +60,9 @@
 {:else if loggingRecipe}
   <RecipeLogger onDone={() => (loggingRecipe = false)} />
 {:else}
-  <header>
-    <h1>{t('appTitle')}</h1>
-  </header>
+  <DayHeader bind:day />
 
-  <nav class="day-pager">
-    <button type="button" aria-label={t('previousDay')} onclick={() => (day = addDays(day, -1))}>‹</button>
-    <div class="day">
-      <h2>{formatDay(day)}</h2>
-      {#if day !== today()}
-        <button type="button" class="link" onclick={() => (day = today())}>{t('today')}</button>
-      {/if}
-    </div>
-    <button type="button" aria-label={t('nextDay')} onclick={() => (day = addDays(day, 1))}>›</button>
-  </nav>
-
-  <main>
+  <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
     {#if totals}
       {#key day}
         <TotalsOverview {totals} {trackedNutrients} {targets} />
@@ -131,27 +119,6 @@
   .actions {
     display: flex;
     gap: 0.5rem;
-  }
-
-  .day-pager {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .day-pager > button {
-    font-size: 1.5rem;
-    min-width: 3rem;
-  }
-
-  .day {
-    text-align: center;
-  }
-
-  h2 {
-    font-size: 1.1rem;
-    margin: 0;
   }
 
   .entries {

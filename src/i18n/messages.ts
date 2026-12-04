@@ -1,10 +1,12 @@
 import type { Language } from '../domain/settings';
 
 const en = {
-  appTitle: 'Hamster',
+  changeDay: 'Change day',
   previousDay: 'Previous day',
   nextDay: 'Next day',
+  yesterday: 'Yesterday',
   today: 'Today',
+  tomorrow: 'Tomorrow',
   noEntries: 'Nothing logged yet.',
   settings: 'Settings',
   mainNavigation: 'Main navigation',
@@ -99,10 +101,12 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const de: Record<MessageKey, string> = {
-  appTitle: 'Hamster',
+  changeDay: 'Tag wechseln',
   previousDay: 'Vorheriger Tag',
   nextDay: 'Nächster Tag',
+  yesterday: 'Gestern',
   today: 'Heute',
+  tomorrow: 'Morgen',
   noEntries: 'Noch nichts eingetragen.',
   settings: 'Einstellungen',
   mainNavigation: 'Hauptnavigation',

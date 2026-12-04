@@ -22,9 +22,9 @@ export function nutrientGroupName(group: NutrientGroup): string {
   return nutrientGroupNames[current][group];
 }
 
-export function formatDay(day: string): string {
+export function formatDay(day: string, parts: Intl.DateTimeFormatOptions): string {
   const localMidnight = Date.parse(`${day}T00:00`);
-  const format = new Intl.DateTimeFormat(current, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const format = new Intl.DateTimeFormat(current, parts);
   return format.format(localMidnight);
 }
 
