@@ -48,6 +48,7 @@ const en = {
   incomplete: 'incomplete',
   entriesWithoutValue: 'Entries without value',
   foodsWithoutValue: 'Foods without value',
+  foodWithoutValue: 'Food without value',
   trackedNutrients: 'Tracked Nutrients',
   missingValues: 'missing',
   reloadTrackedNutrients: 'Reload missing values from Open Food Facts',
@@ -100,6 +101,12 @@ const en = {
   saveAsRecipe: 'Save as Recipe',
   savedAsRecipe: 'Saved as a new Recipe.',
   deletedFoodsBlockRecipe: 'Cannot be saved as a Recipe while these Foods are deleted:',
+  logHint: 'Tap "+" below to log something.',
+  entryCountOne: '1 Entry',
+  entryCount: '{count} Entries',
+  mealFoodCountOne: 'Meal, 1 Food',
+  mealFoodCount: 'Meal, {count} Foods',
+  nutrients: 'Nutrients',
 };
 
 export type MessageKey = keyof typeof en;
@@ -152,6 +159,7 @@ const de: Record<MessageKey, string> = {
   incomplete: 'unvollständig',
   entriesWithoutValue: 'Einträge ohne Wert',
   foodsWithoutValue: 'Lebensmittel ohne Wert',
+  foodWithoutValue: 'Lebensmittel ohne Wert',
   trackedNutrients: 'Erfasste Nährwerte',
   missingValues: 'fehlt',
   reloadTrackedNutrients: 'Fehlende Werte von Open Food Facts nachladen',
@@ -204,6 +212,12 @@ const de: Record<MessageKey, string> = {
   saveAsRecipe: 'Als Rezept speichern',
   savedAsRecipe: 'Als neues Rezept gespeichert.',
   deletedFoodsBlockRecipe: 'Kann nicht als Rezept gespeichert werden, solange diese Lebensmittel gelöscht sind:',
+  logHint: 'Tippe unten auf „+“, um etwas einzutragen.',
+  entryCountOne: '1 Eintrag',
+  entryCount: '{count} Einträge',
+  mealFoodCountOne: 'Mahlzeit, 1 Lebensmittel',
+  mealFoodCount: 'Mahlzeit, {count} Lebensmittel',
+  nutrients: 'Nährwerte',
 };
 
 export const messages: Record<Language, Record<MessageKey, string>> = { en, de };

@@ -14,6 +14,11 @@ export function t(key: MessageKey): string {
   return messages[current][key];
 }
 
+export function tCount(one: MessageKey, other: MessageKey, count: number): string {
+  if (count === 1) return t(one);
+  return t(other).replace('{count}', String(count));
+}
+
 export function nutrientName(key: NutrientKey): string {
   return nutrientNames[current][key];
 }

@@ -9,10 +9,19 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('day view', async ({ page }) => {
-  const lunch = page.locator('summary', { hasText: 'Red lentil dal' });
-  await lunch.click();
-  await expect(page.getByText('Coconut milk')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '6 Entries' })).toBeVisible();
   await expect(page).toHaveScreenshot('day-view.png', { fullPage: true });
+
+  await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Red lentil dal' });
+  await expect(sheet.getByText('Coconut milk')).toBeVisible();
+  await expect(page).toHaveScreenshot('meal-sheet.png');
+});
+
+test('empty day', async ({ page }) => {
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await expect(page.getByText('Nothing logged yet.')).toBeVisible();
+  await expect(page).toHaveScreenshot('empty-day.png', { fullPage: true });
 });
 
 test('day view in dark mode', async ({ page }) => {

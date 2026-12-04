@@ -15,8 +15,12 @@
     dialog.showModal();
   });
 
+  export function close() {
+    dialog.close();
+  }
+
   function closeOnBackdrop(event: MouseEvent) {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) close();
   }
 
   function startSwipe(event: PointerEvent) {
@@ -30,7 +34,7 @@
   }
 
   function endSwipe() {
-    if (swipeOffset > closingSwipe) dialog.close();
+    if (swipeOffset > closingSwipe) close();
     swipeStart = undefined;
     swipeOffset = 0;
   }
@@ -51,7 +55,7 @@
       <div class="grabber" aria-hidden="true"></div>
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button type="button" class="close" aria-label={t('close')} onclick={() => dialog.close()}>
+        <button type="button" class="close" aria-label={t('close')} onclick={close}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
