@@ -31,4 +31,32 @@ export default ts.config(
       ],
     },
   },
+  {
+    files: ['src/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ regex: '^(?!\\./)', message: 'The domain imports only from the domain; packages, storage, UI and other I/O live outside it.' }],
+      }],
+      'no-restricted-globals': ['error',
+        { name: 'crypto', message: 'Take the id as a parameter; the caller creates it.' },
+      ],
+      'no-restricted-properties': ['error',
+        { object: 'globalThis', property: 'crypto', message: 'Take the id as a parameter; the caller creates it.' },
+        { object: 'Date', property: 'now', message: 'Take the current time as a parameter; the caller reads the clock.' },
+        { object: 'Math', property: 'random', message: 'Take the random value as a parameter; the caller creates it.' },
+      ],
+      'no-restricted-syntax': ['error', {
+        selector: 'NewExpression[callee.name="Date"][arguments.length=0]',
+        message: 'Take the current time as a parameter; the caller reads the clock.',
+      }],
+    },
+  },
+  {
+    files: ['src/domain/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ regex: '^(?!\\./|vitest$)', message: 'Domain tests import only the domain and vitest.' }],
+      }],
+    },
+  },
 );
