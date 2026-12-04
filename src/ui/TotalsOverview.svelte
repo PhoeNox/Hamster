@@ -2,7 +2,7 @@
   import { nutrientCatalog, type NutrientKey, type Totals } from '../domain/nutrients';
   import type { TargetStatus, TargetsByNutrient } from '../domain/targets';
   import { totalsOverview, type NutrientBar } from '../domain/totalsOverview';
-  import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
+  import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
   let {
@@ -57,7 +57,7 @@
   {/if}
   {#if row.missing > 0}
     <span class="incomplete">
-      {t('incomplete')}: {row.missing} {row.missing === 1 ? t('entryWithoutValue') : t('entriesWithoutValue')}
+      {t('incomplete')}: {tCount('entryWithoutValueCountOne', 'entryWithoutValueCount', row.missing)}
     </span>
   {/if}
 {/snippet}
@@ -90,7 +90,7 @@
       {/each}
       {#if overview.hiddenCount > 0}
         <button type="button" class="expander" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
-          {expanded ? t('showFewerNutrients') : t('showMoreNutrients').replace('{count}', String(overview.hiddenCount))}
+          {expanded ? t('showFewerNutrients') : tCount('showMoreNutrientsOne', 'showMoreNutrients', overview.hiddenCount)}
         </button>
       {/if}
     </section>
