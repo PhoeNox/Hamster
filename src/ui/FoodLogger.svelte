@@ -26,7 +26,7 @@
 </script>
 
 {#if editing}
-  <EntryEditor {...editing} isNew {onDone} />
+  <EntryEditor {...editing} {onDone} />
 {:else}
   <FoodPicker title={t('logFood')} {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />
 {/if}

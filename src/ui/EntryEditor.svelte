@@ -2,14 +2,13 @@
   import { untrack } from 'svelte';
   import type { FoodEntry } from '../domain/diary';
   import type { Serving } from '../domain/foods';
-  import { deleteEntry, saveEntry } from '../storage/db';
+  import { saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { amountOf, baseUnitChoice } from './ServingSelect.svelte';
 
-  let { entry, servings, isNew, onDone }: { entry: FoodEntry; servings: Serving[]; isNew: boolean; onDone: () => void } =
-    $props();
+  let { entry, servings, onDone }: { entry: FoodEntry; servings: Serving[]; onDone: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(entry));
   let quantity = $state(initial.portion.amount);
@@ -24,23 +23,10 @@
     await saveEntry(saved);
     onDone();
   }
-
-  async function remove() {
-    await deleteEntry(initial.id);
-    onDone();
-  }
 </script>
 
-{#snippet deleteButton()}
-  <button type="button" onclick={remove}>{t('deleteEntry')}</button>
-{/snippet}
-
 <form onsubmit={save}>
-  <FullScreenPage
-    title={isNew ? t('logFood') : t('editEntry')}
-    onCancel={onDone}
-    destructive={isNew ? undefined : deleteButton}
-  >
+  <FullScreenPage title={t('logFood')} onCancel={onDone}>
     <h2>{initial.portion.name}</h2>
 
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time />
