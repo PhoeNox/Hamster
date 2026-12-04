@@ -58,67 +58,67 @@
   <DayHeader bind:day />
 
   <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
+    {#if $entries?.length === 0}
+      <section class="empty">
+        <svg width="112" height="112" viewBox="60 60 392 392" aria-hidden="true">
+          <circle cx="172" cy="150" r="50" fill="#d9a05b" />
+          <circle cx="340" cy="150" r="50" fill="#d9a05b" />
+          <circle cx="174" cy="153" r="27" fill="#e9b3a2" />
+          <circle cx="338" cy="153" r="27" fill="#e9b3a2" />
+          <ellipse cx="256" cy="268" rx="138" ry="128" fill="#d9a05b" />
+          <circle cx="168" cy="318" r="80" fill="#e8bd7f" />
+          <circle cx="344" cy="318" r="80" fill="#e8bd7f" />
+          <ellipse cx="256" cy="322" rx="70" ry="56" fill="#f4f1e8" />
+          <circle cx="212" cy="244" r="15" fill="#2a1f17" />
+          <circle cx="300" cy="244" r="15" fill="#2a1f17" />
+          <circle cx="217" cy="239" r="5" fill="#fff" />
+          <circle cx="305" cy="239" r="5" fill="#fff" />
+          <ellipse cx="256" cy="292" rx="13" ry="9" fill="#c9776b" />
+          <path d="M256 301v14M256 315q-12 12-26 4M256 315q12 12 26 4" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round" />
+          <ellipse cx="256" cy="388" rx="21" ry="32" fill="#3b3029" />
+          <ellipse cx="256" cy="386" rx="6" ry="24" fill="#f4f1e8" opacity=".55" />
+          <circle cx="227" cy="400" r="18" fill="#e9b3a2" />
+          <circle cx="285" cy="400" r="18" fill="#e9b3a2" />
+        </svg>
+        <p class="empty-title">{t('noEntries')}</p>
+        <p class="muted">{t('logHint')}</p>
+      </section>
+    {/if}
+
     {#if totals}
       {#key day}
         <TotalsOverview {totals} {trackedNutrients} {targets} />
       {/key}
     {/if}
 
-    {#if $entries}
-      {#if $entries.length === 0}
-        <section class="empty">
-          <svg width="112" height="112" viewBox="60 60 392 392" aria-hidden="true">
-            <circle cx="172" cy="150" r="50" fill="#d9a05b" />
-            <circle cx="340" cy="150" r="50" fill="#d9a05b" />
-            <circle cx="174" cy="153" r="27" fill="#e9b3a2" />
-            <circle cx="338" cy="153" r="27" fill="#e9b3a2" />
-            <ellipse cx="256" cy="268" rx="138" ry="128" fill="#d9a05b" />
-            <circle cx="168" cy="318" r="80" fill="#e8bd7f" />
-            <circle cx="344" cy="318" r="80" fill="#e8bd7f" />
-            <ellipse cx="256" cy="322" rx="70" ry="56" fill="#f4f1e8" />
-            <circle cx="212" cy="244" r="15" fill="#2a1f17" />
-            <circle cx="300" cy="244" r="15" fill="#2a1f17" />
-            <circle cx="217" cy="239" r="5" fill="#fff" />
-            <circle cx="305" cy="239" r="5" fill="#fff" />
-            <ellipse cx="256" cy="292" rx="13" ry="9" fill="#c9776b" />
-            <path d="M256 301v14M256 315q-12 12-26 4M256 315q12 12 26 4" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round" />
-            <ellipse cx="256" cy="388" rx="21" ry="32" fill="#3b3029" />
-            <ellipse cx="256" cy="386" rx="6" ry="24" fill="#f4f1e8" opacity=".55" />
-            <circle cx="227" cy="400" r="18" fill="#e9b3a2" />
-            <circle cx="285" cy="400" r="18" fill="#e9b3a2" />
-          </svg>
-          <p class="empty-title">{t('noEntries')}</p>
-          <p class="muted">{t('logHint')}</p>
-        </section>
-      {:else}
-        {@const headingId = `entries-${day}`}
-        <section class="entries" aria-labelledby={headingId}>
-          <h2 id={headingId}>{tCount('entryCountOne', 'entryCount', $entries.length)}</h2>
-          <ul>
-            {#each $entries as entry (entry.id)}
-              {@const energy = showsEnergy ? entryEnergy(entry) : undefined}
-              <li>
-                <button type="button" class="row" onclick={() => open(entry)}>
-                  <span class="what">
-                    <span>{entry.kind === 'food' ? entry.portion.name : entry.name}</span>
-                    <span class="muted amount">
-                      {#if entry.kind === 'food'}
-                        {formatNumber(entry.portion.amount)} {entry.portion.baseUnit}
-                      {:else}
-                        <Icon name="layers" size={14} />
-                        {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
-                      {/if}
-                    </span>
+    {#if $entries?.length}
+      {@const headingId = `entries-${day}`}
+      <section class="entries" aria-labelledby={headingId}>
+        <h2 id={headingId}>{tCount('entryCountOne', 'entryCount', $entries.length)}</h2>
+        <ul>
+          {#each $entries as entry (entry.id)}
+            {@const energy = showsEnergy ? entryEnergy(entry) : undefined}
+            <li>
+              <button type="button" class="row" onclick={() => open(entry)}>
+                <span class="what">
+                  <span>{entry.kind === 'food' ? entry.portion.name : entry.name}</span>
+                  <span class="muted amount">
+                    {#if entry.kind === 'food'}
+                      {formatNumber(entry.portion.amount)} {entry.portion.baseUnit}
+                    {:else}
+                      <Icon name="layers" size={14} />
+                      {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
+                    {/if}
                   </span>
-                  {#if energy !== undefined}
-                    <span class="energy"><strong>{formatNumber(energy)}</strong> <span class="muted">kcal</span></span>
-                  {/if}
-                </button>
-              </li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
+                </span>
+                {#if energy !== undefined}
+                  <span class="energy"><strong>{formatNumber(energy)}</strong> <span class="muted">kcal</span></span>
+                {/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </section>
     {/if}
   </main>
 
