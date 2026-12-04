@@ -1,4 +1,4 @@
-import type { NutrientKey } from '../domain/nutrients';
+import type { NutrientGroup, NutrientKey } from '../domain/nutrients';
 import type { Language } from '../domain/settings';
 
 const en: Record<NutrientKey, string> = {
@@ -72,3 +72,20 @@ const de: Record<NutrientKey, string> = {
 };
 
 export const nutrientNames: Record<Language, Record<NutrientKey, string>> = { en, de };
+
+export const nutrientGroupNames: Record<Language, Record<NutrientGroup, string>> = {
+  en: {
+    energyAndMacronutrients: 'Energy and Macronutrients',
+    fats: 'Fats',
+    sugarsAndFibre: 'Sugars and fibre',
+    minerals: 'Minerals',
+    vitamins: 'Vitamins',
+  },
+  de: {
+    energyAndMacronutrients: 'Energie und Makronährstoffe',
+    fats: 'Fette',
+    sugarsAndFibre: 'Zucker und Ballaststoffe',
+    minerals: 'Mineralstoffe',
+    vitamins: 'Vitamine',
+  },
+};

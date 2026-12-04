@@ -2,41 +2,45 @@ import type { NutrientValues } from './foods';
 
 export type NutrientUnit = 'kcal' | 'g' | 'mg' | 'µg';
 
+export const nutrientGroups = ['energyAndMacronutrients', 'fats', 'sugarsAndFibre', 'minerals', 'vitamins'] as const;
+
+export type NutrientGroup = (typeof nutrientGroups)[number];
+
 // offKey is the Open Food Facts nutriment key; its `_100g` values are in grams for every mass unit.
 export const nutrientCatalog = {
-  energy: { unit: 'kcal', offKey: 'energy-kcal' },
-  protein: { unit: 'g', offKey: 'proteins' },
-  fat: { unit: 'g', offKey: 'fat' },
-  saturatedFat: { unit: 'g', offKey: 'saturated-fat' },
-  monounsaturatedFat: { unit: 'g', offKey: 'monounsaturated-fat' },
-  polyunsaturatedFat: { unit: 'g', offKey: 'polyunsaturated-fat' },
-  transFat: { unit: 'g', offKey: 'trans-fat' },
-  cholesterol: { unit: 'mg', offKey: 'cholesterol' },
-  carbohydrates: { unit: 'g', offKey: 'carbohydrates' },
-  sugars: { unit: 'g', offKey: 'sugars' },
-  addedSugars: { unit: 'g', offKey: 'added-sugars' },
-  fibre: { unit: 'g', offKey: 'fiber' },
-  salt: { unit: 'g', offKey: 'salt' },
-  sodium: { unit: 'mg', offKey: 'sodium' },
-  potassium: { unit: 'mg', offKey: 'potassium' },
-  calcium: { unit: 'mg', offKey: 'calcium' },
-  magnesium: { unit: 'mg', offKey: 'magnesium' },
-  phosphorus: { unit: 'mg', offKey: 'phosphorus' },
-  iron: { unit: 'mg', offKey: 'iron' },
-  zinc: { unit: 'mg', offKey: 'zinc' },
-  iodine: { unit: 'µg', offKey: 'iodine' },
-  vitaminA: { unit: 'µg', offKey: 'vitamin-a' },
-  vitaminD: { unit: 'µg', offKey: 'vitamin-d' },
-  vitaminE: { unit: 'mg', offKey: 'vitamin-e' },
-  vitaminK: { unit: 'µg', offKey: 'vitamin-k' },
-  vitaminC: { unit: 'mg', offKey: 'vitamin-c' },
-  vitaminB1: { unit: 'mg', offKey: 'vitamin-b1' },
-  vitaminB2: { unit: 'mg', offKey: 'vitamin-b2' },
-  vitaminB3: { unit: 'mg', offKey: 'vitamin-pp' },
-  vitaminB6: { unit: 'mg', offKey: 'vitamin-b6' },
-  folate: { unit: 'µg', offKey: 'vitamin-b9' },
-  vitaminB12: { unit: 'µg', offKey: 'vitamin-b12' },
-} as const satisfies Record<string, { unit: NutrientUnit; offKey: string }>;
+  energy: { unit: 'kcal', offKey: 'energy-kcal', group: 'energyAndMacronutrients' },
+  protein: { unit: 'g', offKey: 'proteins', group: 'energyAndMacronutrients' },
+  fat: { unit: 'g', offKey: 'fat', group: 'energyAndMacronutrients' },
+  saturatedFat: { unit: 'g', offKey: 'saturated-fat', group: 'fats' },
+  monounsaturatedFat: { unit: 'g', offKey: 'monounsaturated-fat', group: 'fats' },
+  polyunsaturatedFat: { unit: 'g', offKey: 'polyunsaturated-fat', group: 'fats' },
+  transFat: { unit: 'g', offKey: 'trans-fat', group: 'fats' },
+  cholesterol: { unit: 'mg', offKey: 'cholesterol', group: 'fats' },
+  carbohydrates: { unit: 'g', offKey: 'carbohydrates', group: 'energyAndMacronutrients' },
+  sugars: { unit: 'g', offKey: 'sugars', group: 'sugarsAndFibre' },
+  addedSugars: { unit: 'g', offKey: 'added-sugars', group: 'sugarsAndFibre' },
+  fibre: { unit: 'g', offKey: 'fiber', group: 'sugarsAndFibre' },
+  salt: { unit: 'g', offKey: 'salt', group: 'minerals' },
+  sodium: { unit: 'mg', offKey: 'sodium', group: 'minerals' },
+  potassium: { unit: 'mg', offKey: 'potassium', group: 'minerals' },
+  calcium: { unit: 'mg', offKey: 'calcium', group: 'minerals' },
+  magnesium: { unit: 'mg', offKey: 'magnesium', group: 'minerals' },
+  phosphorus: { unit: 'mg', offKey: 'phosphorus', group: 'minerals' },
+  iron: { unit: 'mg', offKey: 'iron', group: 'minerals' },
+  zinc: { unit: 'mg', offKey: 'zinc', group: 'minerals' },
+  iodine: { unit: 'µg', offKey: 'iodine', group: 'minerals' },
+  vitaminA: { unit: 'µg', offKey: 'vitamin-a', group: 'vitamins' },
+  vitaminD: { unit: 'µg', offKey: 'vitamin-d', group: 'vitamins' },
+  vitaminE: { unit: 'mg', offKey: 'vitamin-e', group: 'vitamins' },
+  vitaminK: { unit: 'µg', offKey: 'vitamin-k', group: 'vitamins' },
+  vitaminC: { unit: 'mg', offKey: 'vitamin-c', group: 'vitamins' },
+  vitaminB1: { unit: 'mg', offKey: 'vitamin-b1', group: 'vitamins' },
+  vitaminB2: { unit: 'mg', offKey: 'vitamin-b2', group: 'vitamins' },
+  vitaminB3: { unit: 'mg', offKey: 'vitamin-pp', group: 'vitamins' },
+  vitaminB6: { unit: 'mg', offKey: 'vitamin-b6', group: 'vitamins' },
+  folate: { unit: 'µg', offKey: 'vitamin-b9', group: 'vitamins' },
+  vitaminB12: { unit: 'µg', offKey: 'vitamin-b12', group: 'vitamins' },
+} as const satisfies Record<string, { unit: NutrientUnit; offKey: string; group: NutrientGroup }>;
 
 export type NutrientKey = keyof typeof nutrientCatalog;
 
