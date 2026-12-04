@@ -23,7 +23,8 @@ export async function scanBarcode(video: HTMLVideoElement, signal: AbortSignal):
     video.srcObject = stream;
     await video.play();
     const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d', { willReadFrequently: true })!;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) throw new Error('The browser offers no 2D canvas to read video frames');
     while (!signal.aborted) {
       await nextFrame();
       const { videoWidth: width, videoHeight: height } = video;

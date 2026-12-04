@@ -12,7 +12,7 @@ export async function reloadTrackedNutrients(tracked: NutrientKey[]): Promise<vo
   const toReload = foodsToReload(foods, tracked);
   for (const [index, food] of toReload.entries()) {
     if (index > 0) await pause(productReadInterval);
-    const product = await fetchByBarcode(food.barcode!);
+    const product = await fetchByBarcode(food.barcode);
     const current = await readFood(food.id);
     if (!product || !current) continue;
     const filled = fillGaps(current, product, tracked);

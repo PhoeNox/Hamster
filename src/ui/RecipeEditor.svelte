@@ -4,7 +4,14 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { nutrientsPerServing, wouldCycle, type Ingredient, type Recipe } from '../domain/recipes';
+  import {
+    ingredientFood,
+    ingredientRecipe,
+    nutrientsPerServing,
+    wouldCycle,
+    type Ingredient,
+    type Recipe,
+  } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
@@ -106,12 +113,12 @@
           {#each ingredients as ingredient, index (ingredient)}
             <div class="ingredient">
               {#if ingredient.kind === 'food'}
-                {@const food = $foods.get(ingredient.foodId)!}
+                {@const food = ingredientFood(ingredient.foodId, $foods)}
                 <span>{food.name}</span>
                 <input type="number" min="0" step="any" bind:value={ingredient.amount} required aria-label={t('amount')} />
                 <span>{food.baseUnit}</span>
               {:else}
-                <span>{$recipes.get(ingredient.recipeId)!.name}</span>
+                <span>{ingredientRecipe(ingredient.recipeId, $recipes).name}</span>
                 <input type="number" min="0" step="any" bind:value={ingredient.servings} required aria-label={t('amount')} />
                 <span>{t('recipeServings')}</span>
               {/if}

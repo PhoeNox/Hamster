@@ -14,10 +14,11 @@
 
   async function log(event: SubmitEvent) {
     event.preventDefault();
+    if (!picked) throw new Error('A Recipe was logged before one was picked');
     const foods = await foodsById();
     const recipes = await recipesById();
     const id = crypto.randomUUID();
-    const meal = logRecipe(id, picked!, servingsEaten, foods, recipes, time);
+    const meal = logRecipe(id, picked, servingsEaten, foods, recipes, time);
     await saveEntry(meal);
     onDone();
   }

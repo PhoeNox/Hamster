@@ -77,6 +77,16 @@ describe('resolve', () => {
       { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 10, per100: { energy: 350, protein: 10 } },
     ]);
   });
+
+  it('fails naming the missing Food or Recipe', () => {
+    const salted = recipe('salted', [food('flour', 500), food('salt', 10)]);
+    const bread = recipe('bread', [food('flour', 500), nested('dough', 1)]);
+    const foods = byId([flour]);
+    const recipes = byId<Recipe>([]);
+
+    expect(() => resolve(salted, 1, foods, recipes)).toThrow('Food salt is missing');
+    expect(() => resolve(bread, 1, foods, recipes)).toThrow('Recipe dough is missing');
+  });
 });
 
 describe('logRecipe', () => {

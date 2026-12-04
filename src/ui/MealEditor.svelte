@@ -52,7 +52,8 @@
   }
 
   async function saveAsRecipe() {
-    if (!form!.reportValidity()) return;
+    if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
+    if (!form.reportValidity()) return;
     const result = await saveMealAsRecipe(draft);
     deletedFoods = result.deletedFoods;
     savedAsRecipe = deletedFoods.length === 0;

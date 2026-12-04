@@ -23,8 +23,7 @@ export function usagesOf(id: string, recipes: Recipe[]): Recipe[] {
 export function wouldCycle(recipe: Recipe, recipes: Map<string, Recipe>): boolean {
   const pending = nestedRecipeIds(recipe.ingredients);
   const visited = new Set<string>();
-  while (pending.length > 0) {
-    const id = pending.pop()!;
+  for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
     if (id === recipe.id) return true;
     if (visited.has(id)) continue;
     visited.add(id);
@@ -32,6 +31,18 @@ export function wouldCycle(recipe: Recipe, recipes: Map<string, Recipe>): boolea
     pending.push(...nestedRecipeIds(ingredients));
   }
   return false;
+}
+
+export function ingredientFood(foodId: string, foods: Map<string, Food>): Food {
+  const food = foods.get(foodId);
+  if (!food) throw new Error(`Food ${foodId} is missing`);
+  return food;
+}
+
+export function ingredientRecipe(recipeId: string, recipes: Map<string, Recipe>): Recipe {
+  const recipe = recipes.get(recipeId);
+  if (!recipe) throw new Error(`Recipe ${recipeId} is missing`);
+  return recipe;
 }
 
 export function resolve(
@@ -43,10 +54,10 @@ export function resolve(
   const factor = servingsEaten / recipe.servings;
   return recipe.ingredients.flatMap((ingredient) => {
     if (ingredient.kind === 'food') {
-      const food = foods.get(ingredient.foodId)!;
+      const food = ingredientFood(ingredient.foodId, foods);
       return [portionOf(food, ingredient.amount * factor)];
     }
-    const nested = recipes.get(ingredient.recipeId)!;
+    const nested = ingredientRecipe(ingredient.recipeId, recipes);
     return resolve(nested, ingredient.servings * factor, foods, recipes);
   });
 }
