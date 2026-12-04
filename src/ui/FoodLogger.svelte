@@ -12,9 +12,15 @@
     day,
     trackedNutrients,
     language,
-    scan,
+    kind,
     onDone,
-  }: { day: string; trackedNutrients: NutrientKey[]; language: Language; scan: boolean; onDone: () => void } = $props();
+  }: {
+    day: string;
+    trackedNutrients: NutrientKey[];
+    language: Language;
+    kind: 'food' | 'barcode';
+    onDone: () => void;
+  } = $props();
 
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[] }>();
 
@@ -29,7 +35,7 @@
 
 {#if editing}
   <EntryEditor {...editing} {onDone} />
-{:else if scan}
+{:else if kind === 'barcode'}
   <BarcodePicker {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />
 {:else}
   <FoodPicker title={t('logFood')} {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />

@@ -49,7 +49,7 @@
       {day}
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
-      scan={logging.kind === 'barcode'}
+      kind={logging.kind}
       onDone={() => (logging = undefined)}
     />
   {:else if logging?.kind === 'recipe'}
