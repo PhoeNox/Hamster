@@ -141,6 +141,7 @@
           <span class="name">{nutrientName(key)} <span class="unit">{nutrientCatalog[key].unit}</span></span>
           <input
             type="number"
+            inputmode="decimal"
             min="0"
             step="any"
             aria-label="{nutrientName(key)} {t('minimum')}"
@@ -150,6 +151,7 @@
           />
           <input
             type="number"
+            inputmode="decimal"
             min="0"
             step="any"
             aria-label="{nutrientName(key)} {t('maximum')}"
