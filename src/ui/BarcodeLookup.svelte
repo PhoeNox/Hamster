@@ -1,18 +1,5 @@
-<script module lang="ts">
-  import type { Food } from '../domain/foods';
-
-  export function customFoodDraft(barcode?: string): Food {
-    const id = crypto.randomUUID();
-    return { id, name: '', baseUnit: 'g', per100: {}, servings: [], barcode, source: 'custom' };
-  }
-
-  export function importedFoodDraft(imported: Omit<Food, 'id'>): Food {
-    const id = crypto.randomUUID();
-    return { id, ...imported };
-  }
-</script>
-
 <script lang="ts">
+  import { customFoodDraft, importedFoodDraft, type Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { fetchByBarcode } from '../openFoodFacts/client';
@@ -54,11 +41,19 @@
         return;
       }
       const imported = toFoodDraft(product, trackedNutrients, language);
-      onDraft(importedFoodDraft(imported));
+      const id = crypto.randomUUID();
+      const draft = importedFoodDraft(id, imported);
+      onDraft(draft);
     } catch (error) {
       console.error(error);
       status = 'failed';
     }
+  }
+
+  function createCustomDraft() {
+    const id = crypto.randomUUID();
+    const draft = customFoodDraft(id, barcode);
+    onDraft(draft);
   }
 </script>
 
@@ -69,7 +64,7 @@
 {:else if status === 'unknown'}
   <p class="hint">{t('unknownBarcode')} {barcode}</p>
   <p class="actions">
-    <button type="button" onclick={() => onDraft(customFoodDraft(barcode))}>{t('newFoodWithBarcode')}</button>
+    <button type="button" onclick={createCustomDraft}>{t('newFoodWithBarcode')}</button>
   </p>
 {/if}
 

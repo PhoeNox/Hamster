@@ -14,7 +14,15 @@ export type Food = {
   source: 'custom' | 'openFoodFacts';
 };
 
-export type EnteredValues = Partial<Record<NutrientKey, number | null>>;
+export function customFoodDraft(id: string, barcode?: string): Food {
+  return { id, name: '', baseUnit: 'g', per100: {}, servings: [], barcode, source: 'custom' };
+}
+
+export function importedFoodDraft(id: string, imported: Omit<Food, 'id'>): Food {
+  return { id, ...imported };
+}
+
+export type EnteredValues =Partial<Record<NutrientKey, number | null>>;
 
 export function knownValues(entered: EnteredValues): NutrientValues {
   const known = Object.entries(entered).filter(([, value]) => value != null);

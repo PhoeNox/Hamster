@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Food } from '../domain/foods';
+  import { customFoodDraft, importedFoodDraft, type Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
-  import BarcodeLookup, { customFoodDraft, importedFoodDraft } from './BarcodeLookup.svelte';
+  import BarcodeLookup from './BarcodeLookup.svelte';
   import BarcodeScanner from './BarcodeScanner.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import OpenFoodFactsSearch from './OpenFoodFactsSearch.svelte';
@@ -28,13 +28,25 @@
     scanning = false;
     scan = { barcode };
   }
+
+  function createCustomDraft() {
+    const id = crypto.randomUUID();
+    const draft = customFoodDraft(id);
+    onDraft(draft);
+  }
+
+  function createImportedDraft(imported: Omit<Food, 'id'>) {
+    const id = crypto.randomUUID();
+    const draft = importedFoodDraft(id, imported);
+    onDraft(draft);
+  }
 </script>
 
 {#if scanning}
   <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
 {:else}
   <p class="actions">
-    <button type="button" onclick={() => onDraft(customFoodDraft())}>
+    <button type="button" onclick={createCustomDraft}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
         <path d="M5 12h14M12 5v14" />
       </svg>
@@ -56,7 +68,7 @@
 {/key}
 
 <FoodSearch bind:query {trackedNutrients} {onPick} />
-<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={(imported) => onDraft(importedFoodDraft(imported))} />
+<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={createImportedDraft} />
 
 <style>
   .actions {
