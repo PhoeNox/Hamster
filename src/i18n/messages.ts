@@ -45,7 +45,7 @@ const en = {
   deleteEntry: 'Delete Entry',
   totals: 'Totals',
   incomplete: 'incomplete',
-  foodWithoutValueCountOne: '1 Food without value',
+  foodWithoutValueCountOne: '{count} Food without value',
   foodWithoutValueCount: '{count} Foods without value',
   trackedNutrients: 'Tracked Nutrients',
   missingValues: 'missing',
@@ -81,9 +81,9 @@ const en = {
   above: 'above target',
   atLeast: 'at least',
   atMost: 'at most',
-  entryWithoutValueCountOne: '1 Entry without value',
+  entryWithoutValueCountOne: '{count} Entry without value',
   entryWithoutValueCount: '{count} Entries without value',
-  showMoreNutrientsOne: 'Show 1 more',
+  showMoreNutrientsOne: 'Show {count} more',
   showMoreNutrients: 'Show {count} more',
   showFewerNutrients: 'Show fewer',
   deleteFood: 'Delete Food',
@@ -103,16 +103,16 @@ const en = {
   savedAsRecipe: 'Saved as a new Recipe.',
   deletedFoodsBlockRecipe: 'Cannot be saved as a Recipe while these Foods are deleted:',
   logHint: 'Tap "+" below to log something.',
-  entryCountOne: '1 Entry',
+  entryCountOne: '{count} Entry',
   entryCount: '{count} Entries',
-  mealFoodCountOne: 'Meal, 1 Food',
+  mealFoodCountOne: 'Meal, {count} Food',
   mealFoodCount: 'Meal, {count} Foods',
   nutrients: 'Nutrients',
-};
+} as const;
 
-export type MessageKey = keyof typeof en;
+type MessageKey = keyof typeof en;
 
-const de: Record<MessageKey, string> = {
+const de = {
   changeDay: 'Tag wechseln',
   previousDay: 'Vorheriger Tag',
   nextDay: 'Nächster Tag',
@@ -157,7 +157,7 @@ const de: Record<MessageKey, string> = {
   deleteEntry: 'Eintrag löschen',
   totals: 'Summen',
   incomplete: 'unvollständig',
-  foodWithoutValueCountOne: '1 Lebensmittel ohne Wert',
+  foodWithoutValueCountOne: '{count} Lebensmittel ohne Wert',
   foodWithoutValueCount: '{count} Lebensmittel ohne Wert',
   trackedNutrients: 'Erfasste Nährwerte',
   missingValues: 'fehlt',
@@ -193,9 +193,9 @@ const de: Record<MessageKey, string> = {
   above: 'über dem Ziel',
   atLeast: 'mindestens',
   atMost: 'höchstens',
-  entryWithoutValueCountOne: '1 Eintrag ohne Wert',
+  entryWithoutValueCountOne: '{count} Eintrag ohne Wert',
   entryWithoutValueCount: '{count} Einträge ohne Wert',
-  showMoreNutrientsOne: '1 weiteren anzeigen',
+  showMoreNutrientsOne: '{count} weiteren anzeigen',
   showMoreNutrients: '{count} weitere anzeigen',
   showFewerNutrients: 'Weniger anzeigen',
   deleteFood: 'Lebensmittel löschen',
@@ -215,13 +215,33 @@ const de: Record<MessageKey, string> = {
   savedAsRecipe: 'Als neues Rezept gespeichert.',
   deletedFoodsBlockRecipe: 'Kann nicht als Rezept gespeichert werden, solange diese Lebensmittel gelöscht sind:',
   logHint: 'Tippe unten auf „+“, um etwas einzutragen.',
-  entryCountOne: '1 Eintrag',
+  entryCountOne: '{count} Eintrag',
   entryCount: '{count} Einträge',
-  mealFoodCountOne: 'Mahlzeit, 1 Lebensmittel',
+  mealFoodCountOne: 'Mahlzeit, {count} Lebensmittel',
   mealFoodCount: 'Mahlzeit, {count} Lebensmittel',
   nutrients: 'Nährwerte',
-};
+} as const satisfies Record<MessageKey, string>;
 
-export const messages: Record<Language, Record<MessageKey, string>> = { en, de };
+type CountedText = `${string}{count}${string}`;
+
+type CountedKeyOf<Texts> = { [Key in keyof Texts]: Texts[Key] extends CountedText ? Key : never }[keyof Texts];
+
+export type CountedKey = CountedKeyOf<typeof en> | CountedKeyOf<typeof de>;
+
+export type PlainKey = Exclude<MessageKey, CountedKey>;
+
+type Messages = { [Key in MessageKey]: Key extends CountedKey ? CountedText : string };
+
+const messages: Record<Language, Messages> = { en, de };
+
+export function plainMessage(language: Language, key: PlainKey): string {
+  return messages[language][key];
+}
+
+export function countedMessage(language: Language, one: CountedKey, other: CountedKey, count: number): string {
+  const key = count === 1 ? one : other;
+  const digits = String(count);
+  return messages[language][key].replace('{count}', digits);
+}
 
 export const languageNames: Record<Language, string> = { en: 'English', de: 'Deutsch' };

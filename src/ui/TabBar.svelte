@@ -3,14 +3,14 @@
 </script>
 
 <script lang="ts">
-  import type { MessageKey } from '../i18n/messages';
+  import type { PlainKey } from '../i18n/messages';
   import { t } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
   let { current, onSelect, onLog }: { current: Tab; onSelect: (tab: Tab) => void; onLog: () => void } = $props();
 </script>
 
-{#snippet tabButton(tab: Tab, label: MessageKey, icon: IconName)}
+{#snippet tabButton(tab: Tab, label: PlainKey, icon: IconName)}
   <button type="button" class="tab" aria-current={current === tab ? 'page' : undefined} onclick={() => onSelect(tab)}>
     <Icon name={icon} size={24} />
     {t(label)}

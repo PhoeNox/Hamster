@@ -1,6 +1,6 @@
 import type { Language } from '../domain/settings';
 import type { NutrientGroup, NutrientKey } from '../domain/nutrients';
-import { messages, type MessageKey } from './messages';
+import { countedMessage, plainMessage, type CountedKey, type PlainKey } from './messages';
 import { nutrientGroupNames, nutrientNames } from './nutrientNames';
 
 let current = $state<Language>('en');
@@ -10,14 +10,12 @@ export function setLanguage(language: Language): void {
   document.documentElement.lang = language;
 }
 
-export function t(key: MessageKey): string {
-  return messages[current][key];
+export function t(key: PlainKey): string {
+  return plainMessage(current, key);
 }
 
-export function tCount(one: MessageKey, other: MessageKey, count: number): string {
-  if (count === 1) return t(one);
-  const digits = String(count);
-  return t(other).replace('{count}', digits);
+export function tCount(one: CountedKey, other: CountedKey, count: number): string {
+  return countedMessage(current, one, other, count);
 }
 
 export function nutrientName(key: NutrientKey): string {

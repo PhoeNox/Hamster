@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-  import type { MessageKey } from '../i18n/messages';
+  import type { PlainKey } from '../i18n/messages';
   import { t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import Icon, { type IconName } from './Icon.svelte';
@@ -13,7 +13,7 @@
   let chosen: LogChoice | undefined;
 </script>
 
-{#snippet option(choice: LogChoice, label: MessageKey, description: MessageKey, icon: IconName)}
+{#snippet option(choice: LogChoice, label: PlainKey, description: PlainKey, icon: IconName)}
   <button type="submit" class="option" onclick={() => (chosen = choice)}>
     <span class="icon">
       <Icon name={icon} size={24} />
