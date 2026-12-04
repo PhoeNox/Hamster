@@ -64,13 +64,13 @@
 
   .incomplete {
     border-style: dashed;
-    border-color: var(--missing);
+    border-color: var(--warning);
   }
 
   .missing {
     display: block;
     font-size: 0.85rem;
-    color: var(--missing);
+    color: var(--warning);
   }
 
   .unit,

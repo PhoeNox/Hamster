@@ -126,11 +126,11 @@
   }
 
   .values label:has(input:placeholder-shown) {
-    color: var(--missing);
+    color: var(--warning);
   }
 
   .values input:placeholder-shown {
-    border-color: var(--missing);
+    border-color: var(--warning);
     border-style: dashed;
   }
 

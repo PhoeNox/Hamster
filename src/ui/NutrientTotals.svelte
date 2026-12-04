@@ -63,7 +63,7 @@
 
   .target.below,
   .target.above {
-    color: var(--missing);
+    color: var(--warning);
     font-weight: bold;
   }
 

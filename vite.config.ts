@@ -8,13 +8,13 @@ export default defineConfig({
     svelte(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'fonts/*.woff2'],
       manifest: {
         name: 'Hamster',
         short_name: 'Hamster',
         description: 'Local-first food diary',
-        theme_color: '#2f6f4f',
-        background_color: '#f4f1e8',
+        theme_color: '#f2ede0',
+        background_color: '#f2ede0',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
