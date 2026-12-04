@@ -15,5 +15,20 @@ export default ts.config(
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser } },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.name='$derived'] > CallExpression.arguments[callee.name='liveQuery']",
+          message:
+            '$derived(liveQuery(…)) goes stale when a prop changes. Use $derived.by: read the props synchronously, then return liveQuery(…) built from those values.',
+        },
+        {
+          selector: "CallExpression[callee.name='fromStore'] > CallExpression.arguments[callee.name='liveQuery']",
+          message:
+            'fromStore(liveQuery(…)) goes stale when a prop changes. Use $derived.by: read the props synchronously, then return liveQuery(…) built from those values.',
+        },
+      ],
+    },
   },
 );
