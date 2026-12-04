@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { timeOf } from '../domain/diary';
+  import { untrack } from 'svelte';
+  import { timeOnDay } from '../domain/diary';
   import { logRecipe, type Recipe } from '../domain/recipes';
   import { foodsById, recipesById, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
-  let { onDone }: { onDone: () => void } = $props();
+  let { day, onDone }: { day: string; onDone: () => void } = $props();
 
   const now = new Date();
   let picked = $state.raw<Recipe>();
   let servingsEaten = $state(1);
-  let time = $state(timeOf(now));
+  let time = $state(untrack(() => timeOnDay(day, now)));
 
   async function log(event: SubmitEvent) {
     event.preventDefault();

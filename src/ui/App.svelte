@@ -1,11 +1,15 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
+  import { startMeal, timeOnDay, type Meal } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage } from '../i18n/i18n.svelte';
   import { today } from './clock';
   import DayView from './DayView.svelte';
   import FoodLogger from './FoodLogger.svelte';
   import Foods from './Foods.svelte';
+  import LogSheet, { type LogChoice } from './LogSheet.svelte';
+  import MealEditor from './MealEditor.svelte';
+  import RecipeLogger from './RecipeLogger.svelte';
   import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
   import TabBar, { type Tab } from './TabBar.svelte';
@@ -13,32 +17,53 @@
   const settings = liveQuery(() => readSettings(navigator.languages));
   let tab = $state<Tab>('day');
   let day = $state(today());
-  let loggingFood = $state(false);
+  let logSheetOpen = $state(false);
+  let logging = $state.raw<{ kind: 'food' | 'recipe' } | { kind: 'meal'; meal: Meal }>();
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
   });
 
   function select(selected: Tab) {
-    loggingFood = false;
+    logging = undefined;
     tab = selected;
+  }
+
+  function startLogging(choice: LogChoice | undefined) {
+    logSheetOpen = false;
+    if (choice === 'meal') {
+      const time = timeOnDay(day, new Date());
+      const meal = startMeal(crypto.randomUUID(), time);
+      logging = { kind: 'meal', meal };
+    } else if (choice) {
+      logging = { kind: choice };
+    }
   }
 </script>
 
 {#if $settings}
-  {#if loggingFood}
+  {#if logging?.kind === 'food'}
     <FoodLogger
       {day}
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
-      onDone={() => (loggingFood = false)}
+      onDone={() => (logging = undefined)}
+    />
+  {:else if logging?.kind === 'recipe'}
+    <RecipeLogger {day} onDone={() => (logging = undefined)} />
+  {:else if logging?.kind === 'meal'}
+    <MealEditor
+      meal={logging.meal}
+      isNew
+      trackedNutrients={$settings.trackedNutrients}
+      language={$settings.language}
+      onDone={() => (logging = undefined)}
     />
   {:else if tab === 'day'}
     <DayView
       bind:day
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
-      onLogFood={() => (loggingFood = true)}
     />
   {:else if tab === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
@@ -48,5 +73,9 @@
     <Settings settings={$settings} />
   {/if}
 
-  <TabBar current={tab} onSelect={select} onLog={() => (loggingFood = true)} />
+  <TabBar current={tab} onSelect={select} onLog={() => (logSheetOpen = true)} />
+
+  {#if logSheetOpen}
+    <LogSheet onClose={startLogging} />
+  {/if}
 {/if}

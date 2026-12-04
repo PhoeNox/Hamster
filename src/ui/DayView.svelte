@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, clockTimeOf, dayTotals, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, clockTimeOf, dayTotals, portionTotals, type FoodEntry, type Meal } from '../domain/diary';
   import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -11,7 +11,6 @@
   import EntryEditor from './EntryEditor.svelte';
   import MealEditor from './MealEditor.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
-  import RecipeLogger from './RecipeLogger.svelte';
   import TotalsOverview from './TotalsOverview.svelte';
   import { swipe } from './swipe';
 
@@ -19,15 +18,12 @@
     day = $bindable(),
     trackedNutrients,
     language,
-    onLogFood,
   }: {
     day: string;
     trackedNutrients: NutrientKey[];
     language: Language;
-    onLogFood: () => void;
   } = $props();
 
-  let loggingRecipe = $state(false);
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[]; isNew: boolean }>();
   let editingMeal = $state.raw<{ meal: Meal; isNew: boolean }>();
 
@@ -39,14 +35,6 @@
   const allTargets = liveQuery(() => readDailyTargets());
   const targets = $derived(targetsOn(day, $allTargets ?? []));
 
-  function startNewMeal() {
-    const now = new Date();
-    const time = timeOf(now);
-    const id = crypto.randomUUID();
-    const meal = startMeal(id, time);
-    editingMeal = { meal, isNew: true };
-  }
-
   async function editEntry(entry: FoodEntry) {
     const food = await readFood(entry.portion.foodId);
     editing = { entry, servings: food?.servings ?? [], isNew: false };
@@ -57,8 +45,6 @@
   <EntryEditor {...editing} onDone={() => (editing = undefined)} />
 {:else if editingMeal}
   <MealEditor {...editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
-{:else if loggingRecipe}
-  <RecipeLogger onDone={() => (loggingRecipe = false)} />
 {:else}
   <DayHeader bind:day />
 
@@ -68,12 +54,6 @@
         <TotalsOverview {totals} {trackedNutrients} {targets} />
       {/key}
     {/if}
-
-    <p class="actions">
-      <button type="button" onclick={onLogFood}>{t('logFood')}</button>
-      <button type="button" onclick={() => (loggingRecipe = true)}>{t('logRecipe')}</button>
-      <button type="button" onclick={startNewMeal}>{t('newMeal')}</button>
-    </p>
 
     {#if $entries}
       {#if $entries.length === 0}
@@ -116,11 +96,6 @@
 {/if}
 
 <style>
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-
   .entries {
     list-style: none;
     padding: 0;

@@ -30,6 +30,12 @@ test('day view with more than five Tracked Nutrients', async ({ page }) => {
   await expect(page).toHaveScreenshot('day-view-many-nutrients.png', { fullPage: true });
 });
 
+test('log sheet', async ({ page }) => {
+  await tabBar(page).getByRole('button', { name: 'Log' }).click();
+  await expect(page.getByRole('dialog', { name: 'Log' })).toBeVisible();
+  await expect(page).toHaveScreenshot('log-sheet.png');
+});
+
 test('recipe editor', async ({ page }) => {
   await tabBar(page).getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
