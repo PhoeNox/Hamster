@@ -63,7 +63,7 @@
       </select>
     </label>
 
-    <fieldset class="values">
+    <fieldset class="card values">
       <legend>{t('valuesPer100')} {baseUnit}</legend>
       {#each trackedNutrients as key (key)}
         <label>
@@ -80,7 +80,7 @@
       {/each}
     </fieldset>
 
-    <fieldset>
+    <fieldset class="card">
       <legend>{t('servings')}</legend>
       {#each servings as serving, index (serving)}
         <div class="serving">
@@ -123,15 +123,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-  }
-
-  fieldset {
-    min-inline-size: 0;
-    display: grid;
-    gap: 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: var(--card);
   }
 
   label input[type='number'] {

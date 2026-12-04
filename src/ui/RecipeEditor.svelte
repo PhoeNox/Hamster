@@ -101,7 +101,7 @@
       </label>
 
       {#if $foods && $recipes}
-        <fieldset>
+        <fieldset class="card">
           <legend>{t('ingredients')}</legend>
           {#each ingredients as ingredient, index (ingredient)}
             <div class="ingredient">
@@ -154,9 +154,9 @@
       {/if}
 
       {#if perServing}
-        <fieldset>
+        <fieldset class="card">
           <legend>{t('nutrientsPerServing')}</legend>
-          <NutrientTotals totals={perServing} {trackedNutrients} missingLabel={t('foodsWithoutValue')} />
+          <NutrientTotals totals={perServing} {trackedNutrients} />
         </fieldset>
       {/if}
 
@@ -183,15 +183,6 @@
 
   label input[type='number'] {
     width: 7rem;
-  }
-
-  fieldset {
-    min-inline-size: 0;
-    display: grid;
-    gap: 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: var(--card);
   }
 
   .add {

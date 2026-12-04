@@ -89,7 +89,7 @@
         <input type="datetime-local" bind:value={time} required />
       </label>
 
-      <fieldset>
+      <fieldset class="card">
         <legend>{t('foods')}</legend>
         {#each portions as portion, index (portion)}
           <div class="portion">
@@ -144,15 +144,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-  }
-
-  fieldset {
-    min-inline-size: 0;
-    display: grid;
-    gap: 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: var(--card);
   }
 
   .portion {
