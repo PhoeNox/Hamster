@@ -17,17 +17,19 @@
   });
 </script>
 
-<input type="search" bind:value={query} placeholder={t('searchFoods')} aria-label={t('searchFoods')} />
+<div class="search-bar">
+  <input type="search" bind:value={query} placeholder={t('searchFoods')} aria-label={t('searchFoods')} />
+</div>
 
 {#if $results}
   {#if $results.length === 0}
     <p class="empty">{t('noFoodsFound')}</p>
   {:else}
-    <ul>
+    <ul class="rows">
       {#each $results as food (food.id)}
         {@const missing = missingNutrients(food, trackedNutrients)}
         <li>
-          <button type="button" class:incomplete={missing.length > 0} onclick={() => onPick(food)}>
+          <button type="button" onclick={() => onPick(food)}>
             <span>
               {food.name}
               {#if missing.length > 0}
@@ -45,31 +47,11 @@
 <style>
   input {
     width: 100%;
-    box-sizing: border-box;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  li button {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    text-align: start;
-  }
-
-  .incomplete {
-    border-style: dashed;
-    border-color: var(--warning);
   }
 
   .missing {
     display: block;
-    font-size: 0.85rem;
+    font-size: var(--text-s);
     color: var(--warning);
   }
 

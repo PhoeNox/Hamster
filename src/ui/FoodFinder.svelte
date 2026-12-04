@@ -66,8 +66,18 @@
   <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
 {:else}
   <p class="actions">
-    <button type="button" onclick={() => newFood()}>{t('newFood')}</button>
-    <button type="button" onclick={() => (scanning = true)}>{t('scanBarcode')}</button>
+    <button type="button" onclick={() => newFood()}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M5 12h14M12 5v14" />
+      </svg>
+      {t('newFood')}
+    </button>
+    <button type="button" onclick={() => (scanning = true)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 7v10M12 7v10M17 7v10" />
+      </svg>
+      {t('scanBarcode')}
+    </button>
   </p>
 {/if}
 
@@ -89,8 +99,16 @@
 <style>
   .actions {
     display: flex;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .actions button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   .hint {

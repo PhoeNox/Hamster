@@ -18,7 +18,7 @@
     <h1>{t('foods')}</h1>
   </header>
 
-  <main>
+  <main class="list-page">
     <FoodFinder {trackedNutrients} {language} onPick={(food) => (editing = food)} onDraft={(draft) => (editing = draft)} />
   </main>
 {/if}

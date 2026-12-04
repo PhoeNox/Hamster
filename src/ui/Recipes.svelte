@@ -31,8 +31,22 @@
     <h1>{t('recipes')}</h1>
   </header>
 
-  <main>
-    <p><button type="button" onclick={newRecipe}>{t('newRecipe')}</button></p>
+  <main class="list-page">
+    <button type="button" class="new" onclick={newRecipe}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M5 12h14M12 5v14" />
+      </svg>
+      {t('newRecipe')}
+    </button>
     <RecipeSearch onPick={(recipe) => (editing = recipe)} />
   </main>
 {/if}
+
+<style>
+  .new {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+</style>

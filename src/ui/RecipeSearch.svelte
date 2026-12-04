@@ -13,13 +13,15 @@
   });
 </script>
 
-<input type="search" bind:value={query} placeholder={t('searchRecipes')} aria-label={t('searchRecipes')} />
+<div class="search-bar">
+  <input type="search" bind:value={query} placeholder={t('searchRecipes')} aria-label={t('searchRecipes')} />
+</div>
 
 {#if $results}
   {#if $results.length === 0}
     <p class="empty">{t('noRecipesFound')}</p>
   {:else}
-    <ul>
+    <ul class="rows">
       {#each $results as recipe (recipe.id)}
         <li>
           <button type="button" onclick={() => onPick(recipe)}>{recipe.name}</button>
@@ -32,19 +34,6 @@
 <style>
   input {
     width: 100%;
-    box-sizing: border-box;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  li button {
-    width: 100%;
-    text-align: start;
   }
 
   .empty {

@@ -65,7 +65,7 @@
   {#if products.length === 0}
     <p class="hint">{t('noProductsFound')}</p>
   {:else}
-    <ul>
+    <ul class="rows">
       {#each products as product (product.code)}
         <li>
           <button type="button" disabled={status === 'busy'} onclick={() => importProduct(product.code)}>
@@ -82,21 +82,6 @@
 <style>
   p {
     text-align: center;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  li button {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    text-align: start;
   }
 
   .hint {
