@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, clockTimeOf, dayOf, dayTotals, foodIdsOf, logFood, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, clockTimeOf, dayOf, dayTotals, entryEnergy, foodIdsOf, logFood, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -90,6 +90,26 @@ describe('dayTotals', () => {
 
     expect(total).toEqual({ energy: 250 });
     expect(missing).toEqual({ energy: 2 });
+  });
+});
+
+describe('entryEnergy', () => {
+  it('is the energy of a Food Entry rounded to whole kcal', () => {
+    const entry = logEntry(30, { energy: 389 });
+
+    expect(entryEnergy(entry)).toBe(117);
+  });
+
+  it('is the sum over the Portions of a Meal, rounded once', () => {
+    const meal = logMeal([portion(50, { energy: 101 }), portion(50, { energy: 101 }), portion(10, {})]);
+
+    expect(entryEnergy(meal)).toBe(101);
+  });
+
+  it('is unknown when no Portion knows its energy', () => {
+    const entry = logEntry(100, { protein: 3 });
+
+    expect(entryEnergy(entry)).toBeUndefined();
   });
 });
 

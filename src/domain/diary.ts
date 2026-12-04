@@ -75,6 +75,13 @@ export function portionsOf(entry: Entry): Portion[] {
   return entry.kind === 'food' ? [entry.portion] : entry.portions;
 }
 
+export function entryEnergy(entry: Entry): number | undefined {
+  const portions = portionsOf(entry);
+  const totals = portionTotals(portions, ['energy']);
+  if (totals.missing.energy === portions.length) return undefined;
+  return Math.round(totals.total.energy ?? 0);
+}
+
 export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
   const entryTotals = entries.map((entry) => {
     const portions = portionsOf(entry);
