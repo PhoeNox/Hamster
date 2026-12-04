@@ -1,4 +1,4 @@
-# Libre Food Tracker
+# Hamster
 
 Personal food diary: records what was eaten and sums up energy, macronutrients and other nutrients against daily targets.
 

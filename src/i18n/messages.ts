@@ -1,7 +1,7 @@
 import type { Language } from '../domain/settings';
 
 const en = {
-  appTitle: 'Food Tracker',
+  appTitle: 'Hamster',
   previousDay: 'Previous day',
   nextDay: 'Next day',
   today: 'Today',
@@ -92,7 +92,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const de: Record<MessageKey, string> = {
-  appTitle: 'Food Tracker',
+  appTitle: 'Hamster',
   previousDay: 'Vorheriger Tag',
   nextDay: 'Nächster Tag',
   today: 'Heute',

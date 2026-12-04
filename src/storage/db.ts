@@ -9,7 +9,7 @@ const settingsKey = 'settings';
 
 type StoredEntry = Entry & { foodIds: string[] };
 
-export const db = new Dexie('libre-food-tracker') as Dexie & {
+export const db = new Dexie('hamster') as Dexie & {
   settings: Table<Settings, string>;
   foods: Table<Food, string>;
   entries: Table<StoredEntry, string>;

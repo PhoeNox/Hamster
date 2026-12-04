@@ -45,7 +45,7 @@
     const link = document.createElement('a');
     link.href = url;
     const day = today();
-    link.download = `libre-food-tracker-${day}.json`;
+    link.download = `hamster-${day}.json`;
     link.click();
     URL.revokeObjectURL(url);
   }

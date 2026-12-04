@@ -1,7 +1,7 @@
 import type { IndexableTypePart, Table } from 'dexie';
 import { db } from '../storage/db';
 
-const format = 'libre-food-tracker';
+const format = 'hamster';
 const version = 1;
 
 type Tables = Record<string, unknown[]>;
@@ -69,6 +69,6 @@ function parseBackup(text: string, tableNames: string[]): Tables {
     backup.version === version &&
     names === expectedNames &&
     Object.values(tables).every(Array.isArray);
-  if (!valid) throw new Error('Not a Libre Food Tracker backup');
+  if (!valid) throw new Error('Not a Hamster backup');
   return tables;
 }

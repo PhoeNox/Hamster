@@ -1,5 +1,6 @@
 import type { Language } from '../domain/settings';
 import type { OffProduct } from './mapping';
+import { version } from '../../package.json';
 
 const productFields = [
   'code',
@@ -22,7 +23,7 @@ const searchFields = ['code', 'product_name', 'product_name_en', 'product_name_d
 export async function fetchByBarcode(barcode: string): Promise<OffProduct | undefined> {
   const url = new URL(`https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(barcode)}`);
   url.searchParams.set('fields', productFields.join(','));
-  const headers = { 'X-User-Agent': 'LibreFoodTracker/0.1' };
+  const headers = { 'X-User-Agent': `Hamster/${version}` };
   const response = await fetch(url, { headers });
   if (response.status === 404) return undefined;
   const body = await jsonOf(response);
