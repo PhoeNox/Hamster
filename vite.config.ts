@@ -26,6 +26,6 @@ export default defineConfig({
   ],
   test: {
     setupFiles: ['fake-indexeddb/auto'],
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'],
   },
 });

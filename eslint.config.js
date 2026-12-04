@@ -10,7 +10,7 @@ const idParameter = 'Take the id as a parameter; the caller creates it.';
 const clockParameter = 'Take the current time as a parameter; the caller reads the clock.';
 
 export default ts.config(
-  { ignores: ['dist/', 'dev-dist/', '.claude/'] },
+  { ignores: ['dist/', 'dev-dist/', '.claude/', 'playwright-report/', 'test-results/'] },
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,

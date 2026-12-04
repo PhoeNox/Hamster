@@ -1,0 +1,31 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const sampleDay = new Date('2026-11-18T20:15:00+01:00');
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(sampleDay);
+  await page.goto('./');
+  await importSampleBackup(page);
+});
+
+test('day view', async ({ page }) => {
+  const lunch = page.locator('summary', { hasText: 'Red lentil dal' });
+  await lunch.click();
+  await expect(page.getByText('Coconut milk')).toBeVisible();
+  await expect(page).toHaveScreenshot('day-view.png', { fullPage: true });
+});
+
+test('recipe editor', async ({ page }) => {
+  await page.getByRole('button', { name: 'Recipes' }).click();
+  await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  await expect(page.getByRole('group', { name: 'Nutrients per Serving' })).toBeVisible();
+  await expect(page).toHaveScreenshot('recipe-editor.png', { fullPage: true });
+});
+
+async function importSampleBackup(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByLabel('Import data').setInputFiles('e2e/sample-backup.json');
+  await expect(page.getByRole('checkbox', { name: 'Fibre' })).toBeChecked();
+  await page.getByRole('button', { name: 'Back' }).click();
+}

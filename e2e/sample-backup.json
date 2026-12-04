@@ -1,0 +1,58 @@
+{
+  "format": "hamster",
+  "version": 1,
+  "tables": {
+    "settings": [
+      ["settings", { "trackedNutrients": ["energy", "protein", "fat", "carbohydrates", "fibre"], "language": "en" }]
+    ],
+    "foods": [
+      { "id": "oats", "name": "Rolled oats", "baseUnit": "g", "per100": { "energy": 372, "protein": 13.5, "fat": 7, "carbohydrates": 58.7, "fibre": 10 }, "servings": [], "source": "custom" },
+      { "id": "milk", "name": "Whole milk", "baseUnit": "ml", "per100": { "energy": 64, "protein": 3.3, "fat": 3.6, "carbohydrates": 4.8, "fibre": 0 }, "servings": [{ "name": "1 glass", "amount": 250 }], "source": "custom" },
+      { "id": "banana", "name": "Banana", "baseUnit": "g", "per100": { "energy": 93, "protein": 1.2, "fat": 0.2, "carbohydrates": 20, "fibre": 2 }, "servings": [{ "name": "1 banana", "amount": 120 }], "source": "custom" },
+      { "id": "lentils", "name": "Red lentils, dry", "baseUnit": "g", "per100": { "energy": 341, "protein": 24.6, "fat": 1.5, "carbohydrates": 48, "fibre": 11 }, "servings": [], "source": "custom" },
+      { "id": "tomatoes", "name": "Chopped tomatoes", "baseUnit": "g", "per100": { "energy": 22, "protein": 1.2, "fat": 0.2, "carbohydrates": 3.5, "fibre": 1 }, "servings": [{ "name": "1 can", "amount": 400 }], "source": "custom" },
+      { "id": "onion", "name": "Onion", "baseUnit": "g", "per100": { "energy": 40, "protein": 1.2, "fat": 0.3, "carbohydrates": 7.6, "fibre": 1.8 }, "servings": [], "source": "custom" },
+      { "id": "coconut-milk", "name": "Coconut milk", "baseUnit": "ml", "per100": { "energy": 197, "protein": 1.8, "fat": 20, "carbohydrates": 2.5 }, "servings": [], "source": "custom" },
+      { "id": "rice", "name": "Basmati rice, dry", "baseUnit": "g", "per100": { "energy": 350, "protein": 8, "fat": 1, "carbohydrates": 77, "fibre": 1.5 }, "servings": [], "source": "custom" },
+      { "id": "bread", "name": "Wholegrain bread", "baseUnit": "g", "per100": { "energy": 247, "protein": 13, "fat": 3.4, "carbohydrates": 41, "fibre": 7 }, "servings": [{ "name": "1 slice", "amount": 40 }], "source": "custom" },
+      { "id": "cheddar", "name": "Cheddar", "baseUnit": "g", "per100": { "energy": 403, "protein": 25, "fat": 33, "carbohydrates": 1.3, "fibre": 0 }, "servings": [{ "name": "1 slice", "amount": 20 }], "source": "custom" },
+      { "id": "chocolate", "name": "Dark chocolate 70%", "baseUnit": "g", "per100": { "energy": 579, "protein": 9.5, "fat": 42, "carbohydrates": 33, "fibre": 11 }, "servings": [{ "name": "1 row", "amount": 25 }], "barcode": "4000000000000", "source": "openFoodFacts" }
+    ],
+    "recipes": [
+      { "id": "porridge", "name": "Porridge", "servings": 1, "ingredients": [
+        { "kind": "food", "foodId": "oats", "amount": 60 },
+        { "kind": "food", "foodId": "milk", "amount": 250 },
+        { "kind": "food", "foodId": "banana", "amount": 100 }
+      ] },
+      { "id": "dal", "name": "Red lentil dal", "servings": 4, "ingredients": [
+        { "kind": "food", "foodId": "lentils", "amount": 250 },
+        { "kind": "food", "foodId": "tomatoes", "amount": 400 },
+        { "kind": "food", "foodId": "onion", "amount": 150 },
+        { "kind": "food", "foodId": "coconut-milk", "amount": 200 }
+      ] }
+    ],
+    "entries": [
+      { "id": "breakfast", "kind": "meal", "time": "2026-11-18T07:45", "name": "Porridge", "recipeId": "porridge", "foodIds": ["oats", "milk", "banana"], "portions": [
+        { "foodId": "oats", "name": "Rolled oats", "baseUnit": "g", "amount": 60, "per100": { "energy": 372, "protein": 13.5, "fat": 7, "carbohydrates": 58.7, "fibre": 10 } },
+        { "foodId": "milk", "name": "Whole milk", "baseUnit": "ml", "amount": 250, "per100": { "energy": 64, "protein": 3.3, "fat": 3.6, "carbohydrates": 4.8, "fibre": 0 } },
+        { "foodId": "banana", "name": "Banana", "baseUnit": "g", "amount": 100, "per100": { "energy": 93, "protein": 1.2, "fat": 0.2, "carbohydrates": 20, "fibre": 2 } }
+      ] },
+      { "id": "lunch", "kind": "meal", "time": "2026-11-18T12:40", "name": "Red lentil dal", "recipeId": "dal", "foodIds": ["lentils", "tomatoes", "onion", "coconut-milk"], "portions": [
+        { "foodId": "lentils", "name": "Red lentils, dry", "baseUnit": "g", "amount": 62.5, "per100": { "energy": 341, "protein": 24.6, "fat": 1.5, "carbohydrates": 48, "fibre": 11 } },
+        { "foodId": "tomatoes", "name": "Chopped tomatoes", "baseUnit": "g", "amount": 100, "per100": { "energy": 22, "protein": 1.2, "fat": 0.2, "carbohydrates": 3.5, "fibre": 1 } },
+        { "foodId": "onion", "name": "Onion", "baseUnit": "g", "amount": 37.5, "per100": { "energy": 40, "protein": 1.2, "fat": 0.3, "carbohydrates": 7.6, "fibre": 1.8 } },
+        { "foodId": "coconut-milk", "name": "Coconut milk", "baseUnit": "ml", "amount": 50, "per100": { "energy": 197, "protein": 1.8, "fat": 20, "carbohydrates": 2.5 } }
+      ] },
+      { "id": "rice", "kind": "food", "time": "2026-11-18T12:41", "foodIds": ["rice"], "portion": { "foodId": "rice", "name": "Basmati rice, dry", "baseUnit": "g", "amount": 80, "per100": { "energy": 350, "protein": 8, "fat": 1, "carbohydrates": 77, "fibre": 1.5 } } },
+      { "id": "snack", "kind": "food", "time": "2026-11-18T15:10", "foodIds": ["chocolate"], "portion": { "foodId": "chocolate", "name": "Dark chocolate 70%", "baseUnit": "g", "amount": 25, "per100": { "energy": 579, "protein": 9.5, "fat": 42, "carbohydrates": 33, "fibre": 11 } } },
+      { "id": "dinner-bread", "kind": "food", "time": "2026-11-18T19:05", "foodIds": ["bread"], "portion": { "foodId": "bread", "name": "Wholegrain bread", "baseUnit": "g", "amount": 120, "per100": { "energy": 247, "protein": 13, "fat": 3.4, "carbohydrates": 41, "fibre": 7 } } },
+      { "id": "dinner-cheddar", "kind": "food", "time": "2026-11-18T19:06", "foodIds": ["cheddar"], "portion": { "foodId": "cheddar", "name": "Cheddar", "baseUnit": "g", "amount": 40, "per100": { "energy": 403, "protein": 25, "fat": 33, "carbohydrates": 1.3, "fibre": 0 } } }
+    ],
+    "dailyTargets": [
+      { "nutrient": "energy", "min": 1600, "max": 2200, "validFrom": "2026-11-01" },
+      { "nutrient": "protein", "min": 90, "validFrom": "2026-11-01" },
+      { "nutrient": "fat", "max": 50, "validFrom": "2026-11-01" },
+      { "nutrient": "fibre", "min": 30, "validFrom": "2026-11-01" }
+    ]
+  }
+}
