@@ -2,10 +2,8 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { fetchByBarcode } from '../openFoodFacts/client';
-  import { toFoodDraft } from '../openFoodFacts/mapping';
-  import { findFoodByBarcode } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import BarcodeLookup, { customFoodDraft, importedFoodDraft } from './BarcodeLookup.svelte';
   import BarcodeScanner from './BarcodeScanner.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import OpenFoodFactsSearch from './OpenFoodFactsSearch.svelte';
@@ -24,41 +22,11 @@
 
   let query = $state('');
   let scanning = $state(false);
-  let lookup = $state.raw<{ barcode: string; status: 'busy' | 'unknown' | 'failed' }>();
+  let scan = $state.raw<{ barcode: string }>();
 
-  function newFood(barcode?: string) {
-    const id = crypto.randomUUID();
-    const draft: Food = { id, name: '', baseUnit: 'g', per100: {}, servings: [], barcode, source: 'custom' };
-    onDraft(draft);
-  }
-
-  function importFood(imported: Omit<Food, 'id'>) {
-    const id = crypto.randomUUID();
-    const draft: Food = { id, ...imported };
-    onDraft(draft);
-  }
-
-  async function lookUp(barcode: string) {
+  function lookUp(barcode: string) {
     scanning = false;
-    lookup = undefined;
-    const local = await findFoodByBarcode(barcode);
-    if (local) {
-      onPick(local);
-      return;
-    }
-    lookup = { barcode, status: 'busy' };
-    try {
-      const product = await fetchByBarcode(barcode);
-      if (!product) {
-        lookup = { barcode, status: 'unknown' };
-        return;
-      }
-      const imported = toFoodDraft(product, trackedNutrients, language);
-      importFood(imported);
-    } catch (error) {
-      console.error(error);
-      lookup = { barcode, status: 'failed' };
-    }
+    scan = { barcode };
   }
 </script>
 
@@ -66,7 +34,7 @@
   <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
 {:else}
   <p class="actions">
-    <button type="button" onclick={() => newFood()}>
+    <button type="button" onclick={() => onDraft(customFoodDraft())}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
         <path d="M5 12h14M12 5v14" />
       </svg>
@@ -81,20 +49,14 @@
   </p>
 {/if}
 
-{#if lookup?.status === 'busy'}
-  <p class="hint">{t('lookingUp')} {lookup.barcode}</p>
-{:else if lookup?.status === 'failed'}
-  <p class="hint">{t('openFoodFactsUnavailable')}</p>
-{:else if lookup?.status === 'unknown'}
-  {@const barcode = lookup.barcode}
-  <p class="hint">{t('unknownBarcode')} {barcode}</p>
-  <p class="actions">
-    <button type="button" onclick={() => newFood(barcode)}>{t('newFoodWithBarcode')}</button>
-  </p>
-{/if}
+{#key scan}
+  {#if scan}
+    <BarcodeLookup barcode={scan.barcode} {trackedNutrients} {language} {onPick} {onDraft} />
+  {/if}
+{/key}
 
 <FoodSearch bind:query {trackedNutrients} {onPick} />
-<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={importFood} />
+<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={(imported) => onDraft(importedFoodDraft(imported))} />
 
 <style>
   .actions {
@@ -109,10 +71,5 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-  }
-
-  .hint {
-    color: var(--muted);
-    text-align: center;
   }
 </style>
