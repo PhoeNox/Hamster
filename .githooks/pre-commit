@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses the commit when `npm run check` fails. Activated by `npm install`/`npm ci` (see "prepare" in package.json).
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: node_modules is missing in $(pwd); run 'npm ci' here, then commit again." >&2
+  exit 1
+fi
+
+exec npm run --silent check
