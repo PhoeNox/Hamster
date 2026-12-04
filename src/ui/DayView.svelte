@@ -219,8 +219,8 @@
     margin: 0;
   }
 
-  .empty-title {
-    margin-top: var(--space-2) !important;
+  .empty .empty-title {
+    margin-top: var(--space-2);
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: 560;
