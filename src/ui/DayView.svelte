@@ -1,7 +1,7 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, clockTimeOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
-  import type { Food, Serving } from '../domain/foods';
+  import { addDays, clockTimeOf, dayTotals, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
+  import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
@@ -9,28 +9,30 @@
   import { formatDay, formatNumber, t } from '../i18n/i18n.svelte';
   import { today } from './clock';
   import EntryEditor from './EntryEditor.svelte';
-  import FoodPicker from './FoodPicker.svelte';
   import MealEditor from './MealEditor.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
   import TotalsOverview from './TotalsOverview.svelte';
 
   let {
+    day = $bindable(),
     trackedNutrients,
     language,
+    onLogFood,
     onOpenSettings,
     onOpenFoods,
     onOpenRecipes,
   }: {
+    day: string;
     trackedNutrients: NutrientKey[];
     language: Language;
+    onLogFood: () => void;
     onOpenSettings: () => void;
     onOpenFoods: () => void;
     onOpenRecipes: () => void;
   } = $props();
 
-  let day = $state(today());
-  let picking = $state<'food' | 'recipe'>();
+  let loggingRecipe = $state(false);
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[]; isNew: boolean }>();
   let editingMeal = $state.raw<{ meal: Meal; isNew: boolean }>();
 
@@ -41,15 +43,6 @@
   const totals = $derived($entries && dayTotals($entries, trackedNutrients));
   const allTargets = liveQuery(() => readDailyTargets());
   const targets = $derived(targetsOn(day, $allTargets ?? []));
-
-  function startEntry(food: Food) {
-    const now = new Date();
-    const time = timeOf(now);
-    const id = crypto.randomUUID();
-    const entry = logFood(id, food, 100, time);
-    picking = undefined;
-    editing = { entry, servings: food.servings, isNew: true };
-  }
 
   function startNewMeal() {
     const now = new Date();
@@ -69,16 +62,8 @@
   <EntryEditor {...editing} onDone={() => (editing = undefined)} />
 {:else if editingMeal}
   <MealEditor {...editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
-{:else if picking === 'recipe'}
-  <RecipeLogger onDone={() => (picking = undefined)} />
-{:else if picking === 'food'}
-  <FoodPicker
-    title={t('logFood')}
-    {trackedNutrients}
-    {language}
-    onPick={startEntry}
-    onCancel={() => (picking = undefined)}
-  />
+{:else if loggingRecipe}
+  <RecipeLogger onDone={() => (loggingRecipe = false)} />
 {:else}
   <header>
     <h1>{t('appTitle')}</h1>
@@ -108,8 +93,8 @@
     {/if}
 
     <p class="actions">
-      <button type="button" onclick={() => (picking = 'food')}>{t('logFood')}</button>
-      <button type="button" onclick={() => (picking = 'recipe')}>{t('logRecipe')}</button>
+      <button type="button" onclick={onLogFood}>{t('logFood')}</button>
+      <button type="button" onclick={() => (loggingRecipe = true)}>{t('logRecipe')}</button>
       <button type="button" onclick={startNewMeal}>{t('newMeal')}</button>
     </p>
 
