@@ -28,6 +28,7 @@
   --warning: light-dark(#94551a, #e9ab6b);
   --neutral: light-dark(#8c8a80, #7e847b);
   --accent-tint: light-dark(#e3ede4, #26372d);
+  --target-band: light-dark(rgb(47 111 79 / 0.32), rgb(134 201 162 / 0.32));
 
   --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;

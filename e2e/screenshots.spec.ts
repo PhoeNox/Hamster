@@ -21,6 +21,15 @@ test('day view in dark mode', async ({ page }) => {
   await expect(page).toHaveScreenshot('day-view-dark.png', { fullPage: true });
 });
 
+test('day view with more than five Tracked Nutrients', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('checkbox', { name: 'Calcium' }).check();
+  await page.getByRole('checkbox', { name: 'Iron' }).check();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: 'Show 3 more' })).toBeVisible();
+  await expect(page).toHaveScreenshot('day-view-many-nutrients.png', { fullPage: true });
+});
+
 test('recipe editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();

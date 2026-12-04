@@ -13,6 +13,7 @@
   import MealEditor from './MealEditor.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
+  import TotalsOverview from './TotalsOverview.svelte';
 
   let {
     trackedNutrients,
@@ -100,6 +101,12 @@
   </nav>
 
   <main>
+    {#if totals}
+      {#key day}
+        <TotalsOverview {totals} {trackedNutrients} {targets} />
+      {/key}
+    {/if}
+
     <p class="actions">
       <button type="button" onclick={() => (picking = 'food')}>{t('logFood')}</button>
       <button type="button" onclick={() => (picking = 'recipe')}>{t('logRecipe')}</button>
@@ -143,11 +150,6 @@
         </ul>
       {/if}
     {/if}
-
-    {#if totals}
-      <h3>{t('totals')}</h3>
-      <NutrientTotals {totals} {trackedNutrients} {targets} missingLabel={t('entriesWithoutValue')} />
-    {/if}
   </main>
 {/if}
 
@@ -176,10 +178,6 @@
   h2 {
     font-size: 1.1rem;
     margin: 0;
-  }
-
-  h3 {
-    font-size: 1rem;
   }
 
   .entries {
