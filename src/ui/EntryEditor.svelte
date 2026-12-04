@@ -4,8 +4,9 @@
   import type { Serving } from '../domain/foods';
   import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import ServingSelect, { amountOf, baseUnitChoice } from './ServingSelect.svelte';
+  import { amountOf, baseUnitChoice } from './ServingSelect.svelte';
 
   let { entry, servings, isNew, onDone }: { entry: FoodEntry; servings: Serving[]; isNew: boolean; onDone: () => void } =
     $props();
@@ -42,23 +43,7 @@
   >
     <h2>{initial.portion.name}</h2>
 
-    <div class="amount">
-      <input
-        type="number"
-        inputmode="decimal"
-        min="0"
-        step="any"
-        bind:value={quantity}
-        required
-        aria-label={t('amount')}
-      />
-      <ServingSelect baseUnit={initial.portion.baseUnit} {servings} bind:choice />
-    </div>
-
-    <label>
-      {t('time')}
-      <input type="datetime-local" bind:value={time} required />
-    </label>
+    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time />
 
     {#snippet actions()}
       <button type="submit" class="primary">{t('save')}</button>
@@ -70,18 +55,5 @@
   h2 {
     font-size: 1.1rem;
     margin: 0;
-  }
-
-  .amount {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 0.5rem;
-  }
-
-  label {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
   }
 </style>
