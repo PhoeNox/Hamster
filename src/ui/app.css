@@ -104,10 +104,6 @@ h3 {
   font-size: var(--text-l);
 }
 
-fieldset {
-  min-inline-size: 0;
-}
-
 button,
 input,
 select {

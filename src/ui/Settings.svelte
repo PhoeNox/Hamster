@@ -1,13 +1,13 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { nutrientCatalog, nutrientKeys, type NutrientKey } from '../domain/nutrients';
+  import { nutrientCatalog, nutrientGroups, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { targetsOn, type DailyTarget } from '../domain/targets';
   import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
-  import { nutrientName, t } from '../i18n/i18n.svelte';
+  import { nutrientGroupName, nutrientName, t } from '../i18n/i18n.svelte';
   import { today } from './clock';
 
   let { settings }: { settings: Settings } = $props();
@@ -95,26 +95,32 @@
 </header>
 
 <main>
-  <label>
-    {t('language')}
-    <select value={settings.language} onchange={changeLanguage}>
+  <section>
+    <h2>{t('language')}</h2>
+    <select aria-label={t('language')} value={settings.language} onchange={changeLanguage}>
       {#each languages as language (language)}
         <option value={language}>{languageNames[language]}</option>
       {/each}
     </select>
-  </label>
+  </section>
 
-  <fieldset>
-    <legend>{t('trackedNutrients')}</legend>
-    {#each nutrientKeys as key (key)}
-      <label class="nutrient">
-        <input
-          type="checkbox"
-          checked={settings.trackedNutrients.includes(key)}
-          onchange={(event) => toggleTracked(key, event)}
-        />
-        {nutrientName(key)}
-      </label>
+  <section>
+    <h2>{t('trackedNutrients')}</h2>
+    {#each nutrientGroups as group (group)}
+      <fieldset>
+        <legend>{nutrientGroupName(group)}</legend>
+        {#each nutrientKeys.filter((key) => nutrientCatalog[key].group === group) as key (key)}
+          <label>
+            {nutrientName(key)}
+            <input
+              type="checkbox"
+              role="switch"
+              checked={settings.trackedNutrients.includes(key)}
+              onchange={(event) => toggleTracked(key, event)}
+            />
+          </label>
+        {/each}
+      </fieldset>
     {/each}
     <button type="button" disabled={reload === 'busy'} onclick={reloadMissingValues}>{t('reloadTrackedNutrients')}</button>
     {#if reload === 'busy'}
@@ -124,93 +130,198 @@
     {:else if reload === 'failed'}
       <p role="alert">{t('openFoodFactsUnavailable')}</p>
     {/if}
-  </fieldset>
+  </section>
 
   {#if currentTargets}
-    <fieldset class="targets">
-      <legend>{t('dailyTargets')}</legend>
+    <section>
+      <h2>{t('dailyTargets')}</h2>
       {#each settings.trackedNutrients as key (key)}
         {@const target = currentTargets[key]}
-        <span>{nutrientName(key)}</span>
-        <input
-          type="number"
-          min="0"
-          step="any"
-          aria-label="{nutrientName(key)} {t('minimum')}"
-          placeholder={t('minimum')}
-          value={target?.min ?? ''}
-          onchange={(event) => changeTarget(key, 'min', event)}
-        />
-        <input
-          type="number"
-          min="0"
-          step="any"
-          aria-label="{nutrientName(key)} {t('maximum')}"
-          placeholder={t('maximum')}
-          value={target?.max ?? ''}
-          onchange={(event) => changeTarget(key, 'max', event)}
-        />
-        <span class="unit">{nutrientCatalog[key].unit}</span>
-        <button
-          type="button"
-          aria-label="{nutrientName(key)}: {t('removeTarget')}"
-          disabled={!target}
-          onclick={() => removeTarget(key)}>×</button
-        >
+        <div class="target">
+          <span class="name">{nutrientName(key)} <span class="unit">{nutrientCatalog[key].unit}</span></span>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            aria-label="{nutrientName(key)} {t('minimum')}"
+            placeholder={t('minimum')}
+            value={target?.min ?? ''}
+            onchange={(event) => changeTarget(key, 'min', event)}
+          />
+          <input
+            type="number"
+            min="0"
+            step="any"
+            aria-label="{nutrientName(key)} {t('maximum')}"
+            placeholder={t('maximum')}
+            value={target?.max ?? ''}
+            onchange={(event) => changeTarget(key, 'max', event)}
+          />
+          <button
+            type="button"
+            class="remove"
+            aria-label="{nutrientName(key)}: {t('removeTarget')}"
+            disabled={!target}
+            onclick={() => removeTarget(key)}>×</button
+          >
+        </div>
       {/each}
-    </fieldset>
+    </section>
   {/if}
 
-  <fieldset>
-    <legend>{t('backup')}</legend>
+  <section>
+    <h2>{t('backup')}</h2>
     <button type="button" onclick={exportData}>{t('exportData')}</button>
-    <label>
+    <label class="import">
       {t('importData')}
       <input type="file" accept="application/json,.json" onchange={importData} />
     </label>
     {#if importFailed}
       <p role="alert">{t('importFailed')}</p>
     {/if}
-  </fieldset>
+  </section>
 </main>
 
 <style>
-  label {
+  main,
+  section,
+  fieldset {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
+    flex-direction: column;
   }
 
   main {
-    display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
+  }
+
+  section {
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-4);
+    border-radius: var(--radius-l);
+    background: var(--card);
+  }
+
+  h2,
+  p {
+    margin: 0;
   }
 
   fieldset {
-    display: grid;
-    gap: 0.25rem;
-    border: 1px solid var(--muted);
-    border-radius: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: none;
   }
 
-  fieldset.targets {
-    grid-template-columns: 1fr minmax(0, 6rem) minmax(0, 6rem) 2rem auto;
+  legend {
+    padding: 0;
+    margin-block-end: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-s);
+    font-weight: 600;
+  }
+
+  fieldset label {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.25rem 0.5rem;
+    gap: var(--space-3);
+    border-block-end: 1px solid var(--line);
+  }
+
+  fieldset label:last-child {
+    border-block-end: none;
+  }
+
+  input[role='switch'] {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.75rem;
+    height: 1.625rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--neutral);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  input[role='switch']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-start: 0.1875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: translate 0.15s;
+  }
+
+  input[role='switch']:checked {
+    background: var(--accent);
+  }
+
+  input[role='switch']:checked::before {
+    translate: 1.125rem 0;
+  }
+
+  .target {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--tap-target);
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .target + .target {
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .name {
+    grid-column: 1 / 3;
   }
 
   .unit {
     color: var(--muted);
+    font-size: var(--text-s);
   }
 
-  label.nutrient {
-    justify-content: start;
-    gap: 0.5rem;
+  .target input {
+    inline-size: 100%;
   }
 
-  input[type='file'] {
-    width: 100%;
-    min-width: 0;
+  .remove {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    padding: 0;
+  }
+
+  .import {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: var(--tap-target);
+    margin-block-start: var(--space-2);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .import:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .import input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

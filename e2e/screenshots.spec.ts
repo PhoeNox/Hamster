@@ -23,8 +23,8 @@ test('day view in dark mode', async ({ page }) => {
 
 test('day view with more than five Tracked Nutrients', async ({ page }) => {
   await tabBar(page).getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('checkbox', { name: 'Calcium' }).check();
-  await page.getByRole('checkbox', { name: 'Iron' }).check();
+  await page.getByRole('switch', { name: 'Calcium' }).check();
+  await page.getByRole('switch', { name: 'Iron' }).check();
   await tabBar(page).getByRole('button', { name: 'Day' }).click();
   await expect(page.getByRole('button', { name: 'Show 3 more' })).toBeVisible();
   await expect(page).toHaveScreenshot('day-view-many-nutrients.png', { fullPage: true });
@@ -45,6 +45,6 @@ async function importSampleBackup(page: Page) {
   await tabBar(page).getByRole('button', { name: 'Settings' }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByLabel('Import data').setInputFiles('e2e/sample-backup.json');
-  await expect(page.getByRole('checkbox', { name: 'Fibre' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Fibre' })).toBeChecked();
   await tabBar(page).getByRole('button', { name: 'Day' }).click();
 }
