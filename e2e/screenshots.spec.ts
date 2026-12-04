@@ -15,6 +15,12 @@ test('day view', async ({ page }) => {
   await expect(page).toHaveScreenshot('day-view.png', { fullPage: true });
 });
 
+test('day view in dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.getByText('Red lentil dal')).toBeVisible();
+  await expect(page).toHaveScreenshot('day-view-dark.png', { fullPage: true });
+});
+
 test('recipe editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
