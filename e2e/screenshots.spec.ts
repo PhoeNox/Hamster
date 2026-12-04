@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('day view', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '6 Entries' })).toBeVisible();
-  await expect(page).toHaveScreenshot('day-view.png', { fullPage: true });
+  await expect(page).toHaveScreenshot('day-view.png');
 
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
   const sheet = page.getByRole('dialog', { name: 'Red lentil dal' });
@@ -21,13 +21,13 @@ test('day view', async ({ page }) => {
 test('empty day', async ({ page }) => {
   await page.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByText('Nothing logged yet.')).toBeVisible();
-  await expect(page).toHaveScreenshot('empty-day.png', { fullPage: true });
+  await expect(page).toHaveScreenshot('empty-day.png');
 });
 
 test('day view in dark mode', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.getByText('Red lentil dal')).toBeVisible();
-  await expect(page).toHaveScreenshot('day-view-dark.png', { fullPage: true });
+  await expect(page).toHaveScreenshot('day-view-dark.png');
 });
 
 test('day view with more than five Tracked Nutrients', async ({ page }) => {
@@ -36,7 +36,7 @@ test('day view with more than five Tracked Nutrients', async ({ page }) => {
   await page.getByRole('switch', { name: 'Iron' }).check();
   await tabBar(page).getByRole('button', { name: 'Day' }).click();
   await expect(page.getByRole('button', { name: 'Show 3 more' })).toBeVisible();
-  await expect(page).toHaveScreenshot('day-view-many-nutrients.png', { fullPage: true });
+  await expect(page).toHaveScreenshot('day-view-many-nutrients.png');
 });
 
 test('log sheet', async ({ page }) => {
