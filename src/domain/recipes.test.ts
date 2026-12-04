@@ -85,10 +85,10 @@ describe('logRecipe', () => {
     const foods = byId([flour, water]);
     const recipes = byId<Recipe>([]);
 
-    const meal = logRecipe(bread, 0.5, foods, recipes, '2026-12-03T12:00');
+    const meal = logRecipe('meal-1', bread, 0.5, foods, recipes, '2026-12-03T12:00');
 
     expect(meal).toEqual({
-      id: expect.any(String),
+      id: 'meal-1',
       kind: 'meal',
       time: '2026-12-03T12:00',
       name: 'bread',
@@ -106,17 +106,16 @@ describe('recipeFromMeal', () => {
     const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
     const foods = byId([flour, water]);
     const recipes = byId<Recipe>([]);
-    const meal = logRecipe(bread, 0.5, foods, recipes, '2026-12-03T12:00');
+    const meal = logRecipe('meal-1', bread, 0.5, foods, recipes, '2026-12-03T12:00');
 
-    const saved = recipeFromMeal(meal);
+    const saved = recipeFromMeal('recipe-1', meal);
 
     expect(saved).toEqual({
-      id: expect.any(String),
+      id: 'recipe-1',
       name: 'bread',
       servings: 1,
       ingredients: [food('flour', 50), food('water', 37.5)],
     });
-    expect(saved.id).not.toBe('bread');
   });
 });
 
@@ -125,7 +124,7 @@ describe('deletedFoodsOf', () => {
     const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
     const foods = byId([flour, water]);
     const recipes = byId<Recipe>([]);
-    const meal = logRecipe(bread, 1, foods, recipes, '2026-12-03T12:00');
+    const meal = logRecipe('meal-1', bread, 1, foods, recipes, '2026-12-03T12:00');
     const remaining = byId([water]);
 
     const deleted = deletedFoodsOf(meal, remaining);

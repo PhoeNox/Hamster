@@ -52,6 +52,7 @@ export function resolve(
 }
 
 export function logRecipe(
+  id: string,
   recipe: Recipe,
   servingsEaten: number,
   foods: Map<string, Food>,
@@ -59,12 +60,12 @@ export function logRecipe(
   time: string,
 ): Meal {
   const portions = resolve(recipe, servingsEaten, foods, recipes);
-  return { id: crypto.randomUUID(), kind: 'meal', time, name: recipe.name, recipeId: recipe.id, portions };
+  return { id, kind: 'meal', time, name: recipe.name, recipeId: recipe.id, portions };
 }
 
-export function recipeFromMeal(meal: Meal): Recipe {
+export function recipeFromMeal(id: string, meal: Meal): Recipe {
   const ingredients = meal.portions.map((portion): Ingredient => ({ kind: 'food', foodId: portion.foodId, amount: portion.amount }));
-  return { id: crypto.randomUUID(), name: meal.name, servings: 1, ingredients };
+  return { id, name: meal.name, servings: 1, ingredients };
 }
 
 export function deletedFoodsOf(meal: Meal, foods: Map<string, Food>): string[] {

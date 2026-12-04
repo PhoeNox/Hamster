@@ -1,12 +1,13 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, clockTimeOf, dayTotals, logFood, portionTotals, startMeal, timeOf, today, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, clockTimeOf, dayTotals, logFood, portionTotals, startMeal, timeOf, type FoodEntry, type Meal } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
   import { formatDay, formatNumber, t } from '../i18n/i18n.svelte';
+  import { today } from './clock';
   import EntryEditor from './EntryEditor.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import MealEditor from './MealEditor.svelte';
@@ -43,7 +44,8 @@
   function startEntry(food: Food) {
     const now = new Date();
     const time = timeOf(now);
-    const entry = logFood(food, 100, time);
+    const id = crypto.randomUUID();
+    const entry = logFood(id, food, 100, time);
     picking = undefined;
     editing = { entry, servings: food.servings, isNew: true };
   }
@@ -51,7 +53,8 @@
   function startNewMeal() {
     const now = new Date();
     const time = timeOf(now);
-    const meal = startMeal(time);
+    const id = crypto.randomUUID();
+    const meal = startMeal(id, time);
     editingMeal = { meal, isNew: true };
   }
 

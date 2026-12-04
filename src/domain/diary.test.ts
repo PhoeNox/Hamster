@@ -42,12 +42,12 @@ describe('logFood', () => {
       source: 'custom',
     };
 
-    const entry = logFood(food, 80, '2026-12-03T08:15');
+    const entry = logFood('entry-1', food, 80, '2026-12-03T08:15');
     food.name = 'Rye Bread';
     food.per100.energy = 220;
 
     expect(entry).toEqual({
-      id: expect.any(String),
+      id: 'entry-1',
       kind: 'food',
       time: '2026-12-03T08:15',
       portion: { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } },
@@ -133,9 +133,9 @@ function portion(amount: number, per100: NutrientValues, foodId = 'food'): Porti
 
 function logEntry(amount: number, per100: NutrientValues): FoodEntry {
   const foodPortion = portion(amount, per100);
-  return { id: crypto.randomUUID(), kind: 'food', time: '2026-12-03T12:00', portion: foodPortion };
+  return { id: 'entry', kind: 'food', time: '2026-12-03T12:00', portion: foodPortion };
 }
 
 function logMeal(portions: Portion[]): Entry {
-  return { id: crypto.randomUUID(), kind: 'meal', time: '2026-12-03T12:00', name: 'Meal', portions };
+  return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', name: 'Meal', portions };
 }

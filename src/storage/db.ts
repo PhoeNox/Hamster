@@ -98,7 +98,8 @@ export async function saveMealAsRecipe(meal: Meal): Promise<{ deletedFoods: stri
     const foods = await foodsById();
     const deletedFoods = deletedFoodsOf(meal, foods);
     if (deletedFoods.length > 0) return { deletedFoods };
-    const recipe = recipeFromMeal(meal);
+    const id = crypto.randomUUID();
+    const recipe = recipeFromMeal(id, meal);
     await db.recipes.put(recipe);
     return { deletedFoods };
   });

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { today } from '../domain/diary';
   import { nutrientCatalog, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { targetsOn, type DailyTarget } from '../domain/targets';
@@ -9,6 +8,7 @@
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
   import { nutrientName, t } from '../i18n/i18n.svelte';
+  import { today } from './clock';
 
   let { settings, onBack }: { settings: Settings; onBack: () => void } = $props();
 

@@ -16,7 +16,8 @@
     event.preventDefault();
     const foods = await foodsById();
     const recipes = await recipesById();
-    const meal = logRecipe(picked!, servingsEaten, foods, recipes, time);
+    const id = crypto.randomUUID();
+    const meal = logRecipe(id, picked!, servingsEaten, foods, recipes, time);
     await saveEntry(meal);
     onDone();
   }

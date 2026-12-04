@@ -22,11 +22,6 @@ export function dayOf(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function today(): string {
-  const now = new Date();
-  return dayOf(now);
-}
-
 export function timeOf(date: Date): string {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -48,13 +43,13 @@ export function portionOf(food: Food, amount: number): Portion {
   return { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };
 }
 
-export function logFood(food: Food, amount: number, time: string): FoodEntry {
+export function logFood(id: string, food: Food, amount: number, time: string): FoodEntry {
   const portion = portionOf(food, amount);
-  return { id: crypto.randomUUID(), kind: 'food', time, portion };
+  return { id, kind: 'food', time, portion };
 }
 
-export function startMeal(time: string): Meal {
-  return { id: crypto.randomUUID(), kind: 'meal', time, name: '', portions: [] };
+export function startMeal(id: string, time: string): Meal {
+  return { id, kind: 'meal', time, name: '', portions: [] };
 }
 
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {
