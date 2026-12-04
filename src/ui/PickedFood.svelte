@@ -26,7 +26,7 @@
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   span {

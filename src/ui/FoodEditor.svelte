@@ -122,7 +122,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   label input[type='number'] {
@@ -142,7 +142,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 6rem auto auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   .serving input {

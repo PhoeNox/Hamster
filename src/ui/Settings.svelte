@@ -254,7 +254,7 @@
     inset-inline-start: 0.1875rem;
     width: 1.25rem;
     height: 1.25rem;
-    border-radius: 50%;
+    border-radius: var(--radius-pill);
     background: var(--card);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
     transition: translate 0.15s;
