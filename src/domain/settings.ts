@@ -1,4 +1,4 @@
-import { nutrientKeys, type NutrientKey } from './nutrients';
+import { macronutrients, nutrientKeys, type NutrientKey } from './nutrients';
 
 export const languages = ['en', 'de'] as const;
 export type Language = (typeof languages)[number];
@@ -8,7 +8,7 @@ export type Settings = { trackedNutrients: NutrientKey[]; language: Language };
 export function defaultSettings(browserLanguages: readonly string[]): Settings {
   const primaryTags = browserLanguages.map((tag) => tag.split('-')[0]);
   const language = primaryTags.find(isLanguage) ?? 'en';
-  return { trackedNutrients: ['energy', 'protein', 'fat', 'carbohydrates'], language };
+  return { trackedNutrients: ['energy', ...macronutrients], language };
 }
 
 export function setTracked(tracked: NutrientKey[], key: NutrientKey, isTracked: boolean): NutrientKey[] {

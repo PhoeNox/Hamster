@@ -42,6 +42,8 @@ export type NutrientKey = keyof typeof nutrientCatalog;
 
 export const nutrientKeys = Object.keys(nutrientCatalog) as NutrientKey[];
 
+export const macronutrients: NutrientKey[] = ['protein', 'fat', 'carbohydrates'];
+
 export function scale(per100: NutrientValues, amount: number): NutrientValues {
   const scaled = Object.entries(per100).map(([key, value]) => [key, (value * amount) / 100]);
   return Object.fromEntries(scaled);
