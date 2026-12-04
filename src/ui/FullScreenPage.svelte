@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
+  import Icon from './Icon.svelte';
 
   let {
     title,
@@ -15,9 +16,7 @@
   <header>
     <h1>{title}</h1>
     <button type="button" class="cancel" aria-label={t('cancel')} onclick={onCancel}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M18 6 6 18M6 6l12 12" />
-      </svg>
+      <Icon name="close" />
     </button>
   </header>
 

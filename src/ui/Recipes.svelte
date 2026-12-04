@@ -3,6 +3,7 @@
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
+  import Icon from './Icon.svelte';
   import RecipeEditor from './RecipeEditor.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
@@ -33,9 +34,7 @@
 
   <main class="list-page">
     <button type="button" class="new" onclick={newRecipe}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M5 12h14M12 5v14" />
-      </svg>
+      <Icon name="plus" />
       {t('newRecipe')}
     </button>
     <RecipeSearch onPick={(recipe) => (editing = recipe)} />

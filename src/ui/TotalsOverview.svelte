@@ -1,14 +1,17 @@
 <script lang="ts">
   import { nutrientCatalog, type NutrientKey, type Totals } from '../domain/nutrients';
-  import type { TargetsByNutrient } from '../domain/targets';
+  import type { TargetStatus, TargetsByNutrient } from '../domain/targets';
   import { totalsOverview, type NutrientBar } from '../domain/totalsOverview';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
+  import Icon, { type IconName } from './Icon.svelte';
 
   let {
     totals,
     trackedNutrients,
     targets,
   }: { totals: Totals; trackedNutrients: NutrientKey[]; targets: TargetsByNutrient } = $props();
+
+  const statusIcons: Record<TargetStatus, IconName> = { within: 'check', below: 'arrowDown', above: 'arrowUp' };
 
   let expanded = $state(false);
 
@@ -47,15 +50,7 @@
     <div class="target">
       <span class="muted">{targetText(row)}</span>
       <span class="status {row.status}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          {#if row.status === 'within'}
-            <path d="M20 6 9 17l-5-5"></path>
-          {:else if row.status === 'below'}
-            <path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path>
-          {:else}
-            <path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path>
-          {/if}
-        </svg>
+        <Icon name={statusIcons[row.status]} size={16} />
         {t(row.status)}
       </span>
     </div>

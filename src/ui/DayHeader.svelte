@@ -2,6 +2,7 @@
   import { addDays, relativeDay } from '../domain/diary';
   import { formatDay, t } from '../i18n/i18n.svelte';
   import { today } from './clock';
+  import Icon from './Icon.svelte';
 
   let { day = $bindable() }: { day: string } = $props();
 
@@ -23,9 +24,7 @@
 
 <nav aria-label={t('changeDay')}>
   <button type="button" class="step" aria-label={t('previousDay')} onclick={() => (day = addDays(day, -1))}>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
+    <Icon name="chevronLeft" />
   </button>
   <div class="date">
     <button type="button" class="label" onclick={() => picker.showPicker()}>
@@ -40,9 +39,7 @@
     <input bind:this={picker} type="date" value={day} onchange={pick} tabindex="-1" aria-hidden="true" />
   </div>
   <button type="button" class="step" aria-label={t('nextDay')} onclick={() => (day = addDays(day, 1))}>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
+    <Icon name="chevronRight" />
   </button>
   {#if relative !== 'today'}
     <button type="button" class="link back" onclick={() => (day = today())}>{t('today')}</button>

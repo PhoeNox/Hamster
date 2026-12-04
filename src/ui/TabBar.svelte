@@ -3,51 +3,28 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import type { MessageKey } from '../i18n/messages';
   import { t } from '../i18n/i18n.svelte';
+  import Icon, { type IconName } from './Icon.svelte';
 
   let { current, onSelect, onLog }: { current: Tab; onSelect: (tab: Tab) => void; onLog: () => void } = $props();
 </script>
 
-{#snippet tabButton(tab: Tab, label: MessageKey, icon: Snippet)}
+{#snippet tabButton(tab: Tab, label: MessageKey, icon: IconName)}
   <button type="button" class="tab" aria-current={current === tab ? 'page' : undefined} onclick={() => onSelect(tab)}>
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      {@render icon()}
-    </svg>
+    <Icon name={icon} size={24} />
     {t(label)}
   </button>
 {/snippet}
 
-{#snippet calendar()}
-  <rect width="18" height="18" x="3" y="4" rx="2" />
-  <path d="M16 2v4M8 2v4M3 10h18" />
-{/snippet}
-
-{#snippet apple()}
-  <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" />
-  <path d="M10 2c1 .5 2 2 2 5" />
-{/snippet}
-
-{#snippet book()}
-  <path d="M12 7v14" />
-  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-{/snippet}
-
-{#snippet sliders()}
-  <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
-{/snippet}
-
 <nav aria-label={t('mainNavigation')}>
-  {@render tabButton('day', 'day', calendar)}
-  {@render tabButton('foods', 'foods', apple)}
+  {@render tabButton('day', 'day', 'calendar')}
+  {@render tabButton('foods', 'foods', 'apple')}
   <button type="button" class="log" aria-label={t('log')} onclick={onLog}>
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-      <path d="M5 12h14M12 5v14" />
-    </svg>
+    <Icon name="plus" size={28} />
   </button>
-  {@render tabButton('recipes', 'recipes', book)}
-  {@render tabButton('settings', 'settings', sliders)}
+  {@render tabButton('recipes', 'recipes', 'book')}
+  {@render tabButton('settings', 'settings', 'sliders')}
 </nav>
 
 <style>
