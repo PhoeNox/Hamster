@@ -4,6 +4,7 @@
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
+  import BarcodePicker from './BarcodePicker.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodPicker from './FoodPicker.svelte';
 
@@ -11,8 +12,9 @@
     day,
     trackedNutrients,
     language,
+    scan,
     onDone,
-  }: { day: string; trackedNutrients: NutrientKey[]; language: Language; onDone: () => void } = $props();
+  }: { day: string; trackedNutrients: NutrientKey[]; language: Language; scan: boolean; onDone: () => void } = $props();
 
   let editing = $state.raw<{ entry: FoodEntry; servings: Serving[] }>();
 
@@ -27,6 +29,8 @@
 
 {#if editing}
   <EntryEditor {...editing} {onDone} />
+{:else if scan}
+  <BarcodePicker {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />
 {:else}
   <FoodPicker title={t('logFood')} {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />
 {/if}

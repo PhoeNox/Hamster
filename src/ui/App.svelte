@@ -18,7 +18,7 @@
   let tab = $state<Tab>('day');
   let day = $state(today());
   let logSheetOpen = $state(false);
-  let logging = $state.raw<{ kind: 'food' | 'recipe' } | { kind: 'meal'; meal: Meal }>();
+  let logging = $state.raw<{ kind: 'food' | 'barcode' | 'recipe' } | { kind: 'meal'; meal: Meal }>();
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
@@ -42,11 +42,12 @@
 </script>
 
 {#if $settings}
-  {#if logging?.kind === 'food'}
+  {#if logging?.kind === 'food' || logging?.kind === 'barcode'}
     <FoodLogger
       {day}
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
+      scan={logging.kind === 'barcode'}
       onDone={() => (logging = undefined)}
     />
   {:else if logging?.kind === 'recipe'}

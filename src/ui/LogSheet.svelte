@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type LogChoice = 'food' | 'recipe' | 'meal';
+  export type LogChoice = 'food' | 'recipe' | 'meal' | 'barcode';
 </script>
 
 <script lang="ts">
@@ -43,11 +43,22 @@
   <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
 {/snippet}
 
+{#snippet scan()}
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <path d="M8 7v10" />
+  <path d="M12 7v10" />
+  <path d="M17 7v10" />
+{/snippet}
+
 <BottomSheet title={t('log')} onClose={() => onClose(chosen)}>
   <form method="dialog">
     {@render option('food', 'logFood', 'logFoodDescription', apple)}
     {@render option('recipe', 'logRecipe', 'logRecipeDescription', book)}
     {@render option('meal', 'newMeal', 'newMealDescription', layers)}
+    {@render option('barcode', 'scanBarcode', 'scanBarcodeDescription', scan)}
   </form>
 </BottomSheet>
 
