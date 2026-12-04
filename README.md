@@ -6,7 +6,7 @@
 
 <p align="center">
   A local-first food diary that sums up what you ate against your daily targets.<br>
-  <a href="https://phoenox.github.io/hamster/"><strong>Open the app</strong></a>
+  <a href="https://phoenox.github.io/Hamster/"><strong>Open the app</strong></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ Requires Node.js 24; the screenshot tests also need Docker.
 
 ```sh
 npm ci
-npm run dev       # dev server at http://localhost:5173/hamster/
+npm run dev       # dev server at http://localhost:5173/Hamster/
 npm run check     # lint, type-check and unit tests (also the pre-commit hook)
 npm run build     # production build into dist/
 ```
