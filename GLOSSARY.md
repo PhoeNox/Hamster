@@ -38,6 +38,10 @@ _Avoid_: Enabled nutrient, active nutrient
 Protein, fat and carbohydrates.
 _Avoid_: Macros
 
+**Nutrient group**:
+A heading under which the catalogue of Nutrients is arranged: Energy and Macronutrients, Fats, Sugars and fibre, Minerals, Vitamins.
+_Avoid_: Category, section
+
 **Recipe**:
 A named list of Ingredients that yields a stated number of Servings; may contain other Recipes.
 _Avoid_: Dish, combination
