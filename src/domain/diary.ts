@@ -43,6 +43,15 @@ export function addDays(day: string, offset: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+export type RelativeDay = 'yesterday' | 'today' | 'tomorrow';
+
+export function relativeDay(day: string, today: string): RelativeDay | undefined {
+  if (day === addDays(today, -1)) return 'yesterday';
+  if (day === today) return 'today';
+  if (day === addDays(today, 1)) return 'tomorrow';
+  return undefined;
+}
+
 export function portionOf(food: Food, amount: number): Portion {
   const per100 = { ...food.per100 };
   return { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };

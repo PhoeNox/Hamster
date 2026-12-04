@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, clockTimeOf, dayOf, dayTotals, foodIdsOf, logFood, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, clockTimeOf, dayOf, dayTotals, foodIdsOf, logFood, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('relativeDay', () => {
+  it('names the days next to today and no others', () => {
+    expect(relativeDay('2026-12-31', '2027-01-01')).toBe('yesterday');
+    expect(relativeDay('2027-01-01', '2027-01-01')).toBe('today');
+    expect(relativeDay('2027-01-02', '2027-01-01')).toBe('tomorrow');
+    expect(relativeDay('2026-12-30', '2027-01-01')).toBeUndefined();
+    expect(relativeDay('2027-01-03', '2027-01-01')).toBeUndefined();
   });
 });
 
