@@ -34,13 +34,13 @@
   .amount {
     display: grid;
     grid-template-columns: 7rem 1fr;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 </style>

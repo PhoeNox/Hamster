@@ -52,7 +52,7 @@
 
 <style>
   h2 {
-    font-size: 1.1rem;
+    font-size: var(--text-l);
     margin: 0;
   }
 
@@ -60,7 +60,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   label input[type='number'] {

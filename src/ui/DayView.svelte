@@ -189,12 +189,12 @@
   .amount {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-1);
     font-size: var(--text-s);
   }
 
   .energy {
-    font-size: 0.9375rem;
+    font-size: var(--text-m);
     white-space: nowrap;
   }
 

@@ -39,7 +39,7 @@
 
 <style>
   h2 {
-    font-size: 1.1rem;
+    font-size: var(--text-l);
     margin: 0;
   }
 </style>

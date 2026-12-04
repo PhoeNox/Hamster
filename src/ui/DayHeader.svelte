@@ -73,7 +73,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2px 0;
+    padding: 0;
   }
 
   .name {

@@ -157,14 +157,13 @@
   .bar {
     position: relative;
     height: 0.5rem;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-pill);
     background: var(--track);
     overflow: hidden;
   }
 
   .hero .bar {
     height: 0.875rem;
-    border-radius: 0.4375rem;
   }
 
   .bar > div {
@@ -222,10 +221,10 @@
 
   .incomplete {
     align-self: flex-start;
-    padding: 0.125rem 0.625rem;
+    padding: 0.125rem var(--space-2);
     border: 1px dashed var(--muted);
     border-radius: var(--radius-pill);
-    font-size: 0.8125rem;
+    font-size: var(--text-s);
     color: var(--muted);
   }
 

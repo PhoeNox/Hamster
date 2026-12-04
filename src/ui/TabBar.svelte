@@ -73,7 +73,7 @@
     place-items: center;
     width: 3.75rem;
     height: 3.75rem;
-    margin-block: -1rem 0.375rem;
+    margin-block: calc(-1 * var(--space-4)) var(--space-2);
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
