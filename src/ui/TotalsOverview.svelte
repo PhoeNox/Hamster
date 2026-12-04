@@ -221,7 +221,7 @@
 
   .incomplete {
     align-self: flex-start;
-    padding: 0.125rem var(--space-2);
+    padding: var(--space-half) var(--space-2);
     border: 1px dashed var(--muted);
     border-radius: var(--radius-pill);
     font-size: var(--text-s);

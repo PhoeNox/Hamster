@@ -35,7 +35,7 @@
     max-width: 40rem;
     margin-inline: auto;
     box-sizing: border-box;
-    padding: var(--space-1) 2px calc(var(--space-1) + env(safe-area-inset-bottom));
+    padding: var(--space-1) var(--space-half) calc(var(--space-1) + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: 1fr 1fr 4.25rem 1fr 1fr;
     align-items: end;
@@ -52,7 +52,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: var(--space-half);
     min-height: 3.25rem;
     padding: 0;
     border: 0;
