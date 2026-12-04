@@ -1,11 +1,17 @@
 <script lang="ts">
   import { scanBarcode } from '../scanner/scanner';
   import { t } from '../i18n/i18n.svelte';
+  import FullScreenPage from './FullScreenPage.svelte';
 
   let { onScan, onCancel }: { onScan: (barcode: string) => void; onCancel: () => void } = $props();
 
+  let dialog: HTMLDialogElement;
   let video: HTMLVideoElement;
   let failed = $state(false);
+
+  $effect(() => {
+    dialog.showModal();
+  });
 
   $effect(() => {
     const controller = new AbortController();
@@ -16,30 +22,49 @@
     });
     return () => controller.abort();
   });
+
+  function cancelOnEscape(event: Event) {
+    event.preventDefault();
+    onCancel();
+  }
 </script>
 
-<div class="scanner">
-  <video bind:this={video} muted playsinline></video>
-  {#if failed}
-    <p class="hint">{t('cameraUnavailable')}</p>
-  {/if}
-  <button type="button" onclick={onCancel}>{t('cancel')}</button>
-</div>
+<dialog bind:this={dialog} oncancel={cancelOnEscape}>
+  <FullScreenPage title={t('scanBarcode')} {onCancel}>
+    <video bind:this={video} muted playsinline></video>
+    {#if failed}
+      <p class="hint">{t('cameraUnavailable')}</p>
+    {/if}
+  </FullScreenPage>
+</dialog>
 
 <style>
-  .scanner {
-    display: grid;
-    gap: 0.5rem;
-    justify-items: center;
+  dialog {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 40rem;
+    height: 100%;
+    max-height: none;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) var(--space-5) 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  dialog::backdrop {
+    background: var(--bg);
   }
 
   video {
     width: 100%;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-l);
     background: black;
   }
 
   .hint {
+    margin: 0;
     color: var(--muted);
+    text-align: center;
   }
 </style>
