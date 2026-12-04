@@ -63,26 +63,10 @@
   <p class="hint">{t('openFoodFactsUnavailable')}</p>
 {:else if status === 'unknown'}
   <p class="hint">{t('unknownBarcode')} {barcode}</p>
-  <p class="actions">
-    <button type="button" onclick={createCustomDraft}>{t('newFoodWithBarcode')}</button>
-  </p>
+  <button type="button" onclick={createCustomDraft}>{t('newFoodWithBarcode')}</button>
 {/if}
 
 <style>
-  .actions {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .actions button {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-  }
-
   .hint {
     color: var(--muted);
     text-align: center;

@@ -161,7 +161,7 @@
       {/if}
 
       {#snippet destructive()}
-        <button type="button" onclick={remove}>{t('deleteRecipe')}</button>
+        <button type="button" class="destructive" onclick={remove}>{t('deleteRecipe')}</button>
         <DeleteBlocked {blockedBy} />
       {/snippet}
 

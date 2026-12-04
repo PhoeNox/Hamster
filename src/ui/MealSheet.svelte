@@ -48,7 +48,7 @@
     <EntryNutrients portions={meal.portions} {trackedNutrients} />
 
     <button type="button" class="primary" onclick={edit}>{t('editMeal')}</button>
-    <button type="button" class="delete" onclick={remove}>{t('deleteEntry')}</button>
+    <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
   </div>
 </BottomSheet>
 
@@ -91,10 +91,7 @@
     color: var(--muted);
   }
 
-  .delete {
+  .destructive {
     margin-top: var(--space-4);
-    border-color: var(--warning);
-    background: transparent;
-    color: var(--warning);
   }
 </style>

@@ -15,7 +15,7 @@
 <div class="full-screen-page">
   <header>
     <h1>{title}</h1>
-    <button type="button" class="cancel" aria-label={t('cancel')} onclick={onCancel}>
+    <button type="button" class="close" aria-label={t('cancel')} onclick={onCancel}>
       <Icon name="close" />
     </button>
   </header>
@@ -24,7 +24,7 @@
     {@render children()}
 
     {#if destructive}
-      <div class="destructive">
+      <div class="danger-zone">
         {@render destructive()}
       </div>
     {/if}
@@ -53,33 +53,17 @@
     overflow-wrap: anywhere;
   }
 
-  .cancel {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: var(--tap-target);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--track);
-  }
-
   main {
     display: grid;
     gap: var(--space-4);
   }
 
-  .destructive {
+  .danger-zone {
     display: grid;
     gap: var(--space-2);
     margin-top: var(--space-6);
     padding-top: var(--space-6);
     border-top: 1px solid var(--line);
-  }
-
-  .destructive :global(button) {
-    color: var(--warning);
-    border-color: var(--warning);
   }
 
   /* Stays shorter than the space #app reserves at the bottom for the hidden tab bar. */

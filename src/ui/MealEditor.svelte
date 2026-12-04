@@ -67,7 +67,7 @@
 </script>
 
 {#snippet deleteButton()}
-  <button type="button" onclick={remove}>{t('deleteEntry')}</button>
+  <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
 {/snippet}
 
 {#if adding}

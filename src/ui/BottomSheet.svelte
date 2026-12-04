@@ -136,14 +136,4 @@
     font-size: var(--text-2xl);
     font-weight: 600;
   }
-
-  .close {
-    display: grid;
-    place-items: center;
-    width: var(--tap-target);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--track);
-  }
 </style>

@@ -44,7 +44,7 @@
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time />
     <EntryNutrients portions={[portion]} {trackedNutrients} />
     <button type="submit" class="primary">{t('save')}</button>
-    <button type="button" class="delete" onclick={remove}>{t('deleteEntry')}</button>
+    <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
   </form>
 </BottomSheet>
 
@@ -55,10 +55,7 @@
     gap: var(--space-4);
   }
 
-  .delete {
+  .destructive {
     margin-top: var(--space-4);
-    border-color: var(--warning);
-    background: transparent;
-    color: var(--warning);
   }
 </style>

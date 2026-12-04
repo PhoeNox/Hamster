@@ -107,7 +107,7 @@
     </label>
 
     {#snippet destructive()}
-      <button type="button" onclick={remove}>{t('deleteFood')}</button>
+      <button type="button" class="destructive" onclick={remove}>{t('deleteFood')}</button>
       <DeleteBlocked {blockedBy} />
     {/snippet}
 

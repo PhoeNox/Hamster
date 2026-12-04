@@ -129,6 +129,23 @@ button.primary {
   font-weight: 600;
 }
 
+button.destructive {
+  border-color: var(--warning);
+  background: transparent;
+  color: var(--warning);
+}
+
+button.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
