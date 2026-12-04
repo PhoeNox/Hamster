@@ -2,7 +2,9 @@
 # Refuses the commit when `npm run check` fails. Activated by `npm install`/`npm ci` (see "prepare" in package.json).
 
 if [ ! -d node_modules ]; then
-  echo "pre-commit: node_modules is missing in $(pwd); run 'npm ci' here, then commit again." >&2
+  echo "pre-commit: node_modules is missing in $(pwd)." >&2
+  echo "In the main checkout, run 'npm ci', then commit again." >&2
+  echo "In a worktree, node_modules is a link to the main checkout's: do not install here; restore it in the main checkout." >&2
   exit 1
 fi
 
