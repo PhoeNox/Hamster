@@ -16,7 +16,8 @@ export function t(key: MessageKey): string {
 
 export function tCount(one: MessageKey, other: MessageKey, count: number): string {
   if (count === 1) return t(one);
-  return t(other).replace('{count}', String(count));
+  const digits = String(count);
+  return t(other).replace('{count}', digits);
 }
 
 export function nutrientName(key: NutrientKey): string {

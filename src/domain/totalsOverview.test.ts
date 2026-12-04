@@ -54,14 +54,17 @@ describe('totalsOverview', () => {
   });
 
   it('has no hero when energy is not tracked', () => {
-    const overview = totalsOverview(totalsOf({ protein: 70 }), ['protein'], {});
+    const totals = totalsOf({ protein: 70 });
+    const overview = totalsOverview(totals, ['protein'], {});
     expect(overview.hero).toBeUndefined();
     expect(overview.rows.map((row) => row.nutrient)).toEqual(['protein']);
   });
 
   describe('bar geometry, on a scale ending at 118 % of the largest of total, minimum and maximum', () => {
     function geometryOf(total: number, bounds?: Pick<DailyTarget, 'min' | 'max'>) {
-      const bar = totalsOverview(totalsOf({ protein: total }), ['protein'], bounds ? targetsFor({ protein: bounds }) : {}).rows[0];
+      const totals = totalsOf({ protein: total });
+      const targets = bounds ? targetsFor({ protein: bounds }) : {};
+      const bar = totalsOverview(totals, ['protein'], targets).rows[0];
       const rounded = (fraction: number | undefined) => fraction && Math.round(fraction * 1000) / 1000;
       return {
         fill: rounded(bar.fill),

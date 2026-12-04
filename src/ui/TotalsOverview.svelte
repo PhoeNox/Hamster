@@ -70,9 +70,10 @@
 <div class="overview">
   {#if overview.hero}
     {@const hero = overview.hero}
+    {@const roundedTotal = Math.round(hero.total)}
     <section class="hero" aria-label={nutrientName('energy')}>
       <p class="headline">
-        <span class="hero-value">{formatNumber(Math.round(hero.total))}</span>
+        <span class="hero-value">{formatNumber(roundedTotal)}</span>
         <span class="muted">{nutrientCatalog.energy.unit} {nutrientName('energy')}</span>
       </p>
       {@render bar(hero)}

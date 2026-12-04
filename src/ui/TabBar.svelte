@@ -4,17 +4,18 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { MessageKey } from '../i18n/messages';
   import { t } from '../i18n/i18n.svelte';
 
   let { current, onSelect, onLog }: { current: Tab; onSelect: (tab: Tab) => void; onLog: () => void } = $props();
 </script>
 
-{#snippet tabButton(tab: Tab, label: string, icon: Snippet)}
+{#snippet tabButton(tab: Tab, label: MessageKey, icon: Snippet)}
   <button type="button" class="tab" aria-current={current === tab ? 'page' : undefined} onclick={() => onSelect(tab)}>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       {@render icon()}
     </svg>
-    {label}
+    {t(label)}
   </button>
 {/snippet}
 
@@ -38,15 +39,15 @@
 {/snippet}
 
 <nav aria-label={t('mainNavigation')}>
-  {@render tabButton('day', t('day'), calendar)}
-  {@render tabButton('foods', t('foods'), apple)}
+  {@render tabButton('day', 'day', calendar)}
+  {@render tabButton('foods', 'foods', apple)}
   <button type="button" class="log" aria-label={t('log')} onclick={onLog}>
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
       <path d="M5 12h14M12 5v14" />
     </svg>
   </button>
-  {@render tabButton('recipes', t('recipes'), book)}
-  {@render tabButton('settings', t('settings'), sliders)}
+  {@render tabButton('recipes', 'recipes', book)}
+  {@render tabButton('settings', 'settings', sliders)}
 </nav>
 
 <style>

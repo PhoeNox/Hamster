@@ -23,7 +23,8 @@
   let time = $state(initial.time);
   let sheet: BottomSheet;
 
-  const portion = $derived({ ...initial.portion, amount: amountOf(quantity, servings, choice) });
+  const amount = $derived(amountOf(quantity, servings, choice));
+  const portion = $derived({ ...initial.portion, amount });
 
   async function save(event: SubmitEvent) {
     event.preventDefault();

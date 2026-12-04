@@ -32,8 +32,10 @@
   function startLogging(choice: LogChoice | undefined) {
     logSheetOpen = false;
     if (choice === 'meal') {
-      const time = timeOnDay(day, new Date());
-      const meal = startMeal(crypto.randomUUID(), time);
+      const now = new Date();
+      const time = timeOnDay(day, now);
+      const id = crypto.randomUUID();
+      const meal = startMeal(id, time);
       logging = { kind: 'meal', meal };
     } else if (choice) {
       logging = { kind: choice };

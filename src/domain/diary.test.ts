@@ -101,7 +101,9 @@ describe('entryEnergy', () => {
   });
 
   it('is the sum over the Portions of a Meal, rounded once', () => {
-    const meal = logMeal([portion(50, { energy: 101 }), portion(50, { energy: 101 }), portion(10, {})]);
+    const known = portion(50, { energy: 101 });
+    const unknown = portion(10, {});
+    const meal = logMeal([known, known, unknown]);
 
     expect(entryEnergy(meal)).toBe(101);
   });

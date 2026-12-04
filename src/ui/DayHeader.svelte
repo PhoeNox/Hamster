@@ -5,10 +5,15 @@
 
   let { day = $bindable() }: { day: string } = $props();
 
+  const weekday: Intl.DateTimeFormatOptions = { weekday: 'long' };
   const fullDate: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+  const weekdayAndDate: Intl.DateTimeFormatOptions = { ...weekday, ...fullDate };
 
   let picker: HTMLInputElement;
-  const relative = $derived(relativeDay(day, today()));
+  const relative = $derived.by(() => {
+    const currentDay = today();
+    return relativeDay(day, currentDay);
+  });
 
   function pick(event: Event & { currentTarget: HTMLInputElement }) {
     const picked = event.currentTarget.value;
@@ -26,9 +31,9 @@
     <button type="button" class="label" onclick={() => picker.showPicker()}>
       {#if relative}
         <span class="name">{t(relative)}</span>
-        <span class="full">{formatDay(day, { weekday: 'long', ...fullDate })}</span>
+        <span class="full">{formatDay(day, weekdayAndDate)}</span>
       {:else}
-        <span class="name">{formatDay(day, { weekday: 'long' })}</span>
+        <span class="name">{formatDay(day, weekday)}</span>
         <span class="full">{formatDay(day, fullDate)}</span>
       {/if}
     </button>
