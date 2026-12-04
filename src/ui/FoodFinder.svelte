@@ -43,28 +43,28 @@
   }
 </script>
 
-{#if scanning}
-  <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
-{:else}
-  <p class="actions">
-    <button type="button" onclick={createCustomDraft}>
-      <Icon name="plus" />
-      {t('newFood')}
-    </button>
-    <button type="button" onclick={() => (scanning = true)}>
-      <Icon name="scan" />
-      {t('scanBarcode')}
-    </button>
-  </p>
-{/if}
-
-{#key scan}
-  {#if scan}
-    <BarcodeLookup barcode={scan.barcode} {trackedNutrients} {language} {onPick} {onDraft} />
+<FoodSearch bind:query {trackedNutrients} {onPick}>
+  {#if scanning}
+    <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
+  {:else}
+    <p class="actions">
+      <button type="button" onclick={createCustomDraft}>
+        <Icon name="plus" />
+        {t('newFood')}
+      </button>
+      <button type="button" onclick={() => (scanning = true)}>
+        <Icon name="scan" />
+        {t('scanBarcode')}
+      </button>
+    </p>
   {/if}
-{/key}
 
-<FoodSearch bind:query {trackedNutrients} {onPick} />
+  {#key scan}
+    {#if scan}
+      <BarcodeLookup barcode={scan.barcode} {trackedNutrients} {language} {onPick} {onDraft} />
+    {/if}
+  {/key}
+</FoodSearch>
 <OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={createImportedDraft} />
 
 <style>

@@ -33,11 +33,12 @@
   </header>
 
   <main class="list-page">
-    <button type="button" class="new" onclick={newRecipe}>
-      <Icon name="plus" />
-      {t('newRecipe')}
-    </button>
-    <RecipeSearch onPick={(recipe) => (editing = recipe)} />
+    <RecipeSearch onPick={(recipe) => (editing = recipe)}>
+      <button type="button" class="new" onclick={newRecipe}>
+        <Icon name="plus" />
+        {t('newRecipe')}
+      </button>
+    </RecipeSearch>
   </main>
 {/if}
 

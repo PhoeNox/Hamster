@@ -1,5 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
+  import type { Snippet } from 'svelte';
   import { missingNutrients, type Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import { searchFoods } from '../storage/db';
@@ -9,7 +10,8 @@
     trackedNutrients,
     onPick,
     query = $bindable(''),
-  }: { trackedNutrients: NutrientKey[]; onPick: (food: Food) => void; query?: string } = $props();
+    children,
+  }: { trackedNutrients: NutrientKey[]; onPick: (food: Food) => void; query?: string; children?: Snippet } = $props();
 
   const results = $derived.by(() => {
     const currentQuery = query;
@@ -20,6 +22,8 @@
 <div class="search-bar">
   <input type="search" bind:value={query} placeholder={t('searchFoods')} aria-label={t('searchFoods')} />
 </div>
+
+{@render children?.()}
 
 {#if $results}
   {#if $results.length === 0}
