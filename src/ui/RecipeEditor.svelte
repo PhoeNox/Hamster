@@ -39,6 +39,8 @@
   let name = $state(initial.name);
   let servings = $state(initial.servings);
   let ingredients = $state<Ingredient[]>(initial.ingredients);
+  const formValues = $derived(JSON.stringify([name, servings, ingredients]));
+  const pristineFormValues = untrack(() => formValues);
 
   let adding = $state<'food' | 'recipe'>();
   let pickedFood = $state.raw<Food>();
@@ -89,7 +91,7 @@
   <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = undefined)} />
 {:else}
   <form onsubmit={save}>
-    <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone}>
+    <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} dirty={formValues !== pristineFormValues}>
       <label>
         {t('name')}
         <input bind:value={name} required />

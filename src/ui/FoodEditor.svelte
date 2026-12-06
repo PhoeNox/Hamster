@@ -19,6 +19,8 @@
   let entered = $state<EnteredValues>(initial.per100);
   let servings = $state<Serving[]>(initial.servings);
   let barcode = $state(initial.barcode ?? '');
+  const formValues = $derived(JSON.stringify([name, baseUnit, entered, servings, barcode]));
+  const pristineFormValues = untrack(() => formValues);
   let blockedBy = $state.raw<Recipe[]>([]);
 
   function addServing() {
@@ -48,7 +50,7 @@
 </script>
 
 <form onsubmit={save}>
-  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()}>
+  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()} dirty={formValues !== pristineFormValues}>
     <label>
       {t('name')}
       <input bind:value={name} required />

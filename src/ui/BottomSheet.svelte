@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
+  import { onBack } from './backButton';
   import Icon from './Icon.svelte';
 
   let { title, onClose, children }: { title: string; onClose: () => void; children: Snippet } = $props();
@@ -15,6 +16,8 @@
   $effect(() => {
     dialog.showModal();
   });
+
+  $effect(() => onBack(close));
 
   export function close() {
     dialog.close();

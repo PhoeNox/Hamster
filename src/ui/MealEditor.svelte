@@ -22,6 +22,8 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let portions = $state<Portion[]>(initial.portions);
+  const formValues = $derived(JSON.stringify([name, time, portions]));
+  const pristineFormValues = untrack(() => formValues);
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
@@ -77,6 +79,7 @@
     <FullScreenPage
       title={isNew ? t('newMeal') : t('editMeal')}
       onCancel={onDone}
+      dirty={formValues !== pristineFormValues}
       destructive={isNew ? undefined : deleteButton}
     >
       <label>

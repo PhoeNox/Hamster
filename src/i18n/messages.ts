@@ -108,6 +108,9 @@ const en = {
   mealFoodCountOne: 'Meal, {count} Food',
   mealFoodCount: 'Meal, {count} Foods',
   nutrients: 'Nutrients',
+  discardChanges: 'Discard changes?',
+  discard: 'Discard',
+  keepEditing: 'Keep editing',
 } as const;
 
 type MessageKey = keyof typeof en;
@@ -220,6 +223,9 @@ const de = {
   mealFoodCountOne: 'Mahlzeit, {count} Lebensmittel',
   mealFoodCount: 'Mahlzeit, {count} Lebensmittel',
   nutrients: 'Nährwerte',
+  discardChanges: 'Änderungen verwerfen?',
+  discard: 'Verwerfen',
+  keepEditing: 'Weiter bearbeiten',
 } as const satisfies Record<MessageKey, string>;
 
 type CountedText = `${string}{count}${string}`;

@@ -1,21 +1,41 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
+  import { onBack } from './backButton';
+  import BottomSheet from './BottomSheet.svelte';
   import Icon from './Icon.svelte';
 
   let {
     title,
     onCancel,
+    dirty = false,
     children,
     actions,
     destructive,
-  }: { title: string; onCancel: () => void; children: Snippet; actions?: Snippet; destructive?: Snippet } = $props();
+  }: {
+    title: string;
+    onCancel: () => void;
+    dirty?: boolean;
+    children: Snippet;
+    actions?: Snippet;
+    destructive?: Snippet;
+  } = $props();
+
+  let confirmingDiscard = $state(false);
+  let discardSheet = $state<BottomSheet>();
+
+  $effect(() => onBack(cancel));
+
+  function cancel() {
+    if (dirty) confirmingDiscard = true;
+    else onCancel();
+  }
 </script>
 
 <div class="full-screen-page">
   <header>
     <h1>{title}</h1>
-    <button type="button" class="close" aria-label={t('cancel')} onclick={onCancel}>
+    <button type="button" class="close" aria-label={t('cancel')} onclick={cancel}>
       <Icon name="close" />
     </button>
   </header>
@@ -34,6 +54,15 @@
     <div class="action-bar">
       {@render actions()}
     </div>
+  {/if}
+
+  {#if confirmingDiscard}
+    <BottomSheet bind:this={discardSheet} title={t('discardChanges')} onClose={() => (confirmingDiscard = false)}>
+      <div class="discard-choices">
+        <button type="button" class="destructive" onclick={onCancel}>{t('discard')}</button>
+        <button type="button" onclick={() => discardSheet?.close()}>{t('keepEditing')}</button>
+      </div>
+    </BottomSheet>
   {/if}
 </div>
 
@@ -80,6 +109,11 @@
     gap: var(--space-2);
     background: var(--card);
     border-top: 1px solid var(--line);
+  }
+
+  .discard-choices {
+    display: grid;
+    gap: var(--space-2);
   }
 
   .action-bar :global(.primary) {

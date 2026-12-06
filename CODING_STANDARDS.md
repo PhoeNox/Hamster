@@ -13,7 +13,7 @@ A review flags a change that rebuilds a block in a component, such as an inline 
 | Card fieldset | A titled group of form fields: `<fieldset class="card">` with a `<legend>`. | `fieldset.card` in `src/ui/app.css` |
 | Row list | A rounded list of tappable rows: `<ul class="rows">` with a `<button>` per `<li>`. | `ul.rows` in `src/ui/app.css` |
 | List page | A page with a sticky search bar above a row list: `<main class="list-page">` with `.search-bar`. | `main.list-page` in `src/ui/app.css` |
-| `FullScreenPage` | An editor that takes over the screen, with title, close button, bottom action bar and danger zone. | `src/ui/FullScreenPage.svelte` |
-| `BottomSheet` | A modal that slides up from the bottom and closes by swipe, backdrop or close button. | `src/ui/BottomSheet.svelte` |
+| `FullScreenPage` | An editor that takes over the screen, with title, close button, bottom action bar and danger zone; the phone's back button cancels it, and `dirty` asks before discarding changes. | `src/ui/FullScreenPage.svelte` |
+| `BottomSheet` | A modal that slides up from the bottom and closes by swipe, backdrop, close button or the phone's back button. | `src/ui/BottomSheet.svelte` |
 | Design tokens | Colours, fonts, text sizes, spacings, radii and the tap-target size. | `:root` in `src/ui/app.css` |
 | `tCount` | A message that changes with a count, singular or plural. | `src/i18n/i18n.svelte.ts` |
