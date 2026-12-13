@@ -85,8 +85,13 @@ export async function deleteFood(id: string): Promise<{ blockedBy: Recipe[] }> {
 export async function saveEntry(entry: Entry | MealDraft): Promise<void> {
   const id = 'id' in entry ? entry.id : crypto.randomUUID();
   const saved: Entry = { ...entry, id };
-  const foodIds = foodIdsOf(saved);
-  await db.entries.put({ ...saved, foodIds });
+  const stored = storedEntry(saved);
+  await db.entries.put(stored);
+}
+
+export function storedEntry(entry: Entry): StoredEntry {
+  const foodIds = foodIdsOf(entry);
+  return { ...entry, foodIds };
 }
 
 export async function logFoodEntry(food: Food, amount: number, time: string, occasion: Occasion): Promise<void> {

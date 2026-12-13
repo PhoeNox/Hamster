@@ -61,6 +61,23 @@ describe('backup', () => {
     expect(entries).toEqual([{ ...breakfast, occasion: 'breakfast' }]);
   });
 
+  it('lets a Food saved after import fill the gaps of its imported Entries', async () => {
+    await saveEntry(breakfast);
+    const exported = await exportAll();
+    const exportedText = await exported.text();
+    const current = JSON.parse(exportedText) as Backup;
+    const text = withTable(current, 'entries', [{ ...breakfast, foodIds: [] }]);
+    const file = new Blob([text]);
+    await importAll(file);
+
+    const breadWithProtein = { ...bread, per100: { energy: 250, protein: 9 } };
+    await saveFood(breadWithProtein);
+
+    const [entry] = await readEntriesOfDay('2026-12-03');
+    const portion = { ...breakfast.portion, per100: { energy: 250, protein: 9 } };
+    expect(entry).toEqual({ ...breakfast, portion });
+  });
+
   it.each([
     ['not JSON', () => '{'],
     ['JSON of another kind', () => '{"foods": []}'],

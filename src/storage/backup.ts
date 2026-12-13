@@ -1,6 +1,6 @@
 import type { IndexableTypePart, Table } from 'dexie';
-import { occasionAt } from '../domain/diary';
-import { db } from './db';
+import { occasionAt, type Entry } from '../domain/diary';
+import { db, storedEntry } from './db';
 
 const format = 'hamster';
 const version = 2;
@@ -22,7 +22,8 @@ export async function exportAll(): Promise<Blob> {
 export async function importAll(file: Blob): Promise<void> {
   const text = await file.text();
   const tableNames = db.tables.map((table) => table.name);
-  const tables = parseBackup(text, tableNames);
+  const parsed = parseBackup(text, tableNames);
+  const tables = withFoodIds(parsed);
   await db.transaction('rw', db.tables, () => replaceTables(tables));
 }
 
@@ -80,4 +81,10 @@ function withOccasions(tables: Tables): Tables {
   const entries = tables.entries as { time: string }[];
   const upgraded = entries.map((entry) => ({ ...entry, occasion: occasionAt(entry.time) }));
   return { ...tables, entries: upgraded };
+}
+
+function withFoodIds(tables: Tables): Tables {
+  const entries = tables.entries as Entry[];
+  const stored = entries.map(storedEntry);
+  return { ...tables, entries: stored };
 }
