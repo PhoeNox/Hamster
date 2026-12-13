@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Recipe } from '../domain/recipes';
+  import type { EditorSession } from './editorSession.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
 
-  let { label, onDelete }: { label: string; onDelete: () => Promise<Recipe[] | void> } = $props();
+  let { label, session }: { label: string; session: EditorSession } = $props();
 
   let blockedBy = $state.raw<Recipe[]>([]);
 
   async function remove() {
-    blockedBy = (await onDelete()) ?? [];
+    blockedBy = await session.remove();
   }
 </script>
 

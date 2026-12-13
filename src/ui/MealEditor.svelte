@@ -11,8 +11,8 @@
   import DeleteAction from './DeleteAction.svelte';
   import Finder from './Finder.svelte';
   import NutrientList from './NutrientList.svelte';
+  import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import { trackDirty } from './dirty.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
 
   let {
@@ -42,7 +42,12 @@
   const foods = liveQuery(() => foodsById());
 
   const draft = $derived(mealFromForm(initial, $state.snapshot({ name, time, occasion, rows })));
-  const changes = trackDirty(() => draft);
+  const session = editorSession(initial, {
+    draft: () => draft,
+    save: saveEntry,
+    delete: deleteEntry,
+    onDone: () => onDone(),
+  });
 
   function viewOf(row: PortionRow) {
     const food = $foods?.get(row.portion.foodId);
@@ -61,13 +66,6 @@
     rows.push(row);
   }
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (!draft) throw new Error('Saved a Meal with an invalid amount');
-    await saveEntry(draft);
-    onDone();
-  }
-
   async function saveAsRecipe() {
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
     if (!form.reportValidity()) return;
@@ -76,27 +74,21 @@
     deletedFoods = result.deletedFoods;
     savedAsRecipe = deletedFoods.length === 0;
   }
-
-  async function remove() {
-    if (!('id' in initial)) throw new Error('Deleted a Meal that was never saved');
-    await deleteEntry(initial.id);
-    onDone();
-  }
 </script>
 
 {#snippet deleteAction()}
-  <DeleteAction label={t('deleteEntry')} onDelete={remove} />
+  <DeleteAction label={t('deleteEntry')} {session} />
 {/snippet}
 
 {#if adding}
   <Finder mode="pickFood" title={t('addFood')} onPick={pickFood} onCancel={() => (adding = false)} />
 {:else}
-  <form bind:this={form} onsubmit={save}>
+  <form bind:this={form} onsubmit={session.save}>
     <FullScreenPage
-      title={'id' in initial ? t('editMeal') : t('newMeal')}
+      title={session.saved ? t('editMeal') : t('newMeal')}
       {onCancel}
-      dirty={changes.dirty}
-      destructive={'id' in initial ? deleteAction : undefined}
+      dirty={session.dirty}
+      destructive={session.saved ? deleteAction : undefined}
     >
       <label>
         {t('name')}

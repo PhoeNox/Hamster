@@ -10,8 +10,8 @@
   import AmountField from './AmountField.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import EntryFields from './EntryFields.svelte';
+  import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import { trackDirty } from './dirty.svelte';
   import NutrientList from './NutrientList.svelte';
 
   let {
@@ -29,34 +29,26 @@
 
   const edited = $derived(foodEntryFromForm(initial, { input, time, occasion }));
   const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
-  const changes = trackDirty(() => edited);
+  const session = editorSession(initial, {
+    draft: () => edited,
+    save: saveEntry,
+    delete: deleteEntry,
+    onDone: () => onDone(),
+  });
 
   readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
-
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (!edited) throw new Error('Saved a Food Entry without a valid amount');
-    await saveEntry(edited);
-    onDone();
-  }
-
-  async function remove() {
-    if (!('id' in initial)) throw new Error('Deleted a Food Entry that was never saved');
-    await deleteEntry(initial.id);
-    onDone();
-  }
 </script>
 
 {#snippet deleteAction()}
-  <DeleteAction label={t('deleteEntry')} onDelete={remove} />
+  <DeleteAction label={t('deleteEntry')} {session} />
 {/snippet}
 
-<form onsubmit={save}>
+<form onsubmit={session.save}>
   <FullScreenPage
     title={initial.portion.name}
     {onCancel}
-    dirty={changes.dirty}
-    destructive={'id' in initial ? deleteAction : undefined}
+    dirty={session.dirty}
+    destructive={session.saved ? deleteAction : undefined}
   >
     <EntryFields bind:time bind:occasion>
       {#snippet amount()}

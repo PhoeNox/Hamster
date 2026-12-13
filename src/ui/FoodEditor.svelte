@@ -3,12 +3,11 @@
   import type { BaseUnit, Food, FoodDraft, Serving } from '../domain/foods';
   import { foodForm, foodFromForm, per100Amount, switchReference } from '../domain/foodForm';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
-  import type { Recipe } from '../domain/recipes';
   import { deleteFood, saveFood } from '../storage/db';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteAction from './DeleteAction.svelte';
+  import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import { trackDirty } from './dirty.svelte';
   import Icon from './Icon.svelte';
 
   let { food, trackedNutrients, onDone }: { food: Food | FoodDraft; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
@@ -20,7 +19,12 @@
   let form = $state(foodForm(initial));
   const offeredReferences = $derived(form.servings.filter((serving) => serving === form.reference || serving.amount > 0));
   const edited = $derived(foodFromForm(initial, $state.snapshot(form)));
-  const changes = trackDirty(() => edited);
+  const session = editorSession(initial, {
+    draft: () => edited,
+    save: saveFood,
+    delete: deleteFood,
+    onDone: (saved) => onDone(saved),
+  });
 
   function addServing() {
     form.servings.push({ name: '', amount: 100 });
@@ -34,31 +38,18 @@
   function changeReference(next: Serving | null) {
     form = switchReference(form, next);
   }
-
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    const saved = await saveFood(edited);
-    onDone(saved);
-  }
-
-  async function remove(): Promise<Recipe[]> {
-    if (!('id' in initial)) throw new Error('Deleted a Food that was never saved');
-    const { blockedBy } = await deleteFood(initial.id);
-    if (blockedBy.length === 0) onDone();
-    return blockedBy;
-  }
 </script>
 
 {#snippet deleteAction()}
-  <DeleteAction label={t('deleteFood')} onDelete={remove} />
+  <DeleteAction label={t('deleteFood')} {session} />
 {/snippet}
 
-<form onsubmit={save}>
+<form onsubmit={session.save}>
   <FullScreenPage
     title={initial.name || t('newFood')}
     onCancel={() => onDone()}
-    dirty={changes.dirty}
-    destructive={'id' in initial ? deleteAction : undefined}
+    dirty={session.dirty}
+    destructive={session.saved ? deleteAction : undefined}
   >
     <label>
       {t('name')}

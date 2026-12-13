@@ -10,8 +10,8 @@
   import AmountList from './AmountList.svelte';
   import Finder from './Finder.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import { trackDirty } from './dirty.svelte';
   import DeleteAction from './DeleteAction.svelte';
+  import { editorSession, refused } from './editorSession.svelte';
   import NutrientList from './NutrientList.svelte';
 
   let {
@@ -38,7 +38,12 @@
   const recipes = liveQuery(() => recipesById());
 
   const draft = $derived(recipeFromForm(initial, $state.snapshot({ name, servings, rows })));
-  const changes = trackDirty(() => draft);
+  const session = editorSession(initial, {
+    draft: () => draft,
+    save: async (edited) => ((await saveRecipe(edited)).cycle ? refused : undefined),
+    delete: deleteRecipe,
+    onDone: () => onDone(),
+  });
   const cycle = $derived(draft && $recipes ? wouldCycle(draft, $recipes) : false);
   const perServing = $derived(
     draft && $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
@@ -69,24 +74,10 @@
     rows.push(row);
     adding = false;
   }
-
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (!draft) throw new Error('Saved a Recipe with an invalid amount');
-    const result = await saveRecipe(draft);
-    if (!result.cycle) onDone();
-  }
-
-  async function remove(): Promise<Recipe[]> {
-    if (!('id' in initial)) throw new Error('Deleted a Recipe that was never saved');
-    const { blockedBy } = await deleteRecipe(initial.id);
-    if (blockedBy.length === 0) onDone();
-    return blockedBy;
-  }
 </script>
 
 {#snippet deleteAction()}
-  <DeleteAction label={t('deleteRecipe')} onDelete={remove} />
+  <DeleteAction label={t('deleteRecipe')} {session} />
 {/snippet}
 
 {#if adding}
@@ -98,12 +89,12 @@
     onCancel={() => (adding = false)}
   />
 {:else}
-  <form onsubmit={save}>
+  <form onsubmit={session.save}>
     <FullScreenPage
       title={initial.name || t('newRecipe')}
       onCancel={onDone}
-      dirty={changes.dirty}
-      destructive={'id' in initial ? deleteAction : undefined}
+      dirty={session.dirty}
+      destructive={session.saved ? deleteAction : undefined}
     >
       <label>
         {t('name')}
