@@ -110,43 +110,32 @@ describe('dayTotals', () => {
   it('sums the Tracked Nutrients of all Portions scaled to their amounts', () => {
     const entries = [logEntry(200, { energy: 50, protein: 3 }), logEntry(50, { energy: 400, fat: 10 })];
 
-    const { total, missing } = dayTotals(entries, ['energy', 'protein']);
+    const totals = dayTotals(entries, ['energy', 'protein']);
 
-    expect(total).toEqual({ energy: 300, protein: 6 });
-    expect(missing).toEqual({ energy: 0, protein: 1 });
+    expect(totals).toEqual([
+      { nutrient: 'energy', state: 'complete', value: 300 },
+      { nutrient: 'protein', state: 'incomplete', value: 6, missing: 1 },
+    ]);
   });
 
   it('adds every Portion of a Meal and counts a Meal lacking a value as one Entry', () => {
     const meal = logMeal([portion(200, { energy: 100 }), portion(10, { protein: 20 }), portion(10, {})]);
     const entries = [logEntry(100, { energy: 50 }), meal, logEntry(10, {})];
 
-    const { total, missing } = dayTotals(entries, ['energy']);
+    const totals = dayTotals(entries, ['energy']);
 
-    expect(total).toEqual({ energy: 250 });
-    expect(missing).toEqual({ energy: 2 });
+    expect(totals).toEqual([{ nutrient: 'energy', state: 'incomplete', value: 250, missing: 2 }]);
   });
 });
 
 describe('energyOf', () => {
-  it('is the energy of a Food Entry rounded to whole kcal', () => {
-    const entry = logEntry(30, { energy: 389 });
-
-    expect(energyOf([entry])).toBe(117);
-  });
-
-  it('sums over every Portion of every Entry, rounded once', () => {
+  it('sums the energy over every Portion of every Entry', () => {
     const known = portion(50, { energy: 101 });
     const unknown = portion(10, {});
     const meal = logMeal([known, unknown]);
     const entry = logEntry(50, { energy: 101 });
 
-    expect(energyOf([meal, entry])).toBe(101);
-  });
-
-  it('is unknown when no Portion knows its energy', () => {
-    const entry = logEntry(100, { protein: 3 });
-
-    expect(energyOf([entry])).toBeUndefined();
+    expect(energyOf([meal, entry])).toEqual({ nutrient: 'energy', state: 'incomplete', value: 101, missing: 1 });
   });
 });
 

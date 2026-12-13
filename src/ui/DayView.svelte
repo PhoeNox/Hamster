@@ -1,7 +1,7 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
-  import type { NutrientKey } from '../domain/nutrients';
+  import type { NutrientKey, NutrientTotal } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { readEntriesOfDay, readTargetsOn } from '../storage/db';
   import type { PlainKey } from '../i18n/messages';
@@ -55,9 +55,10 @@
   }
 </script>
 
-{#snippet energyLabel(energy: number | undefined)}
-  {#if energy !== undefined}
-    <span class="energy"><strong>{formatNumber(energy)}</strong> <span class="muted">kcal</span></span>
+{#snippet energyLabel(energy: NutrientTotal | undefined)}
+  {#if energy && energy.state !== 'unknown'}
+    {@const rounded = Math.round(energy.value)}
+    <span class="energy"><strong>{formatNumber(rounded)}</strong> <span class="muted">kcal</span></span>
   {/if}
 {/snippet}
 
@@ -69,14 +70,14 @@
   <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
     {#if totals && $targets}
       {#key day}
-        <TotalsOverview {totals} {trackedNutrients} targets={$targets} />
+        <TotalsOverview {totals} targets={$targets} />
       {/key}
     {/if}
 
     {#if $entries}
       {#each byOccasion($entries) as group (group.occasion)}
         {@const headingId = `${group.occasion}-${day}`}
-        {@const energy = showsEnergy ? energyOf(group.entries) : undefined}
+        {@const energy = showsEnergy && group.entries.length > 0 ? energyOf(group.entries) : undefined}
         <section class="occasion" aria-labelledby={headingId}>
           <header>
             <h2 id={headingId}>{t(group.occasion)}</h2>

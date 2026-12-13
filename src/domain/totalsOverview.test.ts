@@ -5,15 +5,15 @@ import { totalsOverview } from './totalsOverview';
 
 const validFrom = '2026-11-01';
 
-function totalsOf(total: Totals['total']): Totals {
-  return { total, missing: {} };
+function totalsOf(values: Partial<Record<NutrientKey, number>>): Totals {
+  return Object.entries(values).map(([nutrient, value]) => ({ nutrient: nutrient as NutrientKey, state: 'complete', value }));
 }
 
 describe('totalsOverview', () => {
   it('hides a Nutrient without target by default', () => {
     const totals = totalsOf({ protein: 70, fat: 50 });
     const targets: TargetsByNutrient = { protein: { nutrient: 'protein', min: 90, validFrom } };
-    const overview = totalsOverview(totals, ['protein', 'fat'], targets);
+    const overview = totalsOverview(totals, targets);
     expect(overview.rows.map((row) => [row.nutrient, row.shownByDefault])).toEqual([
       ['protein', true],
       ['fat', false],
@@ -22,9 +22,8 @@ describe('totalsOverview', () => {
 
   it('shows every Nutrient with a target among five Tracked Nutrients, energy as the hero', () => {
     const totals = totalsOf({ energy: 1700, protein: 100, fat: 40, carbohydrates: 200, fibre: 35 });
-    const tracked: NutrientKey[] = ['energy', 'protein', 'fat', 'carbohydrates', 'fibre'];
     const targets = targetsFor({ energy: { max: 2200 }, protein: { min: 90 }, fat: { max: 50 }, carbohydrates: { max: 250 }, fibre: { min: 30 } });
-    const overview = totalsOverview(totals, tracked, targets);
+    const overview = totalsOverview(totals, targets);
     expect(overview.hero?.nutrient).toBe('energy');
     expect(overview.rows.map((row) => [row.nutrient, row.shownByDefault])).toEqual([
       ['protein', true],
@@ -37,9 +36,8 @@ describe('totalsOverview', () => {
 
   it('shows only Macronutrients with a target and Nutrients outside their target among more than five', () => {
     const totals = totalsOf({ energy: 1700, protein: 100, fat: 40, carbohydrates: 200, fibre: 35, calcium: 600, iron: 20, vitaminC: 50 });
-    const tracked: NutrientKey[] = ['energy', 'protein', 'fat', 'carbohydrates', 'fibre', 'calcium', 'iron', 'vitaminC'];
     const targets = targetsFor({ protein: { min: 90 }, fibre: { min: 30 }, calcium: { min: 1000 }, iron: { max: 15 } });
-    const overview = totalsOverview(totals, tracked, targets);
+    const overview = totalsOverview(totals, targets);
     expect(overview.hero?.nutrient).toBe('energy');
     expect(overview.rows.map((row) => [row.nutrient, row.shownByDefault])).toEqual([
       ['protein', true],
@@ -55,16 +53,23 @@ describe('totalsOverview', () => {
 
   it('has no hero when energy is not tracked', () => {
     const totals = totalsOf({ protein: 70 });
-    const overview = totalsOverview(totals, ['protein'], {});
+    const overview = totalsOverview(totals, {});
     expect(overview.hero).toBeUndefined();
     expect(overview.rows.map((row) => row.nutrient)).toEqual(['protein']);
+  });
+
+  it('has no status and an empty bar for a Nutrient no Entry knows', () => {
+    const totals: Totals = [{ nutrient: 'protein', state: 'unknown' }];
+    const targets = targetsFor({ protein: { min: 90 } });
+    const [row] = totalsOverview(totals, targets).rows;
+    expect([row.status, row.fill, row.shownByDefault]).toEqual([undefined, 0, true]);
   });
 
   describe('bar geometry, on a scale ending at 118 % of the largest of total, minimum and maximum', () => {
     function geometryOf(total: number, bounds?: Pick<DailyTarget, Bound>) {
       const totals = totalsOf({ protein: total });
       const targets = bounds ? targetsFor({ protein: bounds }) : {};
-      const bar = totalsOverview(totals, ['protein'], targets).rows[0];
+      const bar = totalsOverview(totals, targets).rows[0];
       const rounded = (fraction: number | undefined) => fraction && Math.round(fraction * 1000) / 1000;
       return {
         fill: rounded(bar.fill),

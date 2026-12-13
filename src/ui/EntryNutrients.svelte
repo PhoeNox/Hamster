@@ -12,18 +12,17 @@
 <section aria-label={t('nutrients')}>
   <h3>{t('nutrients')}</h3>
   <dl>
-    {#each trackedNutrients as key (key)}
-      {@const missing = totals.missing[key] ?? 0}
+    {#each totals as total (total.nutrient)}
       <div class="nutrient">
-        <dt><NutrientSwatch nutrient={key} />{nutrientName(key)}</dt>
+        <dt><NutrientSwatch nutrient={total.nutrient} />{nutrientName(total.nutrient)}</dt>
         <dd>
-          {#if missing === portions.length}
+          {#if total.state === 'unknown'}
             <span class="muted">{t('unknownValue')}</span>
           {:else}
-            <strong>{formatNumber(totals.total[key] ?? 0)}</strong>
-            <span class="muted">{nutrientCatalog[key].unit}</span>
-            {#if missing > 0}
-              <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', missing)}</span>
+            <strong>{formatNumber(total.value)}</strong>
+            <span class="muted">{nutrientCatalog[total.nutrient].unit}</span>
+            {#if total.state === 'incomplete'}
+              <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', total.missing)}</span>
             {/if}
           {/if}
         </dd>

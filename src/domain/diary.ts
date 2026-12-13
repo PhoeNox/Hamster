@@ -1,5 +1,5 @@
 import type { BaseUnit, Food, NutrientValues } from './foods';
-import { combine, scale, sum, type NutrientKey, type Totals } from './nutrients';
+import { combine, scale, sum, type NutrientKey, type NutrientTotal, type Totals } from './nutrients';
 
 export type Portion = {
   foodId: string;
@@ -102,11 +102,10 @@ export function portionsOf(entry: Entry): Portion[] {
   return entry.kind === 'food' ? [entry.portion] : entry.portions;
 }
 
-export function energyOf(entries: Entry[]): number | undefined {
+export function energyOf(entries: Entry[]): NutrientTotal {
   const portions = entries.flatMap(portionsOf);
-  const totals = portionTotals(portions, ['energy']);
-  if (totals.missing.energy === portions.length) return undefined;
-  return Math.round(totals.total.energy ?? 0);
+  const [energy] = portionTotals(portions, ['energy']);
+  return energy;
 }
 
 export function byOccasion(entries: Entry[]): { occasion: Occasion; entries: Entry[] }[] {

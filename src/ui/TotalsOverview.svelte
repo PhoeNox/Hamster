@@ -1,22 +1,18 @@
 <script lang="ts">
-  import { nutrientCatalog, type NutrientKey, type Totals } from '../domain/nutrients';
+  import { nutrientCatalog, type Totals } from '../domain/nutrients';
   import type { TargetStatus, TargetsByNutrient } from '../domain/targets';
   import { totalsOverview, type NutrientBar } from '../domain/totalsOverview';
   import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import { nutrientColour } from './NutrientSwatch.svelte';
 
-  let {
-    totals,
-    trackedNutrients,
-    targets,
-  }: { totals: Totals; trackedNutrients: NutrientKey[]; targets: TargetsByNutrient } = $props();
+  let { totals, targets }: { totals: Totals; targets: TargetsByNutrient } = $props();
 
   const statusIcons: Record<TargetStatus, IconName> = { within: 'check', below: 'arrowDown', above: 'arrowUp' };
 
   let expanded = $state(false);
 
-  const overview = $derived(totalsOverview(totals, trackedNutrients, targets));
+  const overview = $derived(totalsOverview(totals, targets));
   const visibleRows = $derived(expanded ? overview.rows : overview.rows.filter((row) => row.shownByDefault));
 
   function percent(fraction: number): string {
@@ -56,7 +52,7 @@
       </span>
     </div>
   {/if}
-  {#if row.missing > 0}
+  {#if row.state === 'incomplete'}
     <span class="incomplete">
       {t('incomplete')}: {tCount('entryWithoutValueCountOne', 'entryWithoutValueCount', row.missing)}
     </span>
@@ -66,11 +62,16 @@
 <div class="overview">
   {#if overview.hero}
     {@const hero = overview.hero}
-    {@const roundedTotal = Math.round(hero.total)}
     <section class="hero" aria-label={nutrientName('energy')}>
       <p class="headline">
-        <span class="hero-value">{formatNumber(roundedTotal)}</span>
-        <span class="muted">{nutrientCatalog.energy.unit} {nutrientName('energy')}</span>
+        {#if hero.state === 'unknown'}
+          <span class="hero-value">{t('unknownValue')}</span>
+          <span class="muted">{nutrientName('energy')}</span>
+        {:else}
+          {@const roundedTotal = Math.round(hero.value)}
+          <span class="hero-value">{formatNumber(roundedTotal)}</span>
+          <span class="muted">{nutrientCatalog.energy.unit} {nutrientName('energy')}</span>
+        {/if}
       </p>
       {@render bar(hero)}
       {@render details(hero)}
@@ -83,7 +84,11 @@
         <div class="row">
           <p class="headline">
             <span>{nutrientName(row.nutrient)}</span>
-            <span><strong>{formatNumber(row.total)}</strong> <span class="muted">{nutrientCatalog[row.nutrient].unit}</span></span>
+            {#if row.state === 'unknown'}
+              <span class="muted">{t('unknownValue')}</span>
+            {:else}
+              <span><strong>{formatNumber(row.value)}</strong> <span class="muted">{nutrientCatalog[row.nutrient].unit}</span></span>
+            {/if}
           </p>
           {@render bar(row)}
           {@render details(row)}

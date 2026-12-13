@@ -1,10 +1,7 @@
-import { macronutrients, type NutrientKey, type Totals } from './nutrients';
+import { macronutrients, type NutrientTotal, type Totals } from './nutrients';
 import { targetStatus, type DailyTarget, type TargetsByNutrient, type TargetStatus } from './targets';
 
-export type NutrientBar = {
-  nutrient: NutrientKey;
-  total: number;
-  missing: number;
+export type NutrientBar = NutrientTotal & {
   target?: DailyTarget;
   status?: TargetStatus;
   shownByDefault: boolean;
@@ -26,15 +23,14 @@ function geometry(total: number, target: DailyTarget | undefined) {
   return { fill: total / scale, band, minMark: fraction(target?.min), maxMark: fraction(target?.max) };
 }
 
-export function totalsOverview(totals: Totals, trackedNutrients: NutrientKey[], targets: TargetsByNutrient): TotalsOverview {
-  const isMany = trackedNutrients.length > manyTrackedNutrients;
-  const bars = trackedNutrients.map((nutrient) => {
-    const total = totals.total[nutrient] ?? 0;
-    const target = targets[nutrient];
-    const status = target && targetStatus(total, target);
-    const shownByDefault = target !== undefined && (!isMany || macronutrients.includes(nutrient) || status !== 'within');
-    const missing = totals.missing[nutrient] ?? 0;
-    return { nutrient, total, missing, target, status, shownByDefault, ...geometry(total, target) };
+export function totalsOverview(totals: Totals, targets: TargetsByNutrient): TotalsOverview {
+  const isMany = totals.length > manyTrackedNutrients;
+  const bars = totals.map((total): NutrientBar => {
+    const target = targets[total.nutrient];
+    const value = total.state === 'unknown' ? 0 : total.value;
+    const status = total.state === 'unknown' ? undefined : target && targetStatus(value, target);
+    const shownByDefault = target !== undefined && (!isMany || macronutrients.includes(total.nutrient) || status !== 'within');
+    return { ...total, target, status, shownByDefault, ...geometry(value, target) };
   });
   const hero = bars.find((bar) => bar.nutrient === 'energy');
   const rows = bars.filter((bar) => bar !== hero);

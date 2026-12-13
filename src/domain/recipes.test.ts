@@ -156,7 +156,7 @@ describe('deletedFoodsOf', () => {
 });
 
 describe('nutrientsPerServing', () => {
-  it('sums known values of one Serving and counts Foods lacking a value', () => {
+  it('sums the Nutrients of one Serving', () => {
     const dough = recipe('dough', [food('flour', 400), food('water', 200)], 2);
     const bread = recipe('bread', [nested('dough', 2)], 4);
     const foods = byId([flour, water]);
@@ -164,10 +164,11 @@ describe('nutrientsPerServing', () => {
 
     const perServing = nutrientsPerServing(bread, ['energy', 'protein', 'fat'], foods, recipes);
 
-    expect(perServing).toEqual({
-      total: { energy: 350, protein: 10, fat: 0 },
-      missing: { energy: 0, protein: 1, fat: 2 },
-    });
+    expect(perServing).toEqual([
+      { nutrient: 'energy', state: 'complete', value: 350 },
+      { nutrient: 'protein', state: 'incomplete', value: 10, missing: 1 },
+      { nutrient: 'fat', state: 'unknown' },
+    ]);
   });
 });
 

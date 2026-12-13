@@ -1,20 +1,22 @@
 <script lang="ts">
-  import { nutrientCatalog, type NutrientKey, type Totals } from '../domain/nutrients';
+  import { nutrientCatalog, type Totals } from '../domain/nutrients';
   import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import NutrientSwatch from './NutrientSwatch.svelte';
 
-  let { totals, trackedNutrients }: { totals: Totals; trackedNutrients: NutrientKey[] } = $props();
+  let { totals }: { totals: Totals } = $props();
 </script>
 
 <dl>
-  {#each trackedNutrients as key (key)}
-    {@const total = totals.total[key] ?? 0}
-    {@const missing = totals.missing[key] ?? 0}
-    <dt><NutrientSwatch nutrient={key} />{nutrientName(key)}</dt>
+  {#each totals as total (total.nutrient)}
+    <dt><NutrientSwatch nutrient={total.nutrient} />{nutrientName(total.nutrient)}</dt>
     <dd>
-      {formatNumber(total)} {nutrientCatalog[key].unit}
-      {#if missing > 0}
-        <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', missing)}</span>
+      {#if total.state === 'unknown'}
+        {t('unknownValue')}
+      {:else}
+        {formatNumber(total.value)} {nutrientCatalog[total.nutrient].unit}
+        {#if total.state === 'incomplete'}
+          <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', total.missing)}</span>
+        {/if}
       {/if}
     </dd>
   {/each}

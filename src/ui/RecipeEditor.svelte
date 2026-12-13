@@ -146,7 +146,7 @@
       {#if perServing}
         <fieldset class="card">
           <legend>{t('nutrientsPerServing')}</legend>
-          <NutrientTotals totals={perServing} {trackedNutrients} />
+          <NutrientTotals totals={perServing} />
         </fieldset>
       {/if}
 

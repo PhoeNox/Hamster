@@ -53,25 +53,37 @@ export function scale(per100: NutrientValues, amount: number): NutrientValues {
   return Object.fromEntries(scaled);
 }
 
-export type Totals = { total: NutrientValues; missing: Partial<Record<NutrientKey, number>> };
+export type NutrientTotal = { nutrient: NutrientKey } & (
+  | { state: 'complete'; value: number }
+  | { state: 'incomplete'; value: number; missing: number }
+  | { state: 'unknown' }
+);
+
+export type Totals = NutrientTotal[];
+
+type Part = { value?: number; complete: boolean };
+
+function totalOf(nutrient: NutrientKey, parts: Part[]): NutrientTotal {
+  const known = parts.filter((part) => part.value !== undefined);
+  if (parts.length > 0 && known.length === 0) return { nutrient, state: 'unknown' };
+  const value = known.reduce((subtotal, part) => subtotal + (part.value ?? 0), 0);
+  const missing = parts.filter((part) => !part.complete).length;
+  if (missing === 0) return { nutrient, state: 'complete', value };
+  return { nutrient, state: 'incomplete', value, missing };
+}
 
 export function sum(values: NutrientValues[], keys: NutrientKey[]): Totals {
-  const total: NutrientValues = {};
-  const missing: Totals['missing'] = {};
-  for (const key of keys) {
-    const known = values.map((value) => value[key]).filter((value) => value !== undefined);
-    total[key] = known.reduce((a, b) => a + b, 0);
-    missing[key] = values.length - known.length;
-  }
-  return { total, missing };
+  return keys.map((key) => {
+    const parts = values.map((value) => ({ value: value[key], complete: value[key] !== undefined }));
+    return totalOf(key, parts);
+  });
 }
 
 export function combine(parts: Totals[], keys: NutrientKey[]): Totals {
-  const total: NutrientValues = {};
-  const missing: Totals['missing'] = {};
-  for (const key of keys) {
-    total[key] = parts.reduce((subtotal, part) => subtotal + (part.total[key] ?? 0), 0);
-    missing[key] = parts.filter((part) => (part.missing[key] ?? 0) > 0).length;
-  }
-  return { total, missing };
+  const totals = parts.flat();
+  return keys.map((key) => {
+    const ofKey = totals.filter((total) => total.nutrient === key);
+    const asParts = ofKey.map((total) => ({ value: total.state === 'unknown' ? undefined : total.value, complete: total.state === 'complete' }));
+    return totalOf(key, asParts);
+  });
 }
