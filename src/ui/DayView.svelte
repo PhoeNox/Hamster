@@ -12,7 +12,6 @@
   import FoodEntrySheet from './FoodEntrySheet.svelte';
   import Icon from './Icon.svelte';
   import MealEditor from './MealEditor.svelte';
-  import MealSheet from './MealSheet.svelte';
   import TotalsOverview from './TotalsOverview.svelte';
   import { swipe } from './swipe';
 
@@ -35,7 +34,7 @@
     snacks: 'logToSnacks',
   };
 
-  let selected = $state.raw<{ kind: 'food'; entry: FoodEntry; servings: Serving[] } | { kind: 'meal'; meal: Meal }>();
+  let selected = $state.raw<{ entry: FoodEntry; servings: Serving[] }>();
   let editingMeal = $state.raw<Meal>();
 
   const entries = $derived.by(() => {
@@ -49,16 +48,11 @@
 
   async function open(entry: Entry) {
     if (entry.kind === 'meal') {
-      selected = { kind: 'meal', meal: entry };
+      editingMeal = entry;
       return;
     }
     const food = await readFood(entry.portion.foodId);
-    selected = { kind: 'food', entry, servings: food?.servings ?? [] };
-  }
-
-  function closeMealSheet(meal: Meal, editMeal: boolean) {
-    selected = undefined;
-    if (editMeal) editingMeal = meal;
+    selected = { entry, servings: food?.servings ?? [] };
   }
 </script>
 
@@ -121,16 +115,13 @@
     {/if}
   </main>
 
-  {#if selected?.kind === 'food'}
+  {#if selected}
     <FoodEntrySheet
       entry={selected.entry}
       servings={selected.servings}
       {trackedNutrients}
       onClose={() => (selected = undefined)}
     />
-  {:else if selected?.kind === 'meal'}
-    {@const meal = selected.meal}
-    <MealSheet {meal} {trackedNutrients} onClose={(editMeal) => closeMealSheet(meal, editMeal)} />
   {/if}
 {/if}
 

@@ -14,9 +14,10 @@ test('day view', async ({ page }) => {
   await expect(page).toHaveScreenshot('day-view.png');
 
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Red lentil dal' });
-  await expect(sheet.getByText('Coconut milk')).toBeVisible();
-  await expect(page).toHaveScreenshot('meal-sheet.png');
+  await expect(page.getByRole('heading', { name: 'Edit Meal' })).toBeVisible();
+  await expect(page.getByText('Coconut milk')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Nutrients' })).toBeVisible();
+  await expect(page).toHaveScreenshot('meal-editor.png');
 });
 
 test('empty day', async ({ page }) => {

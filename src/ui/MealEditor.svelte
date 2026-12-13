@@ -6,6 +6,7 @@
   import type { Language } from '../domain/settings';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import EntryNutrients from './EntryNutrients.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import Icon from './Icon.svelte';
@@ -96,6 +97,10 @@
       </label>
 
       <OccasionSelect bind:occasion />
+
+      {#if portions.length > 0}
+        <EntryNutrients {portions} {trackedNutrients} />
+      {/if}
 
       <fieldset class="card">
         <legend>{t('foods')}</legend>
