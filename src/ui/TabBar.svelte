@@ -7,7 +7,7 @@
   import { t } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
 
-  let { current, onSelect, onLog }: { current: Tab; onSelect: (tab: Tab) => void; onLog: () => void } = $props();
+  let { current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void } = $props();
 </script>
 
 {#snippet tabButton(tab: Tab, label: PlainKey, icon: IconName)}
@@ -20,9 +20,6 @@
 <nav aria-label={t('mainNavigation')}>
   {@render tabButton('day', 'day', 'calendar')}
   {@render tabButton('foods', 'foods', 'apple')}
-  <button type="button" class="log" aria-label={t('log')} onclick={onLog}>
-    <Icon name="plus" size={28} />
-  </button>
   {@render tabButton('recipes', 'recipes', 'book')}
   {@render tabButton('settings', 'settings', 'sliders')}
 </nav>
@@ -37,8 +34,7 @@
     box-sizing: border-box;
     padding: var(--space-1) var(--space-half) calc(var(--space-1) + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: 1fr 1fr 4.25rem 1fr 1fr;
-    align-items: end;
+    grid-template-columns: repeat(4, 1fr);
     background: var(--card);
     border-top: 1px solid var(--line);
   }
@@ -65,20 +61,5 @@
   .tab[aria-current='page'] {
     color: var(--accent);
     font-weight: 600;
-  }
-
-  .log {
-    justify-self: center;
-    display: grid;
-    place-items: center;
-    width: 3.75rem;
-    height: 3.75rem;
-    margin-block: calc(-1 * var(--space-4)) var(--space-2);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 0 0 0 5px var(--bg);
   }
 </style>

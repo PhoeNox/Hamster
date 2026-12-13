@@ -40,7 +40,7 @@ test('day view with more than five Tracked Nutrients', async ({ page }) => {
 });
 
 test('log sheet', async ({ page }) => {
-  await tabBar(page).getByRole('button', { name: 'Log' }).click();
+  await page.getByRole('button', { name: 'Log' }).click();
   await expect(page.getByRole('dialog', { name: 'Log' })).toBeVisible();
   await expect(page).toHaveScreenshot('log-sheet.png');
 });

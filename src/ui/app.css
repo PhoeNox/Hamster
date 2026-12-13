@@ -59,6 +59,7 @@
 
   --tap-target: 2.75rem;
   --tab-bar-height: 4rem;
+  --fab-size: 3.5rem;
 
   font-family: var(--font-body);
   font-size: var(--text-m);
@@ -77,6 +78,10 @@ body {
   margin: 0 auto;
   padding: env(safe-area-inset-top) var(--space-5)
     calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-8));
+}
+
+#app:has(.fab) {
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--fab-size) + var(--space-8));
 }
 
 header {

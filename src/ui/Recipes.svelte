@@ -3,7 +3,7 @@
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
-  import Icon from './Icon.svelte';
+  import Fab from './Fab.svelte';
   import RecipeEditor from './RecipeEditor.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
@@ -33,20 +33,8 @@
   </header>
 
   <main class="list-page">
-    <RecipeSearch onPick={(recipe) => (editing = recipe)}>
-      <button type="button" class="new" onclick={newRecipe}>
-        <Icon name="plus" />
-        {t('newRecipe')}
-      </button>
-    </RecipeSearch>
+    <RecipeSearch onPick={(recipe) => (editing = recipe)} />
   </main>
-{/if}
 
-<style>
-  .new {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-  }
-</style>
+  <Fab label={t('newRecipe')} onclick={newRecipe} />
+{/if}

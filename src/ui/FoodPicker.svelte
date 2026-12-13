@@ -32,6 +32,6 @@
   <FoodEditor food={draft} {trackedNutrients} onDone={finishDraft} />
 {:else}
   <FullScreenPage {title} {onCancel}>
-    <FoodFinder {trackedNutrients} {language} {onPick} onDraft={(created) => (draft = created)} />
+    <FoodFinder {trackedNutrients} {language} offerNewFood {onPick} onDraft={(created) => (draft = created)} />
   </FullScreenPage>
 {/if}

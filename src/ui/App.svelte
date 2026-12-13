@@ -2,10 +2,11 @@
   import { liveQuery } from 'dexie';
   import { startMeal, timeOnDay, type Meal } from '../domain/diary';
   import { readSettings } from '../storage/db';
-  import { setLanguage } from '../i18n/i18n.svelte';
+  import { setLanguage, t } from '../i18n/i18n.svelte';
   import { onBack } from './backButton';
   import { today } from './clock.svelte';
   import DayView from './DayView.svelte';
+  import Fab from './Fab.svelte';
   import FoodLogger from './FoodLogger.svelte';
   import Foods from './Foods.svelte';
   import LogSheet, { type LogChoice } from './LogSheet.svelte';
@@ -73,6 +74,7 @@
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
     />
+    <Fab label={t('log')} onclick={() => (logSheetOpen = true)} />
   {:else if tab === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
   {:else if tab === 'recipes'}
@@ -81,7 +83,7 @@
     <Settings settings={$settings} />
   {/if}
 
-  <TabBar current={tab} onSelect={select} onLog={() => (logSheetOpen = true)} />
+  <TabBar current={tab} onSelect={select} />
 
   {#if logSheetOpen}
     <LogSheet onClose={startLogging} />

@@ -12,11 +12,13 @@
   let {
     trackedNutrients,
     language,
+    offerNewFood,
     onPick,
     onDraft,
   }: {
     trackedNutrients: NutrientKey[];
     language: Language;
+    offerNewFood: boolean;
     onPick: (food: Food) => void;
     onDraft: (draft: Food) => void;
   } = $props();
@@ -48,10 +50,12 @@
     <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
   {:else}
     <p class="actions">
-      <button type="button" onclick={createCustomDraft}>
-        <Icon name="plus" />
-        {t('newFood')}
-      </button>
+      {#if offerNewFood}
+        <button type="button" onclick={createCustomDraft}>
+          <Icon name="plus" />
+          {t('newFood')}
+        </button>
+      {/if}
       <button type="button" onclick={() => (scanning = true)}>
         <Icon name="scan" />
         {t('scanBarcode')}

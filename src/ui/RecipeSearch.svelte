@@ -1,11 +1,10 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import type { Snippet } from 'svelte';
   import type { Recipe } from '../domain/recipes';
   import { searchRecipes } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
 
-  let { onPick, children }: { onPick: (recipe: Recipe) => void; children?: Snippet } = $props();
+  let { onPick }: { onPick: (recipe: Recipe) => void } = $props();
 
   let query = $state('');
   const results = $derived.by(() => {
@@ -17,8 +16,6 @@
 <div class="search-bar">
   <input type="search" bind:value={query} placeholder={t('searchRecipes')} aria-label={t('searchRecipes')} />
 </div>
-
-{@render children?.()}
 
 {#if $results}
   {#if $results.length === 0}
