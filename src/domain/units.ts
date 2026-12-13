@@ -4,10 +4,12 @@ export type Unit = 'baseUnit' | Serving;
 
 export type AmountInput = { quantity: number | null; unit: Unit };
 
-export const initialAmount = 100;
-
 export function inBaseUnit(amount: number): AmountInput {
   return { quantity: amount, unit: 'baseUnit' };
+}
+
+export function initialInput(): AmountInput {
+  return inBaseUnit(100);
 }
 
 export function amountOf(input: AmountInput): number | undefined {

@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { Food } from '../domain/foods';
-  import { amountOf, inBaseUnit, initialAmount } from '../domain/units';
+  import { amountOf, initialInput } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
 
   let { food, onAdd }: { food: Food; onAdd: (amount: number) => void } = $props();
 
-  let input = $state.raw(inBaseUnit(initialAmount));
+  let input = $state.raw(initialInput());
   const amount = $derived(amountOf(input));
 
   function add() {

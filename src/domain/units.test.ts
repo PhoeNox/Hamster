@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Serving } from './foods';
-import { amountOf, inBaseUnit, switchUnit } from './units';
+import { amountOf, inBaseUnit, initialInput, switchUnit } from './units';
 
 const egg: Serving = { name: '1 egg', amount: 60 };
+
+describe('initialInput', () => {
+  it('is 100 in the Base Unit', () => {
+    expect(initialInput()).toEqual({ quantity: 100, unit: 'baseUnit' });
+  });
+});
 
 describe('amountOf', () => {
   it('is the quantity itself in the Base Unit', () => {
