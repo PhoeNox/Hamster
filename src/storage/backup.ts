@@ -1,6 +1,6 @@
 import type { IndexableTypePart, Table } from 'dexie';
 import { occasionAt } from '../domain/diary';
-import { db } from '../storage/db';
+import { db } from './db';
 
 const format = 'hamster';
 const version = 2;

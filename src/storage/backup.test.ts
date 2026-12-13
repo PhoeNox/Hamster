@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import { readEntriesOfDay, readSettings, saveEntry, saveFood, saveSettings, searchFoods } from '../storage/db';
+import { readEntriesOfDay, readSettings, saveEntry, saveFood, saveSettings, searchFoods } from './db';
 import { exportAll, importAll } from './backup';
 
 const bread: Food = { id: 'bread', name: 'Bread', baseUnit: 'g', per100: { energy: 250 }, servings: [], source: 'custom' };

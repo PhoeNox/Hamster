@@ -4,7 +4,7 @@
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { changeDailyTarget, endDailyTarget, type Bound } from '../domain/targets';
   import { readTargetsOn, saveDailyTarget, saveSettings } from '../storage/db';
-  import { exportAll, importAll } from '../backup/backup';
+  import { exportAll, importAll } from '../storage/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
   import { nutrientGroupName, nutrientName, t } from '../i18n/i18n.svelte';
