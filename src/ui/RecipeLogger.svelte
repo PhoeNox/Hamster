@@ -1,18 +1,20 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { timeOnDay } from '../domain/diary';
+  import { timeOnDay, type Occasion } from '../domain/diary';
   import { logRecipe, type Recipe } from '../domain/recipes';
   import { foodsById, recipesById, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import OccasionSelect from './OccasionSelect.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
-  let { day, onDone }: { day: string; onDone: () => void } = $props();
+  let { day, occasion: initialOccasion, onDone }: { day: string; occasion: Occasion; onDone: () => void } = $props();
 
   const now = new Date();
   let picked = $state.raw<Recipe>();
   let servingsEaten = $state(1);
   let time = $state(untrack(() => timeOnDay(day, now)));
+  let occasion = $state(untrack(() => initialOccasion));
 
   async function log(event: SubmitEvent) {
     event.preventDefault();
@@ -20,7 +22,7 @@
     const foods = await foodsById();
     const recipes = await recipesById();
     const id = crypto.randomUUID();
-    const meal = logRecipe(id, picked, servingsEaten, foods, recipes, time);
+    const meal = logRecipe(id, picked, servingsEaten, foods, recipes, time, occasion);
     await saveEntry(meal);
     onDone();
   }
@@ -44,6 +46,8 @@
         {t('time')}
         <input type="datetime-local" bind:value={time} required />
       </label>
+
+      <OccasionSelect bind:occasion />
     {:else}
       <RecipeSearch onPick={(recipe) => (picked = recipe)} />
     {/if}

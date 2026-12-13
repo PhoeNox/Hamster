@@ -1,6 +1,8 @@
 <script lang="ts">
+  import type { Occasion } from '../domain/diary';
   import type { BaseUnit, Serving } from '../domain/foods';
   import { t } from '../i18n/i18n.svelte';
+  import OccasionSelect from './OccasionSelect.svelte';
   import ServingSelect from './ServingSelect.svelte';
 
   let {
@@ -9,7 +11,9 @@
     quantity = $bindable(),
     choice = $bindable(),
     time = $bindable(),
-  }: { baseUnit: BaseUnit; servings: Serving[]; quantity: number; choice: number; time: string } = $props();
+    occasion = $bindable(),
+  }: { baseUnit: BaseUnit; servings: Serving[]; quantity: number; choice: number; time: string; occasion: Occasion } =
+    $props();
 </script>
 
 <div class="amount">
@@ -29,6 +33,8 @@
   {t('time')}
   <input type="datetime-local" bind:value={time} required />
 </label>
+
+<OccasionSelect bind:occasion />
 
 <style>
   .amount {

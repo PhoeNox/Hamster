@@ -21,6 +21,7 @@
   let quantity = $state(initial.portion.amount);
   let choice = $state(baseUnitChoice);
   let time = $state(initial.time);
+  let occasion = $state(initial.occasion);
   let sheet: BottomSheet;
 
   const amount = $derived(amountOf(quantity, servings, choice));
@@ -28,7 +29,7 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const saved: FoodEntry = { ...initial, time, portion };
+    const saved: FoodEntry = { ...initial, time, occasion, portion };
     await saveEntry(saved);
     sheet.close();
   }
@@ -41,7 +42,7 @@
 
 <BottomSheet bind:this={sheet} title={initial.portion.name} {onClose}>
   <form onsubmit={save}>
-    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time />
+    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time bind:occasion />
     <EntryNutrients portions={[portion]} {trackedNutrients} />
     <button type="submit" class="primary">{t('save')}</button>
     <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>

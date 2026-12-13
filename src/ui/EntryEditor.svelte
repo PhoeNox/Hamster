@@ -14,12 +14,13 @@
   let quantity = $state(initial.portion.amount);
   let choice = $state(baseUnitChoice);
   let time = $state(initial.time);
+  let occasion = $state(initial.occasion);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
     const amount = amountOf(quantity, servings, choice);
     const portion = { ...initial.portion, amount };
-    const saved: FoodEntry = { ...initial, time, portion };
+    const saved: FoodEntry = { ...initial, time, occasion, portion };
     await saveEntry(saved);
     onDone();
   }
@@ -29,7 +30,7 @@
   <FullScreenPage title={t('logFood')} onCancel={onDone}>
     <h2>{initial.portion.name}</h2>
 
-    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time />
+    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time bind:occasion />
 
     {#snippet actions()}
       <button type="submit" class="primary">{t('save')}</button>

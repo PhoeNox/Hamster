@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { logFood, timeOnDay, type FoodEntry } from '../domain/diary';
+  import { logFood, timeOnDay, type FoodEntry, type Occasion } from '../domain/diary';
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -13,12 +13,14 @@
     trackedNutrients,
     language,
     kind,
+    occasion,
     onDone,
   }: {
     day: string;
     trackedNutrients: NutrientKey[];
     language: Language;
     kind: 'food' | 'barcode';
+    occasion: Occasion;
     onDone: () => void;
   } = $props();
 
@@ -28,7 +30,7 @@
     const now = new Date();
     const time = timeOnDay(day, now);
     const id = crypto.randomUUID();
-    const entry = logFood(id, food, 100, time);
+    const entry = logFood(id, food, 100, time, occasion);
     editing = { entry, servings: food.servings };
   }
 </script>

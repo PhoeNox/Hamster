@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, clockTimeOf, dayOf, dayTotals, entryEnergy, foodIdsOf, logFood, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, clockTimeOf, dayOf, dayTotals, entryEnergy, foodIdsOf, logFood, occasionAt, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -48,6 +48,23 @@ describe('clockTimeOf', () => {
   });
 });
 
+describe('occasionAt', () => {
+  it.each([
+    ['04:00', 'breakfast'],
+    ['10:59', 'breakfast'],
+    ['11:00', 'lunch'],
+    ['14:59', 'lunch'],
+    ['15:00', 'snacks'],
+    ['16:59', 'snacks'],
+    ['17:00', 'dinner'],
+    ['21:59', 'dinner'],
+    ['22:00', 'snacks'],
+    ['03:59', 'snacks'],
+  ])('puts %s into %s', (clockTime, occasion) => {
+    expect(occasionAt(`2026-12-03T${clockTime}`)).toBe(occasion);
+  });
+});
+
 describe('logFood', () => {
   it('freezes the Food into a Portion that later edits of the Food leave untouched', () => {
     const food: Food = {
@@ -59,7 +76,7 @@ describe('logFood', () => {
       source: 'custom',
     };
 
-    const entry = logFood('entry-1', food, 80, '2026-12-03T08:15');
+    const entry = logFood('entry-1', food, 80, '2026-12-03T08:15', 'lunch');
     food.name = 'Rye Bread';
     food.per100.energy = 220;
 
@@ -67,6 +84,7 @@ describe('logFood', () => {
       id: 'entry-1',
       kind: 'food',
       time: '2026-12-03T08:15',
+      occasion: 'lunch',
       portion: { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } },
     });
   });
@@ -172,9 +190,9 @@ function portion(amount: number, per100: NutrientValues, foodId = 'food'): Porti
 
 function logEntry(amount: number, per100: NutrientValues): FoodEntry {
   const foodPortion = portion(amount, per100);
-  return { id: 'entry', kind: 'food', time: '2026-12-03T12:00', portion: foodPortion };
+  return { id: 'entry', kind: 'food', time: '2026-12-03T12:00', occasion: 'lunch', portion: foodPortion };
 }
 
 function logMeal(portions: Portion[]): Entry {
-  return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', name: 'Meal', portions };
+  return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Meal', portions };
 }

@@ -1,4 +1,4 @@
-import { portionOf, portionTotals, type Meal, type Portion } from './diary';
+import { portionOf, portionTotals, type Meal, type Occasion, type Portion } from './diary';
 import type { Food } from './foods';
 import type { NutrientKey, Totals } from './nutrients';
 
@@ -69,9 +69,10 @@ export function logRecipe(
   foods: Map<string, Food>,
   recipes: Map<string, Recipe>,
   time: string,
+  occasion: Occasion,
 ): Meal {
   const portions = resolve(recipe, servingsEaten, foods, recipes);
-  return { id, kind: 'meal', time, name: recipe.name, recipeId: recipe.id, portions };
+  return { id, kind: 'meal', time, occasion, name: recipe.name, recipeId: recipe.id, portions };
 }
 
 export function recipeFromMeal(id: string, meal: Meal): Recipe {

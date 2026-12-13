@@ -53,8 +53,12 @@ _Avoid_: Component, recipe item
 ### Diary
 
 **Entry**:
-Something eaten at a point in time, either an amount of a Food or a Meal, with its known Nutrients frozen at the time of logging.
+Something eaten at a point in time and in one Occasion, either an amount of a Food or a Meal, with its known Nutrients frozen at the time of logging.
 _Avoid_: Log item, record
+
+**Occasion**:
+One of the fixed parts of a day an Entry belongs to: Breakfast, Lunch, Dinner or Snacks.
+_Avoid_: Meal (taken), mealtime, slot, category
 
 **Portion**:
 A Food as it was when logged, with the amount eaten; part of an Entry.

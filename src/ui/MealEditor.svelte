@@ -8,6 +8,7 @@
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import OccasionSelect from './OccasionSelect.svelte';
   import PickedFood from './PickedFood.svelte';
 
   let {
@@ -21,8 +22,9 @@
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);
   let time = $state(initial.time);
+  let occasion = $state(initial.occasion);
   let portions = $state<Portion[]>(initial.portions);
-  const formValues = $derived(JSON.stringify([name, time, portions]));
+  const formValues = $derived(JSON.stringify([name, time, occasion, portions]));
   const pristineFormValues = untrack(() => formValues);
 
   let adding = $state(false);
@@ -31,7 +33,7 @@
   let savedAsRecipe = $state(false);
   let deletedFoods = $state.raw<string[]>([]);
 
-  const draft = $derived<Meal>({ ...initial, name: name.trim(), time, portions: $state.snapshot(portions) });
+  const draft = $derived<Meal>({ ...initial, name: name.trim(), time, occasion, portions: $state.snapshot(portions) });
 
   function pickFood(food: Food) {
     pickedFood = food;
@@ -91,6 +93,8 @@
         {t('time')}
         <input type="datetime-local" bind:value={time} required />
       </label>
+
+      <OccasionSelect bind:occasion />
 
       <fieldset class="card">
         <legend>{t('foods')}</legend>

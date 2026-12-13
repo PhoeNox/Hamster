@@ -60,11 +60,11 @@ describe('foods', () => {
 describe('entries', () => {
   it('are read per calendar day sorted by time, and can be edited and deleted', async () => {
     const portion: Portion = { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } };
-    const lateSnack: Entry = { id: 'late', kind: 'food', time: '2026-12-03T23:59', portion };
-    const breakfast: Entry = { id: 'breakfast', kind: 'food', time: '2026-12-03T00:00', portion };
-    const lunch: Entry = { id: 'lunch', kind: 'food', time: '2026-12-03T12:30', portion };
-    const nextMorning: Entry = { id: 'next', kind: 'food', time: '2026-12-04T00:00', portion };
-    const previousNight: Entry = { id: 'previous', kind: 'food', time: '2026-12-02T23:59', portion };
+    const lateSnack: Entry = { id: 'late', kind: 'food', time: '2026-12-03T23:59', occasion: 'snacks', portion };
+    const breakfast: Entry = { id: 'breakfast', kind: 'food', time: '2026-12-03T00:00', occasion: 'breakfast', portion };
+    const lunch: Entry = { id: 'lunch', kind: 'food', time: '2026-12-03T12:30', occasion: 'lunch', portion };
+    const nextMorning: Entry = { id: 'next', kind: 'food', time: '2026-12-04T00:00', occasion: 'breakfast', portion };
+    const previousNight: Entry = { id: 'previous', kind: 'food', time: '2026-12-02T23:59', occasion: 'snacks', portion };
     for (const entry of [lateSnack, lunch, nextMorning, breakfast, previousNight]) await saveEntry(entry);
 
     const largerLunch = { ...lunch, portion: { ...portion, amount: 120 } };
@@ -87,7 +87,7 @@ describe('saving a Food', () => {
       source: 'custom',
     };
     const portion: Portion = { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 100, per100: { energy: 250 } };
-    const past: Entry = { id: 'past', kind: 'food', time: '2026-11-20T08:00', portion };
+    const past: Entry = { id: 'past', kind: 'food', time: '2026-11-20T08:00', occasion: 'breakfast', portion };
     await saveFood(bread);
     await saveEntry(past);
 
@@ -120,7 +120,7 @@ describe('saving a Meal as a Recipe', () => {
     const oats: Food = { id: 'oats', name: 'Oats', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
     const oatPortion: Portion = { foodId: 'oats', name: 'Oats', baseUnit: 'g', amount: 60, per100: {} };
     const gonePortion: Portion = { foodId: 'gone', name: 'Old Honey', baseUnit: 'g', amount: 10, per100: {} };
-    const porridge: Meal = { id: 'porridge', kind: 'meal', time: '2026-12-03T07:00', name: 'Porridge', portions: [oatPortion, gonePortion] };
+    const porridge: Meal = { id: 'porridge', kind: 'meal', time: '2026-12-03T07:00', occasion: 'breakfast', name: 'Porridge', portions: [oatPortion, gonePortion] };
     await saveFood(oats);
 
     const refused = await saveMealAsRecipe(porridge);
@@ -158,7 +158,7 @@ describe('deleting', () => {
     const roux: Recipe = { id: 'roux', name: 'Roux', servings: 1, ingredients: [{ kind: 'food', foodId: 'butter', amount: 50 }] };
     const sauce: Recipe = { id: 'sauce', name: 'Sauce', servings: 2, ingredients: [{ kind: 'recipe', recipeId: 'roux', servings: 1 }] };
     const portion: Portion = { foodId: 'butter', name: 'Butter', baseUnit: 'g', amount: 10, per100: { fat: 82 } };
-    const snack: Entry = { id: 'butter-snack', kind: 'food', time: '2026-11-10T10:00', portion };
+    const snack: Entry = { id: 'butter-snack', kind: 'food', time: '2026-11-10T10:00', occasion: 'snacks', portion };
     await saveFood(butter);
     await saveRecipe(roux);
     await saveRecipe(sauce);

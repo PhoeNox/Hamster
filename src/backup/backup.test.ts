@@ -9,11 +9,12 @@ const breakfast: Entry = {
   id: 'breakfast',
   kind: 'food',
   time: '2026-12-03T08:00',
+  occasion: 'snacks',
   portion: { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } },
 };
 const germanSettings = { trackedNutrients: ['energy' as const], language: 'de' as const };
 
-type Backup = { tables: Record<string, unknown> };
+type Backup = { version: number; tables: Record<string, unknown> };
 
 function withTable(backup: Backup, name: string, rows: unknown): string {
   const tables = { ...backup.tables, [name]: rows };
@@ -41,6 +42,23 @@ describe('backup', () => {
     expect(foods).toEqual([bread]);
     expect(entries).toEqual([breakfast]);
     expect(settings).toEqual(germanSettings);
+  });
+
+  it('gives Entries of a backup from before Occasions the Occasion of their clock time', async () => {
+    await saveEntry(breakfast);
+    const exported = await exportAll();
+    const exportedText = await exported.text();
+    const current = JSON.parse(exportedText) as Backup;
+    const { occasion: _, ...withoutOccasion } = breakfast;
+    const tables = { ...current.tables, entries: [{ ...withoutOccasion, foodIds: ['bread'] }] };
+    const older = { ...current, version: 1, tables };
+    const olderText = JSON.stringify(older);
+    const file = new Blob([olderText]);
+
+    await importAll(file);
+
+    const entries = await readEntriesOfDay('2026-12-03');
+    expect(entries).toEqual([{ ...breakfast, occasion: 'breakfast' }]);
   });
 
   it.each([

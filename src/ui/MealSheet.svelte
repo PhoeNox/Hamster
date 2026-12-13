@@ -5,6 +5,7 @@
   import { formatNumber, t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import EntryNutrients from './EntryNutrients.svelte';
+  import { occasionLabels } from './OccasionSelect.svelte';
 
   let {
     meal,
@@ -28,7 +29,11 @@
 
 <BottomSheet bind:this={sheet} title={meal.name} onClose={() => onClose(editMeal)}>
   <div class="content">
-    <p class="time">
+    <p class="fact">
+      <span>{t('occasion')}</span>
+      <span>{t(occasionLabels[meal.occasion])}</span>
+    </p>
+    <p class="fact">
       <span>{t('time')}</span>
       <span>{clockTimeOf(meal.time)}</span>
     </p>
@@ -59,7 +64,7 @@
     gap: var(--space-4);
   }
 
-  .time {
+  .fact {
     display: flex;
     justify-content: space-between;
     gap: var(--space-4);

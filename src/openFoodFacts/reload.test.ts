@@ -19,6 +19,7 @@ const coffee: Entry = {
   id: 'coffee',
   kind: 'food',
   time: '2026-11-20T08:00',
+  occasion: 'breakfast',
   portion: { foodId: 'milk', name: 'Milk', baseUnit: 'ml', amount: 50, per100: { energy: 70 } },
 };
 

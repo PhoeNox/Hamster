@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { startMeal, timeOnDay, type Meal } from '../domain/diary';
+  import { occasionAt, startMeal, timeOnDay, type Meal, type Occasion } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage, t } from '../i18n/i18n.svelte';
   import { onBack } from './backButton';
@@ -20,6 +20,7 @@
   let tab = $state<Tab>('day');
   let day = $state(today());
   let logSheetOpen = $state(false);
+  let occasion = $state<Occasion>('snacks');
   let logging = $state.raw<{ kind: 'food' | 'barcode' | 'recipe' } | { kind: 'meal'; meal: Meal }>();
 
   $effect(() => {
@@ -35,13 +36,20 @@
     tab = selected;
   }
 
+  function openLogSheet() {
+    const now = new Date();
+    const time = timeOnDay(day, now);
+    occasion = occasionAt(time);
+    logSheetOpen = true;
+  }
+
   function startLogging(choice: LogChoice | undefined) {
     logSheetOpen = false;
     if (choice === 'meal') {
       const now = new Date();
       const time = timeOnDay(day, now);
       const id = crypto.randomUUID();
-      const meal = startMeal(id, time);
+      const meal = startMeal(id, time, occasion);
       logging = { kind: 'meal', meal };
     } else if (choice) {
       logging = { kind: choice };
@@ -56,10 +64,11 @@
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
       kind={logging.kind}
+      {occasion}
       onDone={() => (logging = undefined)}
     />
   {:else if logging?.kind === 'recipe'}
-    <RecipeLogger {day} onDone={() => (logging = undefined)} />
+    <RecipeLogger {day} {occasion} onDone={() => (logging = undefined)} />
   {:else if logging?.kind === 'meal'}
     <MealEditor
       meal={logging.meal}
@@ -74,7 +83,7 @@
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
     />
-    <Fab label={t('log')} onclick={() => (logSheetOpen = true)} />
+    <Fab label={t('log')} onclick={openLogSheet} />
   {:else if tab === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
   {:else if tab === 'recipes'}

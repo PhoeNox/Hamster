@@ -1,5 +1,5 @@
 import { Dexie, type Table } from 'dexie';
-import { backfill, foodIdsOf, type Entry, type Meal } from '../domain/diary';
+import { backfill, foodIdsOf, occasionAt, type Entry, type Meal } from '../domain/diary';
 import { findByBarcode, filterByName, type Food } from '../domain/foods';
 import { deletedFoodsOf, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
@@ -24,6 +24,15 @@ db.version(1).stores({
   recipes: 'id',
   dailyTargets: '[nutrient+validFrom]',
 });
+
+db.version(2).upgrade((transaction) =>
+  transaction
+    .table<StoredEntry>('entries')
+    .toCollection()
+    .modify((entry) => {
+      entry.occasion = occasionAt(entry.time);
+    }),
+);
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {
   const saved = await db.settings.get(settingsKey);

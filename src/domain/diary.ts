@@ -9,9 +9,21 @@ export type Portion = {
   per100: NutrientValues;
 };
 
-export type FoodEntry = { id: string; kind: 'food'; time: string; portion: Portion };
+export const occasions = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 
-export type Meal = { id: string; kind: 'meal'; time: string; name: string; recipeId?: string; portions: Portion[] };
+export type Occasion = (typeof occasions)[number];
+
+export type FoodEntry = { id: string; kind: 'food'; time: string; occasion: Occasion; portion: Portion };
+
+export type Meal = {
+  id: string;
+  kind: 'meal';
+  time: string;
+  occasion: Occasion;
+  name: string;
+  recipeId?: string;
+  portions: Portion[];
+};
 
 export type Entry = FoodEntry | Meal;
 
@@ -37,6 +49,14 @@ export function clockTimeOf(time: string): string {
   return time.slice(11);
 }
 
+export function occasionAt(time: string): Occasion {
+  const clockTime = clockTimeOf(time);
+  if (clockTime >= '04:00' && clockTime < '11:00') return 'breakfast';
+  if (clockTime >= '11:00' && clockTime < '15:00') return 'lunch';
+  if (clockTime >= '17:00' && clockTime < '22:00') return 'dinner';
+  return 'snacks';
+}
+
 export function addDays(day: string, offset: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
@@ -57,13 +77,13 @@ export function portionOf(food: Food, amount: number): Portion {
   return { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };
 }
 
-export function logFood(id: string, food: Food, amount: number, time: string): FoodEntry {
+export function logFood(id: string, food: Food, amount: number, time: string, occasion: Occasion): FoodEntry {
   const portion = portionOf(food, amount);
-  return { id, kind: 'food', time, portion };
+  return { id, kind: 'food', time, occasion, portion };
 }
 
-export function startMeal(id: string, time: string): Meal {
-  return { id, kind: 'meal', time, name: '', portions: [] };
+export function startMeal(id: string, time: string, occasion: Occasion): Meal {
+  return { id, kind: 'meal', time, occasion, name: '', portions: [] };
 }
 
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {
