@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Occasion } from '../domain/diary';
   import type { BaseUnit, Serving } from '../domain/foods';
-  import type { AmountInput } from '../domain/units';
+  import { switchUnit, type AmountInput } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
   import UnitSelect from './UnitSelect.svelte';
@@ -25,7 +25,7 @@
     required
     aria-label={t('amount')}
   />
-  <UnitSelect {baseUnit} {servings} bind:unit={() => input.unit, (unit) => (input = { ...input, unit })} />
+  <UnitSelect {baseUnit} {servings} bind:unit={() => input.unit, (unit) => (input = switchUnit(input, unit))} />
 </div>
 
 <label>

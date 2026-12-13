@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Food } from '../domain/foods';
-  import { amountOf, inBaseUnit, initialAmount } from '../domain/units';
+  import { amountOf, inBaseUnit, initialAmount, switchUnit } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import UnitSelect from './UnitSelect.svelte';
 
@@ -27,7 +27,7 @@
   <UnitSelect
     baseUnit={food.baseUnit}
     servings={food.servings}
-    bind:unit={() => input.unit, (unit) => (input = { ...input, unit })}
+    bind:unit={() => input.unit, (unit) => (input = switchUnit(input, unit))}
   />
   <button type="button" onclick={add}>{t('add')}</button>
 </div>

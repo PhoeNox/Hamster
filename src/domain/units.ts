@@ -14,3 +14,11 @@ export function amountOf(input: AmountInput): number {
   const factor = input.unit === 'baseUnit' ? 1 : input.unit.amount;
   return input.quantity * factor;
 }
+
+export function switchUnit(input: AmountInput, unit: Unit): AmountInput {
+  if (unit === 'baseUnit') {
+    const amount = amountOf(input);
+    return inBaseUnit(amount);
+  }
+  return { quantity: 1, unit };
+}
