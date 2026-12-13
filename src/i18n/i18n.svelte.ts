@@ -1,3 +1,4 @@
+import type { Occasion } from '../domain/diary';
 import type { Language } from '../domain/settings';
 import type { NutrientGroup, NutrientKey } from '../domain/nutrients';
 import { countedMessage, plainMessage, type CountedKey, type PlainKey } from './messages';
@@ -16,6 +17,17 @@ export function t(key: PlainKey): string {
 
 export function tCount(one: CountedKey, other: CountedKey, count: number): string {
   return countedMessage(current, one, other, count);
+}
+
+const logLabels: Record<Occasion, PlainKey> = {
+  breakfast: 'logToBreakfast',
+  lunch: 'logToLunch',
+  dinner: 'logToDinner',
+  snacks: 'logToSnacks',
+};
+
+export function logLabel(occasion: Occasion): string {
+  return plainMessage(current, logLabels[occasion]);
 }
 
 export function nutrientName(key: NutrientKey): string {

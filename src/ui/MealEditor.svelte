@@ -20,8 +20,15 @@
     meal,
     trackedNutrients,
     language,
+    onCancel,
     onDone,
-  }: { meal: Meal | MealDraft; trackedNutrients: NutrientKey[]; language: Language; onDone: () => void } = $props();
+  }: {
+    meal: Meal | MealDraft;
+    trackedNutrients: NutrientKey[];
+    language: Language;
+    onCancel: () => void;
+    onDone: () => void;
+  } = $props();
 
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);
@@ -107,7 +114,7 @@
   <form bind:this={form} onsubmit={save}>
     <FullScreenPage
       title={'id' in initial ? t('editMeal') : t('newMeal')}
-      onCancel={onDone}
+      {onCancel}
       dirty={formValues !== pristineFormValues}
       destructive={'id' in initial ? deleteButton : undefined}
     >

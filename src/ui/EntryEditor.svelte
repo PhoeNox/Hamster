@@ -13,8 +13,9 @@
   let {
     entry,
     trackedNutrients,
+    onCancel,
     onDone,
-  }: { entry: FoodEntry | FoodEntryDraft; trackedNutrients: NutrientKey[]; onDone: () => void } = $props();
+  }: { entry: FoodEntry | FoodEntryDraft; trackedNutrients: NutrientKey[]; onCancel: () => void; onDone: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(entry));
   let input = $state.raw(inBaseUnit(initial.portion.amount));
@@ -53,7 +54,7 @@
 <form onsubmit={save}>
   <FullScreenPage
     title={initial.portion.name}
-    onCancel={onDone}
+    {onCancel}
     dirty={formValues !== pristineFormValues}
     destructive={remove ? deleteButton : undefined}
   >

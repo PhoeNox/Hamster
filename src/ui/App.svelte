@@ -1,16 +1,13 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { startMeal, type MealDraft, type Occasion } from '../domain/diary';
+  import type { Occasion } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage } from '../i18n/i18n.svelte';
   import { onBack } from './backButton';
-  import { nowOn, today } from './clock.svelte';
+  import { today } from './clock.svelte';
   import DayView from './DayView.svelte';
-  import FoodLogger from './FoodLogger.svelte';
   import Foods from './Foods.svelte';
-  import LogSheet, { type LogChoice } from './LogSheet.svelte';
-  import MealEditor from './MealEditor.svelte';
-  import RecipeLogger from './RecipeLogger.svelte';
+  import LogPage from './LogPage.svelte';
   import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
   import TabBar, { type Tab } from './TabBar.svelte';
@@ -18,8 +15,7 @@
   const settings = liveQuery(() => readSettings(navigator.languages));
   let tab = $state<Tab>('day');
   let day = $state(today());
-  let logSheetOccasion = $state<Occasion>();
-  let logging = $state.raw<{ kind: 'food' | 'barcode' | 'recipe'; occasion: Occasion } | { kind: 'meal'; meal: MealDraft }>();
+  let loggingTo = $state<Occasion>();
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
@@ -30,47 +26,26 @@
   });
 
   function select(selected: Tab) {
-    logging = undefined;
+    loggingTo = undefined;
     tab = selected;
-  }
-
-  function startLogging(choice: LogChoice | undefined, occasion: Occasion) {
-    logSheetOccasion = undefined;
-    if (choice === 'meal') {
-      const time = nowOn(day);
-      const meal = startMeal(time, occasion);
-      logging = { kind: 'meal', meal };
-    } else if (choice) {
-      logging = { kind: choice, occasion };
-    }
   }
 </script>
 
 {#if $settings}
-  {#if logging?.kind === 'food' || logging?.kind === 'barcode'}
-    <FoodLogger
+  {#if loggingTo}
+    <LogPage
       {day}
+      occasion={loggingTo}
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
-      kind={logging.kind}
-      occasion={logging.occasion}
-      onDone={() => (logging = undefined)}
-    />
-  {:else if logging?.kind === 'recipe'}
-    <RecipeLogger {day} occasion={logging.occasion} onDone={() => (logging = undefined)} />
-  {:else if logging?.kind === 'meal'}
-    <MealEditor
-      meal={logging.meal}
-      trackedNutrients={$settings.trackedNutrients}
-      language={$settings.language}
-      onDone={() => (logging = undefined)}
+      onDone={() => (loggingTo = undefined)}
     />
   {:else if tab === 'day'}
     <DayView
       bind:day
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
-      onLog={(occasion) => (logSheetOccasion = occasion)}
+      onLog={(occasion) => (loggingTo = occasion)}
     />
   {:else if tab === 'foods'}
     <Foods trackedNutrients={$settings.trackedNutrients} language={$settings.language} />
@@ -81,9 +56,4 @@
   {/if}
 
   <TabBar current={tab} onSelect={select} />
-
-  {#if logSheetOccasion}
-    {@const occasion = logSheetOccasion}
-    <LogSheet onClose={(choice) => startLogging(choice, occasion)} />
-  {/if}
 {/if}

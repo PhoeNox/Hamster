@@ -7,55 +7,47 @@
   import { nowOn } from './clock.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
-  import RecipeSearch from './RecipeSearch.svelte';
 
-  let { day, occasion: initialOccasion, onDone }: { day: string; occasion: Occasion; onDone: () => void } = $props();
+  let {
+    recipe,
+    day,
+    occasion: initialOccasion,
+    onCancel,
+    onDone,
+  }: { recipe: Recipe; day: string; occasion: Occasion; onCancel: () => void; onDone: () => void } = $props();
 
-  let picked = $state.raw<Recipe>();
   let servingsEaten = $state(1);
   let time = $state(untrack(() => nowOn(day)));
   let occasion = $state(untrack(() => initialOccasion));
 
   async function log(event: SubmitEvent) {
     event.preventDefault();
-    if (!picked) throw new Error('A Recipe was logged before one was picked');
-    await logRecipeAsMeal(picked.id, servingsEaten, time, occasion);
+    await logRecipeAsMeal(recipe.id, servingsEaten, time, occasion);
     onDone();
   }
 </script>
 
-{#snippet saveButton()}
-  <button type="submit" class="primary">{t('save')}</button>
-{/snippet}
-
 <form onsubmit={log}>
-  <FullScreenPage title={t('logRecipe')} onCancel={onDone} actions={picked ? saveButton : undefined}>
-    {#if picked}
-      <h2>{picked.name}</h2>
+  <FullScreenPage title={recipe.name} {onCancel}>
+    <label>
+      {t('servingsEaten')}
+      <input type="number" inputmode="decimal" min="0" step="any" bind:value={servingsEaten} required />
+    </label>
 
-      <label>
-        {t('servingsEaten')}
-        <input type="number" inputmode="decimal" min="0" step="any" bind:value={servingsEaten} required />
-      </label>
+    <label>
+      {t('time')}
+      <input type="datetime-local" bind:value={time} required />
+    </label>
 
-      <label>
-        {t('time')}
-        <input type="datetime-local" bind:value={time} required />
-      </label>
+    <OccasionSelect bind:occasion />
 
-      <OccasionSelect bind:occasion />
-    {:else}
-      <RecipeSearch onPick={(recipe) => (picked = recipe)} />
-    {/if}
+    {#snippet actions()}
+      <button type="submit" class="primary">{t('save')}</button>
+    {/snippet}
   </FullScreenPage>
 </form>
 
 <style>
-  h2 {
-    font-size: var(--text-l);
-    margin: 0;
-  }
-
   label {
     display: flex;
     justify-content: space-between;

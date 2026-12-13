@@ -69,7 +69,7 @@
 {#if scanning}
   <BarcodeScanner onScan={lookUp} onCancel={() => (scanning = false)} />
 {:else}
-  <p class="actions">
+  <p class="icon-buttons">
     <button type="button" onclick={() => (scanning = true)}>
       <Icon name="scan" />
       {t('scanBarcode')}
@@ -165,19 +165,5 @@
 
   .empty {
     text-align: center;
-  }
-
-  .actions {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .actions :global(button) {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
   }
 </style>

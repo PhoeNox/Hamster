@@ -4,8 +4,7 @@
   import type { NutrientKey, NutrientTotal } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { readEntriesOfDay, readTargetsOn } from '../storage/db';
-  import type { PlainKey } from '../i18n/messages';
-  import { formatNumber, formatNutrient, t, tCount } from '../i18n/i18n.svelte';
+  import { formatNumber, formatNutrient, logLabel, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import Icon from './Icon.svelte';
@@ -24,13 +23,6 @@
     language: Language;
     onLog: (occasion: Occasion) => void;
   } = $props();
-
-  const logLabels: Record<Occasion, PlainKey> = {
-    breakfast: 'logToBreakfast',
-    lunch: 'logToLunch',
-    dinner: 'logToDinner',
-    snacks: 'logToSnacks',
-  };
 
   let editingFoodEntry = $state.raw<FoodEntry>();
   let editingMeal = $state.raw<Meal>();
@@ -53,6 +45,11 @@
     }
     editingFoodEntry = entry;
   }
+
+  function closeEditor() {
+    editingMeal = undefined;
+    editingFoodEntry = undefined;
+  }
 </script>
 
 {#snippet energyLabel(energy: NutrientTotal | undefined)}
@@ -62,9 +59,9 @@
 {/snippet}
 
 {#if editingMeal}
-  <MealEditor meal={editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
+  <MealEditor meal={editingMeal} {trackedNutrients} {language} onCancel={closeEditor} onDone={closeEditor} />
 {:else if editingFoodEntry}
-  <EntryEditor entry={editingFoodEntry} {trackedNutrients} onDone={() => (editingFoodEntry = undefined)} />
+  <EntryEditor entry={editingFoodEntry} {trackedNutrients} onCancel={closeEditor} onDone={closeEditor} />
 {:else}
   <DayHeader bind:day />
 
@@ -83,7 +80,7 @@
           <header>
             <h2 id={headingId}>{t(group.occasion)}</h2>
             {@render energyLabel(energy)}
-            <button type="button" class="add" aria-label={t(logLabels[group.occasion])} onclick={() => onLog(group.occasion)}>
+            <button type="button" class="add" aria-label={logLabel(group.occasion)} onclick={() => onLog(group.occasion)}>
               <Icon name="plus" />
             </button>
           </header>

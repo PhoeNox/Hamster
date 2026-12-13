@@ -55,10 +55,29 @@ test('day view with more than five Tracked Nutrients', async ({ page }) => {
   await expect(page).toHaveScreenshot('day-view-many-nutrients.png');
 });
 
-test('log sheet', async ({ page }) => {
-  await page.getByRole('button', { name: 'Log to Breakfast' }).click();
-  await expect(page.getByRole('dialog', { name: 'Log' })).toBeVisible();
-  await expect(page).toHaveScreenshot('log-sheet.png');
+test('log page', async ({ page }) => {
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await page.getByRole('button', { name: 'Log to Snacks' }).click();
+  await expect(page.getByRole('heading', { name: 'Log to Snacks' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Recipes' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Foods' })).toBeVisible();
+  await expect(tabBar(page)).toBeHidden();
+  await expect(page).toHaveScreenshot('log-page.png');
+
+  await page.getByRole('region', { name: 'Recipes' }).getByRole('button', { name: 'Porridge' }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Servings eaten' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('searchbox', { name: 'Search Recipes and Foods' }).fill('banana');
+  await page.getByRole('region', { name: 'Foods' }).getByRole('button', { name: /Banana/ }).click();
+  await expect(page.getByRole('heading', { name: 'Banana' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Log to Snacks' })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search Recipes and Foods' })).toHaveValue('banana');
+
+  await page.getByRole('region', { name: 'Foods' }).getByRole('button', { name: /Banana/ }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByRole('button', { name: /Banana/ })).toBeVisible();
 });
 
 test('recipe editor', async ({ page }) => {
