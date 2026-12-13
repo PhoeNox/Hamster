@@ -62,7 +62,7 @@
     {/if}
   {/key}
 </FoodSearch>
-<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={onDraft} />
+<OpenFoodFactsSearch {query} {language} {trackedNutrients} {onPick} onImport={onDraft} />
 
 <style>
   .actions {

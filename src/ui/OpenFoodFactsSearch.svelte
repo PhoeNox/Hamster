@@ -1,20 +1,23 @@
 <script lang="ts">
-  import type { FoodDraft } from '../domain/foods';
+  import type { Food, FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { fetchByBarcode, searchByName } from '../openFoodFacts/client';
-  import { productName, toFoodDraft, type OffProduct } from '../openFoodFacts/mapping';
+  import { searchByName } from '../openFoodFacts/client';
+  import { productName, type OffProduct } from '../openFoodFacts/mapping';
+  import { resolveBarcode } from '../openFoodFacts/resolve';
   import { t } from '../i18n/i18n.svelte';
 
   let {
     query,
     language,
     trackedNutrients,
+    onPick,
     onImport,
   }: {
     query: string;
     language: Language;
     trackedNutrients: NutrientKey[];
+    onPick: (food: Food) => void;
     onImport: (draft: FoodDraft) => void;
   } = $props();
 
@@ -31,12 +34,12 @@
   }
 
   async function importProduct(code: string) {
-    await whileBusy(async () => {
-      const product = await fetchByBarcode(code);
-      if (!product) throw new Error(`Open Food Facts has no product ${code}`);
-      const draft = toFoodDraft(product, trackedNutrients, language);
-      onImport(draft);
-    });
+    status = 'busy';
+    const resolution = await resolveBarcode(code, trackedNutrients, language);
+    status = 'idle';
+    if (resolution.kind === 'stored') onPick(resolution.food);
+    else if (resolution.kind === 'imported') onImport(resolution.draft);
+    else status = 'failed';
   }
 
   async function whileBusy(work: () => Promise<void>) {
