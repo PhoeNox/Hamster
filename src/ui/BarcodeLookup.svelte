@@ -1,22 +1,16 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
-  import type { Language } from '../domain/settings';
-  import { resolveBarcode } from '../openFoodFacts/resolve';
+  import { customFoodDraft, type FoodDraft } from '../domain/foods';
+  import type { Resolve } from '../openFoodFacts/resolve';
   import { t } from '../i18n/i18n.svelte';
 
   let {
     barcode,
-    trackedNutrients,
-    language,
-    onPick,
+    resolve,
     onDraft,
   }: {
     barcode: string;
-    trackedNutrients: NutrientKey[];
-    language: Language;
-    onPick: (food: Food) => void;
+    resolve: Resolve;
     onDraft: (draft: FoodDraft) => void;
   } = $props();
 
@@ -29,10 +23,8 @@
 
   async function lookUp(scanned: string) {
     status = 'busy';
-    const resolution = await resolveBarcode(scanned, trackedNutrients, language);
-    if (resolution.kind === 'stored') onPick(resolution.food);
-    else if (resolution.kind === 'imported') onDraft(resolution.draft);
-    else status = resolution.kind;
+    const unresolved = await resolve(scanned);
+    if (unresolved) status = unresolved;
   }
 
   function createCustomDraft() {

@@ -5,6 +5,7 @@
   import type { NutrientKey } from '../domain/nutrients';
   import type { Recipe } from '../domain/recipes';
   import type { Language } from '../domain/settings';
+  import { resolveBarcode } from '../openFoodFacts/resolve';
   import { searchFoods, searchRecipes } from '../storage/db';
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import BarcodeLookup from './BarcodeLookup.svelte';
@@ -52,6 +53,13 @@
     scan = { barcode };
   }
 
+  async function resolve(barcode: string) {
+    const resolution = await resolveBarcode(barcode, trackedNutrients, language);
+    if (resolution.kind === 'stored') onPick(resolution.food);
+    else if (resolution.kind === 'imported') onDraft(resolution.draft);
+    else return resolution.kind;
+  }
+
   function createCustomDraft() {
     const draft = customFoodDraft();
     onDraft(draft);
@@ -86,7 +94,7 @@
 
 {#key scan}
   {#if scan}
-    <BarcodeLookup barcode={scan.barcode} {trackedNutrients} {language} {onPick} {onDraft} />
+    <BarcodeLookup barcode={scan.barcode} {resolve} {onDraft} />
   {/if}
 {/key}
 
@@ -116,7 +124,7 @@
   {/if}
 {/if}
 
-<OpenFoodFactsSearch {query} {language} {trackedNutrients} {onPick} onImport={onDraft} />
+<OpenFoodFactsSearch {query} {resolve} />
 
 {#snippet foodRows(foods: Food[])}
   <ul class="rows">

@@ -11,6 +11,10 @@ export type BarcodeResolution =
   | { kind: 'unknown' }
   | { kind: 'failed' };
 
+// Resolves a barcode and hands a stored Food or an imported Draft on to the caller;
+// it returns only what it could not resolve.
+export type Resolve = (barcode: string) => Promise<'unknown' | 'failed' | undefined>;
+
 export async function resolveBarcode(barcode: string, tracked: NutrientKey[], language: Language): Promise<BarcodeResolution> {
   const food = await findFoodByBarcode(barcode);
   if (food) return { kind: 'stored', food };

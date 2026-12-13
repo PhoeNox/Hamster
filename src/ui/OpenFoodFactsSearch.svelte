@@ -1,25 +1,13 @@
 <script lang="ts">
-  import type { Food, FoodDraft } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
-  import type { Language } from '../domain/settings';
   import { searchByName } from '../openFoodFacts/client';
   import { productName, type OffProduct } from '../openFoodFacts/mapping';
-  import { resolveBarcode } from '../openFoodFacts/resolve';
+  import type { Resolve } from '../openFoodFacts/resolve';
   import { t } from '../i18n/i18n.svelte';
+  import { currentSettings } from './settings.svelte';
 
-  let {
-    query,
-    language,
-    trackedNutrients,
-    onPick,
-    onImport,
-  }: {
-    query: string;
-    language: Language;
-    trackedNutrients: NutrientKey[];
-    onPick: (food: Food) => void;
-    onImport: (draft: FoodDraft) => void;
-  } = $props();
+  let { query, resolve }: { query: string; resolve: Resolve } = $props();
+
+  const language = $derived(currentSettings().language);
 
   let status = $state<'idle' | 'busy' | 'failed'>('idle');
   let searched = $state.raw<{ query: string; products: OffProduct[] }>();
@@ -35,11 +23,9 @@
 
   async function importProduct(code: string) {
     status = 'busy';
-    const resolution = await resolveBarcode(code, trackedNutrients, language);
+    const unresolved = await resolve(code);
     status = 'idle';
-    if (resolution.kind === 'stored') onPick(resolution.food);
-    else if (resolution.kind === 'imported') onImport(resolution.draft);
-    else status = 'failed';
+    if (unresolved) status = 'failed';
   }
 
   async function whileBusy(work: () => Promise<void>) {
