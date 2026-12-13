@@ -14,10 +14,15 @@ export function initialInput(): AmountInput {
   return inBaseUnit(initialAmount);
 }
 
-export function amountOf(input: AmountInput): number | undefined {
-  const { quantity, unit } = input;
+export function positiveQuantity(quantity: number | null): number | undefined {
   if (quantity === null || Number.isNaN(quantity) || quantity <= 0) return undefined;
-  const factor = unit === 'baseUnit' ? 1 : unit.amount;
+  return quantity;
+}
+
+export function amountOf(input: AmountInput): number | undefined {
+  const quantity = positiveQuantity(input.quantity);
+  if (quantity === undefined) return undefined;
+  const factor = input.unit === 'baseUnit' ? 1 : input.unit.amount;
   return quantity * factor;
 }
 

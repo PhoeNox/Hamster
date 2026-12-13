@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { Occasion } from '../domain/diary';
   import type { Recipe } from '../domain/recipes';
+  import { positiveQuantity } from '../domain/units';
   import { logRecipeAsMeal } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import { nowOn } from './clock.svelte';
@@ -16,12 +17,15 @@
     onDone,
   }: { recipe: Recipe; day: string; occasion: Occasion; onCancel: () => void; onDone: () => void } = $props();
 
-  let servingsEaten = $state(1);
+  let quantity = $state<number | null>(1);
   let time = $state(untrack(() => nowOn(day)));
   let occasion = $state(untrack(() => initialOccasion));
 
+  const servingsEaten = $derived(positiveQuantity(quantity));
+
   async function log(event: SubmitEvent) {
     event.preventDefault();
+    if (servingsEaten === undefined) throw new Error('Logged a Recipe without a positive number of Servings');
     await logRecipeAsMeal(recipe.id, servingsEaten, time, occasion);
     onDone();
   }
@@ -31,7 +35,7 @@
   <FullScreenPage title={recipe.name} {onCancel}>
     <label>
       {t('servingsEaten')}
-      <input type="number" inputmode="decimal" min="0" step="any" bind:value={servingsEaten} required />
+      <input type="number" inputmode="decimal" min="0" step="any" bind:value={quantity} required />
     </label>
 
     <label>
@@ -42,7 +46,7 @@
     <OccasionSelect bind:occasion />
 
     {#snippet actions()}
-      <button type="submit" class="primary">{t('save')}</button>
+      <button type="submit" class="primary" disabled={servingsEaten === undefined}>{t('save')}</button>
     {/snippet}
   </FullScreenPage>
 </form>

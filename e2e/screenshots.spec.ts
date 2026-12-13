@@ -80,6 +80,21 @@ test('log page', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Snacks' }).getByRole('button', { name: /Banana/ })).toBeVisible();
 });
 
+test('logging a Recipe needs a positive number of Servings', async ({ page }) => {
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await page.getByRole('button', { name: 'Log to Snacks' }).click();
+  await page.getByRole('region', { name: 'Recipes' }).getByRole('button', { name: 'Porridge' }).click();
+  const servingsEaten = page.getByRole('spinbutton', { name: 'Servings eaten' });
+  const save = page.getByRole('button', { name: 'Save' });
+
+  await servingsEaten.fill('0');
+  await expect(save).toBeDisabled();
+
+  await servingsEaten.fill('0.5');
+  await save.click();
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByRole('button', { name: /Porridge/ })).toBeVisible();
+});
+
 test('recipe editor', async ({ page }) => {
   await tabBar(page).getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();

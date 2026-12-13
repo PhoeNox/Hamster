@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Serving } from './foods';
-import { amountOf, inBaseUnit, initialInput, switchUnit } from './units';
+import { amountOf, inBaseUnit, initialInput, positiveQuantity, switchUnit } from './units';
 
 const egg: Serving = { name: '1 egg', amount: 60 };
 
@@ -26,6 +26,16 @@ describe('amountOf', () => {
       const input = { quantity, unit: egg };
       expect(amountOf(input)).toBeUndefined();
     }
+  });
+});
+
+describe('positiveQuantity', () => {
+  it('is the quantity itself when it is positive', () => {
+    expect(positiveQuantity(0.5)).toBe(0.5);
+  });
+
+  it('is undefined for a quantity that is empty or not positive', () => {
+    for (const quantity of [null, 0, -1, Number.NaN]) expect(positiveQuantity(quantity)).toBeUndefined();
   });
 });
 
