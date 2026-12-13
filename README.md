@@ -40,7 +40,7 @@ Requires Node.js 24; the screenshot tests also need Docker.
 ```sh
 npm ci
 npm run dev       # dev server at http://localhost:5173/Hamster/
-npm run check     # lint, type-check and unit tests (also the pre-commit hook)
+npm run check     # lint, type-check and unit tests (the pre-commit hook runs it and npm run e2e on the staged files)
 npm run build     # production build into dist/
 ```
 

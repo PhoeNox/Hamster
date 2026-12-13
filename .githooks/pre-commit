@@ -1,5 +1,8 @@
 #!/bin/sh
-# Refuses the commit when `npm run check` fails. Activated by `npm install`/`npm ci` (see "prepare" in package.json).
+# Refuses the commit when `npm run check` or the screenshot tests fail on the staged files.
+# Activated by `npm install`/`npm ci` (see "prepare" in package.json).
+# Checks run on a copy of the index, so unstaged edits cannot make a broken commit pass.
+set -eu
 
 if [ ! -d node_modules ]; then
   echo "pre-commit: node_modules is missing in $(pwd)." >&2
@@ -8,4 +11,26 @@ if [ ! -d node_modules ]; then
   exit 1
 fi
 
-exec npm run --silent check
+checkout=$(pwd)
+modules=$(realpath node_modules)
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+
+git checkout-index --all --prefix="$staged/"
+ln -s "$modules" "$staged/node_modules"
+cd "$staged"
+
+npm run --silent check
+
+# Prose-only commits cannot change a screenshot.
+if git -C "$checkout" diff --cached --name-only | grep -qv '\.md$'; then
+  if ! npm run --silent e2e; then
+    if [ -d test-results ]; then
+      rm -rf "$checkout/test-results"
+      cp -r test-results "$checkout/test-results"
+      echo "pre-commit: screenshot diffs are in test-results/." >&2
+    fi
+    echo "pre-commit: for an intended change, run 'npm run e2e:approve' and stage docs/screenshots/." >&2
+    exit 1
+  fi
+fi
