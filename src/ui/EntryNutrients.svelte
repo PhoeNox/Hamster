@@ -2,6 +2,7 @@
   import { portionTotals, type Portion } from '../domain/diary';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
+  import NutrientSwatch from './NutrientSwatch.svelte';
 
   let { portions, trackedNutrients }: { portions: Portion[]; trackedNutrients: NutrientKey[] } = $props();
 
@@ -14,7 +15,7 @@
     {#each trackedNutrients as key (key)}
       {@const missing = totals.missing[key] ?? 0}
       <div class="nutrient">
-        <dt>{nutrientName(key)}</dt>
+        <dt><NutrientSwatch nutrient={key} />{nutrientName(key)}</dt>
         <dd>
           {#if missing === portions.length}
             <span class="muted">{t('unknownValue')}</span>

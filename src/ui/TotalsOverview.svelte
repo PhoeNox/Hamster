@@ -4,6 +4,7 @@
   import { totalsOverview, type NutrientBar } from '../domain/totalsOverview';
   import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
+  import { nutrientColour } from './NutrientSwatch.svelte';
 
   let {
     totals,
@@ -35,7 +36,7 @@
     {#if row.band}
       <div class="band" style:left={percent(row.band.from)} style:width={percent(row.band.to - row.band.from)}></div>
     {/if}
-    <div class="fill {row.status ?? 'untargeted'}" style:width={percent(row.fill)}></div>
+    <div class="fill" style:width={percent(row.fill)} style:background={nutrientColour(row.nutrient)}></div>
     {#if row.minMark !== undefined}
       <div class="mark" style:left={percent(row.minMark)}></div>
     {/if}
@@ -182,13 +183,8 @@
     background: var(--neutral);
   }
 
-  .fill.within {
+  .hero .fill {
     background: var(--accent);
-  }
-
-  .fill.below,
-  .fill.above {
-    background: var(--warning);
   }
 
   .mark {

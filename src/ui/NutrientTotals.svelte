@@ -1,6 +1,7 @@
 <script lang="ts">
   import { nutrientCatalog, type NutrientKey, type Totals } from '../domain/nutrients';
   import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
+  import NutrientSwatch from './NutrientSwatch.svelte';
 
   let { totals, trackedNutrients }: { totals: Totals; trackedNutrients: NutrientKey[] } = $props();
 </script>
@@ -9,7 +10,7 @@
   {#each trackedNutrients as key (key)}
     {@const total = totals.total[key] ?? 0}
     {@const missing = totals.missing[key] ?? 0}
-    <dt>{nutrientName(key)}</dt>
+    <dt><NutrientSwatch nutrient={key} />{nutrientName(key)}</dt>
     <dd>
       {formatNumber(total)} {nutrientCatalog[key].unit}
       {#if missing > 0}
