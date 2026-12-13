@@ -3,20 +3,20 @@ import { t, tCount } from './i18n.svelte';
 
 describe('counted messages', () => {
   it('render the singular for one and the plural with the count otherwise', () => {
-    const rendered = [0, 1, 2].map((count) => tCount('entryCountOne', 'entryCount', count));
+    const rendered = [0, 1, 2].map((count) => tCount('entryWithoutValueCountOne', 'entryWithoutValueCount', count));
 
-    expect(rendered).toEqual(['0 Entries', '1 Entry', '2 Entries']);
+    expect(rendered).toEqual(['0 Entries without value', '1 Entry without value', '2 Entries without value']);
   });
 
   it('cannot be fetched through t', () => {
     // @ts-expect-error a counted message renders only through tCount
-    t('entryCount');
+    t('entryWithoutValueCount');
     // @ts-expect-error a counted message renders only through tCount
-    t('entryCountOne');
+    t('entryWithoutValueCountOne');
   });
 
   it('accept only counted messages in tCount', () => {
     // @ts-expect-error a plain message has no count to render
-    tCount('today', 'entryCount', 2);
+    tCount('today', 'entryWithoutValueCount', 2);
   });
 });

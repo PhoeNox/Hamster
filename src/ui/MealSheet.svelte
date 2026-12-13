@@ -5,7 +5,6 @@
   import { formatNumber, t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import EntryNutrients from './EntryNutrients.svelte';
-  import { occasionLabels } from './OccasionSelect.svelte';
 
   let {
     meal,
@@ -31,7 +30,7 @@
   <div class="content">
     <p class="fact">
       <span>{t('occasion')}</span>
-      <span>{t(occasionLabels[meal.occasion])}</span>
+      <span>{t(meal.occasion)}</span>
     </p>
     <p class="fact">
       <span>{t('time')}</span>

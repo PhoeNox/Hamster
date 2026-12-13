@@ -152,6 +152,19 @@ button.close {
   background: var(--track);
 }
 
+button.add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -243,6 +256,10 @@ ul.rows button {
   background: none;
   text-align: start;
   outline-offset: -2px;
+}
+
+ul.rows button:active {
+  background: var(--track);
 }
 
 button.link {

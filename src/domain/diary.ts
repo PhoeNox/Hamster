@@ -95,11 +95,18 @@ export function portionsOf(entry: Entry): Portion[] {
   return entry.kind === 'food' ? [entry.portion] : entry.portions;
 }
 
-export function entryEnergy(entry: Entry): number | undefined {
-  const portions = portionsOf(entry);
+export function energyOf(entries: Entry[]): number | undefined {
+  const portions = entries.flatMap(portionsOf);
   const totals = portionTotals(portions, ['energy']);
   if (totals.missing.energy === portions.length) return undefined;
   return Math.round(totals.total.energy ?? 0);
+}
+
+export function byOccasion(entries: Entry[]): { occasion: Occasion; entries: Entry[] }[] {
+  return occasions.map((occasion) => {
+    const ofOccasion = entries.filter((entry) => entry.occasion === occasion);
+    return { occasion, entries: ofOccasion };
+  });
 }
 
 export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {

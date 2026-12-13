@@ -1,11 +1,12 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { addDays, dayTotals, entryEnergy, type Entry, type FoodEntry, type Meal } from '../domain/diary';
+  import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
   import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
   import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
+  import type { PlainKey } from '../i18n/messages';
   import { formatNumber, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
   import FoodEntrySheet from './FoodEntrySheet.svelte';
@@ -19,11 +20,20 @@
     day = $bindable(),
     trackedNutrients,
     language,
+    onLog,
   }: {
     day: string;
     trackedNutrients: NutrientKey[];
     language: Language;
+    onLog: (occasion: Occasion) => void;
   } = $props();
+
+  const logLabels: Record<Occasion, PlainKey> = {
+    breakfast: 'logToBreakfast',
+    lunch: 'logToLunch',
+    dinner: 'logToDinner',
+    snacks: 'logToSnacks',
+  };
 
   let selected = $state.raw<{ kind: 'food'; entry: FoodEntry; servings: Serving[] } | { kind: 'meal'; meal: Meal }>();
   let editingMeal = $state.raw<Meal>();
@@ -52,73 +62,62 @@
   }
 </script>
 
+{#snippet energyLabel(energy: number | undefined)}
+  {#if energy !== undefined}
+    <span class="energy"><strong>{formatNumber(energy)}</strong> <span class="muted">kcal</span></span>
+  {/if}
+{/snippet}
+
 {#if editingMeal}
   <MealEditor meal={editingMeal} isNew={false} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
 {:else}
   <DayHeader bind:day />
 
   <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
-    {#if $entries?.length === 0}
-      <section class="empty">
-        <svg width="112" height="112" viewBox="60 60 392 392" aria-hidden="true">
-          <circle cx="172" cy="150" r="50" fill="#d9a05b" />
-          <circle cx="340" cy="150" r="50" fill="#d9a05b" />
-          <circle cx="174" cy="153" r="27" fill="#e9b3a2" />
-          <circle cx="338" cy="153" r="27" fill="#e9b3a2" />
-          <ellipse cx="256" cy="268" rx="138" ry="128" fill="#d9a05b" />
-          <circle cx="168" cy="318" r="80" fill="#e8bd7f" />
-          <circle cx="344" cy="318" r="80" fill="#e8bd7f" />
-          <ellipse cx="256" cy="322" rx="70" ry="56" fill="#f4f1e8" />
-          <circle cx="212" cy="244" r="15" fill="#2a1f17" />
-          <circle cx="300" cy="244" r="15" fill="#2a1f17" />
-          <circle cx="217" cy="239" r="5" fill="#fff" />
-          <circle cx="305" cy="239" r="5" fill="#fff" />
-          <ellipse cx="256" cy="292" rx="13" ry="9" fill="#c9776b" />
-          <path d="M256 301v14M256 315q-12 12-26 4M256 315q12 12 26 4" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round" />
-          <ellipse cx="256" cy="388" rx="21" ry="32" fill="#3b3029" />
-          <ellipse cx="256" cy="386" rx="6" ry="24" fill="#f4f1e8" opacity=".55" />
-          <circle cx="227" cy="400" r="18" fill="#e9b3a2" />
-          <circle cx="285" cy="400" r="18" fill="#e9b3a2" />
-        </svg>
-        <p class="empty-title">{t('noEntries')}</p>
-        <p class="muted">{t('logHint')}</p>
-      </section>
-    {/if}
-
     {#if totals}
       {#key day}
         <TotalsOverview {totals} {trackedNutrients} {targets} />
       {/key}
     {/if}
 
-    {#if $entries?.length}
-      {@const headingId = `entries-${day}`}
-      <section class="entries" aria-labelledby={headingId}>
-        <h2 id={headingId}>{tCount('entryCountOne', 'entryCount', $entries.length)}</h2>
-        <ul>
-          {#each $entries as entry (entry.id)}
-            {@const energy = showsEnergy ? entryEnergy(entry) : undefined}
-            <li>
-              <button type="button" class="row" onclick={() => open(entry)}>
-                <span class="what">
-                  <span>{entry.kind === 'food' ? entry.portion.name : entry.name}</span>
-                  <span class="muted amount">
-                    {#if entry.kind === 'food'}
-                      {formatNumber(entry.portion.amount)} {entry.portion.baseUnit}
-                    {:else}
-                      <Icon name="layers" size={14} />
-                      {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
-                    {/if}
-                  </span>
-                </span>
-                {#if energy !== undefined}
-                  <span class="energy"><strong>{formatNumber(energy)}</strong> <span class="muted">kcal</span></span>
-                {/if}
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </section>
+    {#if $entries}
+      {#each byOccasion($entries) as group (group.occasion)}
+        {@const headingId = `${group.occasion}-${day}`}
+        {@const energy = showsEnergy ? energyOf(group.entries) : undefined}
+        <section class="occasion" aria-labelledby={headingId}>
+          <header>
+            <h2 id={headingId}>{t(group.occasion)}</h2>
+            {@render energyLabel(energy)}
+            <button type="button" class="add" aria-label={t(logLabels[group.occasion])} onclick={() => onLog(group.occasion)}>
+              <Icon name="plus" />
+            </button>
+          </header>
+          {#if group.entries.length}
+            <ul class="rows">
+              {#each group.entries as entry (entry.id)}
+                {@const ofEntry = [entry]}
+                {@const entryEnergy = showsEnergy ? energyOf(ofEntry) : undefined}
+                <li>
+                  <button type="button" onclick={() => open(entry)}>
+                    <span class="what">
+                      <span>{entry.kind === 'food' ? entry.portion.name : entry.name}</span>
+                      <span class="muted amount">
+                        {#if entry.kind === 'food'}
+                          {formatNumber(entry.portion.amount)} {entry.portion.baseUnit}
+                        {:else}
+                          <Icon name="layers" size={14} />
+                          {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
+                        {/if}
+                      </span>
+                    </span>
+                    {@render energyLabel(entryEnergy)}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      {/each}
     {/if}
   </main>
 
@@ -136,49 +135,25 @@
 {/if}
 
 <style>
-  .entries {
+  .occasion {
     display: flex;
     flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .occasion + .occasion {
+    margin-top: var(--space-5);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
     gap: var(--space-3);
   }
 
   h2 {
+    flex: 1;
     margin: 0;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-radius: var(--radius-l);
-    background: var(--card);
-    overflow: hidden;
-  }
-
-  li + li {
-    border-top: 1px solid var(--line);
-  }
-
-  .row {
-    width: 100%;
-    min-height: 3.75rem;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-4);
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    text-align: start;
-  }
-
-  .row:active {
-    background: var(--track);
-  }
-
-  .row:focus-visible {
-    outline-offset: -2px;
   }
 
   .what {
@@ -204,25 +179,5 @@
 
   .muted {
     color: var(--muted);
-  }
-
-  .empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-6) 0;
-    text-align: center;
-  }
-
-  .empty p {
-    margin: 0;
-  }
-
-  .empty .empty-title {
-    margin-top: var(--space-2);
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: 560;
   }
 </style>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, clockTimeOf, dayOf, dayTotals, entryEnergy, foodIdsOf, logFood, occasionAt, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, byOccasion, clockTimeOf, dayOf, dayTotals, energyOf, foodIdsOf, logFood, occasionAt, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -111,25 +111,43 @@ describe('dayTotals', () => {
   });
 });
 
-describe('entryEnergy', () => {
+describe('energyOf', () => {
   it('is the energy of a Food Entry rounded to whole kcal', () => {
     const entry = logEntry(30, { energy: 389 });
 
-    expect(entryEnergy(entry)).toBe(117);
+    expect(energyOf([entry])).toBe(117);
   });
 
-  it('is the sum over the Portions of a Meal, rounded once', () => {
+  it('sums over every Portion of every Entry, rounded once', () => {
     const known = portion(50, { energy: 101 });
     const unknown = portion(10, {});
-    const meal = logMeal([known, known, unknown]);
+    const meal = logMeal([known, unknown]);
+    const entry = logEntry(50, { energy: 101 });
 
-    expect(entryEnergy(meal)).toBe(101);
+    expect(energyOf([meal, entry])).toBe(101);
   });
 
   it('is unknown when no Portion knows its energy', () => {
     const entry = logEntry(100, { protein: 3 });
 
-    expect(entryEnergy(entry)).toBeUndefined();
+    expect(energyOf([entry])).toBeUndefined();
+  });
+});
+
+describe('byOccasion', () => {
+  it('groups the Entries into every Occasion in the order of the day, keeping their order', () => {
+    const lateSnack = { ...logEntry(10, {}), id: 'late', occasion: 'snacks' as const };
+    const breakfast = { ...logEntry(10, {}), id: 'breakfast', occasion: 'breakfast' as const };
+    const earlySnack = { ...logEntry(10, {}), id: 'early', occasion: 'snacks' as const };
+
+    const groups = byOccasion([earlySnack, breakfast, lateSnack]);
+
+    expect(groups).toEqual([
+      { occasion: 'breakfast', entries: [breakfast] },
+      { occasion: 'lunch', entries: [] },
+      { occasion: 'dinner', entries: [] },
+      { occasion: 'snacks', entries: [earlySnack, lateSnack] },
+    ]);
   });
 });
 

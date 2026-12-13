@@ -9,7 +9,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('day view', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: '6 Entries' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dinner' })).toBeVisible();
+  await expect(page.getByText('Red lentil dal')).toBeVisible();
   await expect(page).toHaveScreenshot('day-view.png');
 
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
@@ -20,7 +21,7 @@ test('day view', async ({ page }) => {
 
 test('empty day', async ({ page }) => {
   await page.getByRole('button', { name: 'Next day' }).click();
-  await expect(page.getByText('Nothing logged yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log to Snacks' })).toBeVisible();
   await expect(page).toHaveScreenshot('empty-day.png');
 });
 
@@ -40,7 +41,7 @@ test('day view with more than five Tracked Nutrients', async ({ page }) => {
 });
 
 test('log sheet', async ({ page }) => {
-  await page.getByRole('button', { name: 'Log' }).click();
+  await page.getByRole('button', { name: 'Log to Breakfast' }).click();
   await expect(page.getByRole('dialog', { name: 'Log' })).toBeVisible();
   await expect(page).toHaveScreenshot('log-sheet.png');
 });
