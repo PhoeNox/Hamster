@@ -94,6 +94,16 @@ test('recipe editor', async ({ page }) => {
   await expect(page.getByText('Porridge')).toBeVisible();
 });
 
+test('deleting a Food that a Recipe uses', async ({ page }) => {
+  await tabBar(page).getByRole('button', { name: 'Foods' }).click();
+  await page.getByRole('button', { name: /Rolled oats/ }).click();
+  await page.getByRole('button', { name: 'Delete Food' }).click();
+  await expect(page.getByRole('alert').getByText('Porridge')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: /Rolled oats/ })).toBeVisible();
+});
+
 function tabBar(page: Page) {
   return page.getByRole('navigation', { name: 'Main navigation' });
 }
