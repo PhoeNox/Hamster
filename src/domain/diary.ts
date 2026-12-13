@@ -15,6 +15,8 @@ export type Occasion = (typeof occasions)[number];
 
 export type FoodEntry = { id: string; kind: 'food'; time: string; occasion: Occasion; portion: Portion };
 
+export type FoodEntryDraft = Omit<FoodEntry, 'id'>;
+
 export type Meal = {
   id: string;
   kind: 'meal';
@@ -28,6 +30,8 @@ export type Meal = {
 export type MealDraft = Omit<Meal, 'id'>;
 
 export type Entry = FoodEntry | Meal;
+
+export type EntryDraft = FoodEntryDraft | MealDraft;
 
 export function dayOf(date: Date): string {
   const year = date.getFullYear();
@@ -79,12 +83,12 @@ export function portionOf(food: Food, amount: number): Portion {
   return { foodId: food.id, name: food.name, baseUnit: food.baseUnit, amount, per100 };
 }
 
-export function logFood(id: string, food: Food, amount: number, time: string, occasion: Occasion): FoodEntry {
+export function logFood(food: Food, amount: number, time: string, occasion: Occasion): FoodEntryDraft {
   const portion = portionOf(food, amount);
-  return { id, kind: 'food', time, occasion, portion };
+  return { kind: 'food', time, occasion, portion };
 }
 
-export function editFoodEntry(entry: FoodEntry, amount: number, time: string, occasion: Occasion): FoodEntry {
+export function editFoodEntry<T extends FoodEntry | FoodEntryDraft>(entry: T, amount: number, time: string, occasion: Occasion): T {
   const portion = { ...entry.portion, amount };
   return { ...entry, time, occasion, portion };
 }

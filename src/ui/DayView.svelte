@@ -7,7 +7,7 @@
   import type { PlainKey } from '../i18n/messages';
   import { formatNumber, formatNutrient, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
-  import FoodEntrySheet from './FoodEntrySheet.svelte';
+  import EntryEditor from './EntryEditor.svelte';
   import Icon from './Icon.svelte';
   import MealEditor from './MealEditor.svelte';
   import TotalsOverview from './TotalsOverview.svelte';
@@ -32,7 +32,7 @@
     snacks: 'logToSnacks',
   };
 
-  let selected = $state.raw<FoodEntry>();
+  let editingFoodEntry = $state.raw<FoodEntry>();
   let editingMeal = $state.raw<Meal>();
 
   const entries = $derived.by(() => {
@@ -51,7 +51,7 @@
       editingMeal = entry;
       return;
     }
-    selected = entry;
+    editingFoodEntry = entry;
   }
 </script>
 
@@ -63,6 +63,8 @@
 
 {#if editingMeal}
   <MealEditor meal={editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
+{:else if editingFoodEntry}
+  <EntryEditor entry={editingFoodEntry} {trackedNutrients} onDone={() => (editingFoodEntry = undefined)} />
 {:else}
   <DayHeader bind:day />
 
@@ -113,14 +115,6 @@
       {/each}
     {/if}
   </main>
-
-  {#if selected}
-    <FoodEntrySheet
-      entry={selected}
-      {trackedNutrients}
-      onClose={() => (selected = undefined)}
-    />
-  {/if}
 {/if}
 
 <style>

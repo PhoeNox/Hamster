@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry, Meal, MealDraft, Portion } from '../domain/diary';
+import type { Entry, FoodEntryDraft, Meal, MealDraft, Portion } from '../domain/diary';
 import type { Food, FoodDraft } from '../domain/foods';
 import type { Recipe, RecipeDraft } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
@@ -7,7 +7,6 @@ import {
   deleteEntry,
   deleteFood,
   deleteRecipe,
-  logFoodEntry,
   logRecipeAsMeal,
   readDailyTargets,
   readEntriesOfDay,
@@ -95,19 +94,18 @@ describe('entries', () => {
     const day = await readEntriesOfDay('2026-12-07');
     expect(day).toEqual([{ ...draft, id: expect.any(String) }]);
   });
+  it('get an id when a new Food Entry is first saved', async () => {
+    const portion: Portion = { foodId: 'apple', name: 'Apple', baseUnit: 'g', amount: 150, per100: { energy: 52 } };
+    const draft: FoodEntryDraft = { kind: 'food', time: '2026-12-05T10:00', occasion: 'snacks', portion };
+
+    await saveEntry(draft);
+
+    const day = await readEntriesOfDay('2026-12-05');
+    expect(day).toEqual([{ ...draft, id: expect.any(String) }]);
+  });
 });
 
 describe('logging', () => {
-  it('stores a Food as a new Food Entry', async () => {
-    const apple: Food = { id: 'apple', name: 'Apple', baseUnit: 'g', per100: { energy: 52 }, servings: [], source: 'custom' };
-
-    await logFoodEntry(apple, 150, '2026-12-05T10:00', 'snacks');
-
-    const day = await readEntriesOfDay('2026-12-05');
-    const portion: Portion = { foodId: 'apple', name: 'Apple', baseUnit: 'g', amount: 150, per100: { energy: 52 } };
-    expect(day).toEqual([{ id: expect.any(String), kind: 'food', time: '2026-12-05T10:00', occasion: 'snacks', portion }]);
-  });
-
   it('stores a Recipe as a new Meal with the Portions of its nested Recipes', async () => {
     const flour: Food = { id: 'flour', name: 'Flour', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
     const cheese: Food = { id: 'cheese', name: 'Cheese', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };

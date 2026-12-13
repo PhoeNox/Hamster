@@ -8,8 +8,10 @@ export function inBaseUnit(amount: number): AmountInput {
   return { quantity: amount, unit: 'baseUnit' };
 }
 
+export const initialAmount = 100;
+
 export function initialInput(): AmountInput {
-  return inBaseUnit(100);
+  return inBaseUnit(initialAmount);
 }
 
 export function amountOf(input: AmountInput): number | undefined {

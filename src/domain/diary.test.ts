@@ -76,12 +76,11 @@ describe('logFood', () => {
       source: 'custom',
     };
 
-    const entry = logFood('entry-1', food, 80, '2026-12-03T08:15', 'lunch');
+    const entry = logFood(food, 80, '2026-12-03T08:15', 'lunch');
     food.name = 'Rye Bread';
     food.per100.energy = 220;
 
     expect(entry).toEqual({
-      id: 'entry-1',
       kind: 'food',
       time: '2026-12-03T08:15',
       occasion: 'lunch',

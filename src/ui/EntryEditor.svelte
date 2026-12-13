@@ -1,48 +1,70 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { Occasion } from '../domain/diary';
-  import type { Food } from '../domain/foods';
-  import { amountOf, initialInput } from '../domain/units';
-  import { logFoodEntry } from '../storage/db';
+  import { editFoodEntry, portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
+  import type { Serving } from '../domain/foods';
+  import type { NutrientKey } from '../domain/nutrients';
+  import { amountOf, inBaseUnit } from '../domain/units';
+  import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import NutrientList from './NutrientList.svelte';
 
   let {
-    food,
-    time: initialTime,
-    occasion: initialOccasion,
+    entry,
+    trackedNutrients,
     onDone,
-  }: { food: Food; time: string; occasion: Occasion; onDone: () => void } = $props();
+  }: { entry: FoodEntry | FoodEntryDraft; trackedNutrients: NutrientKey[]; onDone: () => void } = $props();
 
-  let input = $state.raw(initialInput());
-  let time = $state(untrack(() => initialTime));
-  let occasion = $state(untrack(() => initialOccasion));
+  const initial = untrack(() => $state.snapshot(entry));
+  let input = $state.raw(inBaseUnit(initial.portion.amount));
+  let servings = $state.raw<Serving[]>([]);
+  let time = $state(initial.time);
+  let occasion = $state(initial.occasion);
+
   const amount = $derived(amountOf(input));
+  const edited = $derived(amount === undefined ? undefined : editFoodEntry(initial, amount, time, occasion));
+  const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
+  const formValues = $derived(JSON.stringify(edited));
+  const pristineFormValues = untrack(() => formValues);
+
+  readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    if (amount === undefined) throw new Error('Saved a Food Entry without a valid amount');
-    await logFoodEntry(food, amount, time, occasion);
+    if (!edited) throw new Error('Saved a Food Entry without a valid amount');
+    await saveEntry(edited);
     onDone();
   }
+
+  const remove =
+    'id' in initial
+      ? async () => {
+          await deleteEntry(initial.id);
+          onDone();
+        }
+      : undefined;
 </script>
 
-<form onsubmit={save}>
-  <FullScreenPage title={t('logFood')} onCancel={onDone}>
-    <h2>{food.name}</h2>
+{#snippet deleteButton()}
+  <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
+{/snippet}
 
-    <EntryFields baseUnit={food.baseUnit} servings={food.servings} bind:input bind:time bind:occasion />
+<form onsubmit={save}>
+  <FullScreenPage
+    title={initial.portion.name}
+    onCancel={onDone}
+    dirty={formValues !== pristineFormValues}
+    destructive={remove ? deleteButton : undefined}
+  >
+    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
+
+    {#if totals}
+      <NutrientList title={t('nutrients')} {totals} />
+    {/if}
 
     {#snippet actions()}
-      <button type="submit" class="primary" disabled={amount === undefined}>{t('save')}</button>
+      <button type="submit" class="primary" disabled={!edited}>{t('save')}</button>
     {/snippet}
   </FullScreenPage>
 </form>
-
-<style>
-  h2 {
-    font-size: var(--text-l);
-    margin: 0;
-  }
-</style>

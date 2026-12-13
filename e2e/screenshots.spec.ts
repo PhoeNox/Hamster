@@ -20,6 +20,20 @@ test('day view', async ({ page }) => {
   await expect(page).toHaveScreenshot('meal-editor.png');
 });
 
+test('food entry editor', async ({ page }) => {
+  await page.getByRole('button', { name: 'Wholegrain bread' }).click();
+  await expect(page.getByRole('heading', { name: 'Wholegrain bread' })).toBeVisible();
+  await expect(page.getByRole('option', { name: '× 1 slice (40 g)' })).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Nutrients' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete Entry' })).toBeVisible();
+  await expect(tabBar(page)).toBeHidden();
+  await expect(page).toHaveScreenshot('food-entry-editor.png');
+
+  await page.getByRole('spinbutton', { name: 'Amount' }).fill('80');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
+});
+
 test('empty day', async ({ page }) => {
   await page.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('button', { name: 'Log to Snacks' })).toBeVisible();

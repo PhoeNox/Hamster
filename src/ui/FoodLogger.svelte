@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { Occasion } from '../domain/diary';
+  import { logFood, type FoodEntryDraft, type Occasion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
+  import { initialAmount } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import BarcodePicker from './BarcodePicker.svelte';
   import { nowOn } from './clock.svelte';
@@ -25,16 +26,16 @@
     onDone: () => void;
   } = $props();
 
-  let editing = $state.raw<{ food: Food; time: string }>();
+  let editing = $state.raw<FoodEntryDraft>();
 
   function startEntry(food: Food) {
     const time = nowOn(day);
-    editing = { food, time };
+    editing = logFood(food, initialAmount, time, occasion);
   }
 </script>
 
 {#if editing}
-  <EntryEditor {...editing} {occasion} {onDone} />
+  <EntryEditor entry={editing} {trackedNutrients} {onDone} />
 {:else if kind === 'barcode'}
   <BarcodePicker {trackedNutrients} {language} onPick={startEntry} onCancel={onDone} />
 {:else}
