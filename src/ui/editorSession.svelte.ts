@@ -22,6 +22,8 @@ export type EditorSession<T = unknown> = {
   /** Whether the Draft differs from the one the editor opened with. */
   readonly dirty: boolean;
   save(event: SubmitEvent): Promise<void>;
+  /** Stores the Draft some other way, such as a Meal as a Recipe, and leaves the editor open. */
+  saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>>;
   /** Deletes the saved item; resolves to the Recipes that still use it and kept it, otherwise the editor is done. */
   remove(): Promise<Recipe[]>;
 };
@@ -40,6 +42,12 @@ export function editorSession<T extends object, Saved = void>(
   // FullScreenPage reads `dirty` on mount, before any field changed.
   const changes = trackDirty(options.draft);
 
+  async function saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>> {
+    const draft = options.draft();
+    if (!draft) throw new Error('Saved an item with an invalid field');
+    return store(draft);
+  }
+
   return {
     initial,
     saved: id !== undefined,
@@ -48,11 +56,10 @@ export function editorSession<T extends object, Saved = void>(
     },
     async save(event) {
       event.preventDefault();
-      const draft = options.draft();
-      if (!draft) throw new Error('Saved an item with an invalid field');
-      const written = await options.save(draft);
+      const written = await saveWith(options.save);
       if (written.ok) options.onDone(written.value);
     },
+    saveWith,
     async remove() {
       if (id === undefined) throw new Error('Deleted an item that was never saved');
       const written = await options.delete(id);

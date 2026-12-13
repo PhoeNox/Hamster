@@ -86,6 +86,18 @@ describe('editorSession', () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
+  it('stores the Draft some other way and stays open', async () => {
+    const { session, onDone, rename } = open({ name: 'Oats' });
+    rename('Rolled oats');
+    const store = vi.fn(async () => stored());
+
+    const written = await session.saveWith(store);
+
+    expect(store).toHaveBeenCalledWith({ name: 'Rolled oats' });
+    expect(written.ok).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it('refuses to save without a valid Draft', async () => {
     const { session, save, rename } = open({ name: 'Oats' });
     rename('');
