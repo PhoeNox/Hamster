@@ -24,7 +24,11 @@ _Avoid_: Measure, unit of measurement
 
 **Serving**:
 A named amount of a Food or Recipe, such as "1 slice" of cheese or "1 serving" of a Recipe.
-_Avoid_: Portion, unit
+_Avoid_: Portion
+
+**Unit**:
+The Base Unit or one of a Food's Servings, in which a quantity is entered; the Portion always stores its amount in the Base Unit.
+_Avoid_: Serving choice, measure
 
 **Nutrient**:
 One measurable value of a Food, such as energy, protein or calcium.
