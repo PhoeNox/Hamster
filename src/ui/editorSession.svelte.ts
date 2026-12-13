@@ -21,6 +21,8 @@ export type EditorSession<T = unknown> = {
   readonly saved: boolean;
   /** Whether the Draft differs from the one the editor opened with. */
   readonly dirty: boolean;
+  /** Why the store kept the last save out, until a later one is stored. */
+  readonly refusal: Refusal | undefined;
   save(event: SubmitEvent): Promise<void>;
   /** Stores the Draft some other way, such as a Meal as a Recipe, and leaves the editor open. */
   saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>>;
@@ -41,11 +43,14 @@ export function editorSession<T extends object, Saved = void>(
   // The editor declares its fields after the session, from `initial`, so the Draft rule cannot run yet;
   // FullScreenPage reads `dirty` on mount, before any field changed.
   const changes = trackDirty(options.draft);
+  let refusal = $state.raw<Refusal>();
 
   async function saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>> {
     const draft = options.draft();
     if (!draft) throw new Error('Saved an item with an invalid field');
-    return store(draft);
+    const written = await store(draft);
+    refusal = written.ok ? undefined : written.refusal;
+    return written;
   }
 
   return {
@@ -53,6 +58,9 @@ export function editorSession<T extends object, Saved = void>(
     saved: id !== undefined,
     get dirty() {
       return changes.dirty;
+    },
+    get refusal() {
+      return refusal;
     },
     async save(event) {
       event.preventDefault();

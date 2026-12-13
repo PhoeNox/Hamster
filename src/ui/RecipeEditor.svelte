@@ -38,6 +38,7 @@
 
   const draft = $derived(recipeFromForm(initial, { name, servings, ingredients: ingredients.items }));
   const cycle = $derived(draft && catalog.current ? wouldCycle(draft, catalog.current.recipes) : false);
+  const refusedAsCycle = $derived(session.refusal?.reason === 'cycle');
   const perServing = $derived.by(() => {
     const current = catalog.current;
     if (!draft || !current || cycle) return undefined;
@@ -65,7 +66,7 @@
 
         {@render ingredientsFieldset()}
 
-        {#if cycle}
+        {#if cycle || refusedAsCycle}
           <p role="alert">{t('recipeCycle')}</p>
         {/if}
 

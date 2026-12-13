@@ -38,7 +38,7 @@
 
   let form = $state<HTMLFormElement>();
   let savedAsRecipe = $state(false);
-  let deletedFoods = $state.raw<string[]>([]);
+  const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
   const draft = $derived(mealFromForm(initial, { name, time, occasion, portions: portions.items }));
 
@@ -46,7 +46,6 @@
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
     if (!form.reportValidity()) return;
     const written = await session.saveWith(saveMealAsRecipe);
-    deletedFoods = written.ok ? [] : written.refusal.foods;
     savedAsRecipe = written.ok;
   }
 </script>

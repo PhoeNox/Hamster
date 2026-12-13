@@ -86,6 +86,18 @@ describe('editorSession', () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
+  it('hands the refusal to the editor until a later save is stored', async () => {
+    const save = vi.fn().mockResolvedValueOnce(refused(cycle)).mockResolvedValueOnce(stored({ name: 'Oats', id: 'new' }));
+    const { session } = open({ name: 'Oats' }, { save });
+    expect(session.refusal).toBeUndefined();
+
+    await session.save(submitEvent());
+    expect(session.refusal).toEqual(cycle);
+
+    await session.save(submitEvent());
+    expect(session.refusal).toBeUndefined();
+  });
+
   it('stores the Draft some other way and stays open', async () => {
     const { session, onDone, rename } = open({ name: 'Oats' });
     rename('Rolled oats');
