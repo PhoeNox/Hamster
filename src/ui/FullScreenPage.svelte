@@ -99,28 +99,8 @@
     border-top: 1px solid var(--line);
   }
 
-  /* Stays shorter than the space #app reserves at the bottom for the hidden tab bar. */
-  .action-bar {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 1;
-    max-width: 40rem;
-    margin-inline: auto;
-    box-sizing: border-box;
-    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
-    display: flex;
-    gap: var(--space-2);
-    background: var(--card);
-    border-top: 1px solid var(--line);
-  }
-
   .discard-choices {
     display: grid;
     gap: var(--space-2);
-  }
-
-  .action-bar :global(.primary) {
-    flex: 1;
   }
 </style>

@@ -14,7 +14,7 @@ A review flags a change that rebuilds a block in a component, such as an inline 
 | Card fieldset | A titled group of form fields: `<fieldset class="card">` with a `<legend>`. | `fieldset.card` in `src/ui/app.css` |
 | Row list | A rounded list of tappable rows: `<ul class="rows">` with a `<button>` per `<li>`. | `ul.rows` in `src/ui/app.css` |
 | List page | A page with a sticky search bar above a row list: `<main class="list-page">` with `.search-bar`. | `main.list-page` in `src/ui/app.css` |
-| `FullScreenPage` | An editor that takes over the screen, with title, close button, bottom action bar and danger zone; the phone's back button cancels it, and `dirty` asks before discarding changes, the browser's own question included on a reload. | `src/ui/FullScreenPage.svelte` |
+| `FullScreenPage` | An editor that takes over the screen, with title, close button, bottom action bar and danger zone; the phone's back button cancels it, and `dirty` asks before discarding changes, the browser's own question included on a reload. In the action bar, the `primary` button takes the width the other buttons leave. | `src/ui/FullScreenPage.svelte`, its action bar `div.action-bar` in `src/ui/app.css` |
 | `Fab` | The round "+" button at the bottom right of a tab page for its main add action; hidden while a page or sheet is open. | `src/ui/Fab.svelte` |
 | `BottomSheet` | A modal that slides up from the bottom and closes by swipe, backdrop, close button or the phone's back button. | `src/ui/BottomSheet.svelte` |
 | `NutrientSwatch` | The colour of a Macronutrient: a dot before a Nutrient's name where no bar shows the colour, and `nutrientColour` for anything else drawn in that colour, such as a bar. | `src/ui/NutrientSwatch.svelte` |
