@@ -50,7 +50,7 @@
     <EntryFields bind:time bind:occasion>
       {#snippet amount()}
         <div class="amount">
-          <AmountField baseUnit={initial.portion.baseUnit} {servings} bind:input />
+          <AmountField units={{ kind: 'food', baseUnit: initial.portion.baseUnit, servings }} bind:input />
         </div>
       {/snippet}
     </EntryFields>

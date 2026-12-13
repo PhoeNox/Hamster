@@ -17,7 +17,7 @@
 
 <div class="picked">
   <span>{food.name}</span>
-  <AmountField baseUnit={food.baseUnit} servings={food.servings} bind:input />
+  <AmountField units={{ kind: 'food', baseUnit: food.baseUnit, servings: food.servings }} bind:input />
   <button type="button" disabled={amount === undefined} onclick={add}>{t('add')}</button>
 </div>
 

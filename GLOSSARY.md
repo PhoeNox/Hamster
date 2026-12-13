@@ -28,6 +28,7 @@ _Avoid_: Portion
 
 **Unit**:
 The Base Unit or one of a Food's Servings, in which a quantity is entered; the Portion always stores its amount in the Base Unit.
+A Recipe used as an Ingredient has no Base Unit: its quantity is entered in its Servings alone.
 _Avoid_: Serving choice, measure
 
 **Nutrient**:

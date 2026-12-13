@@ -52,7 +52,7 @@
   function viewOf(row: PortionRow) {
     const food = $foods?.get(row.portion.foodId);
     const servings = food?.servings ?? [];
-    return { name: row.portion.name, baseUnit: row.portion.baseUnit, servings };
+    return { name: row.portion.name, units: { kind: 'food' as const, baseUnit: row.portion.baseUnit, servings } };
   }
 
   function pickFood(food: Food) {

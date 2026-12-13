@@ -1,7 +1,7 @@
 <script lang="ts" module>
-  import type { Serving } from '../domain/foods';
+  import type { Units } from '../domain/units';
 
-  export type AmountRowView = { name: string; baseUnit: string; servings: Serving[] };
+  export type AmountRowView = { name: string; units: Units };
 </script>
 
 <script lang="ts" generics="Row extends { input: AmountInput }">
@@ -43,10 +43,10 @@
 <fieldset class="card">
   <legend>{legend}</legend>
   {#each rows as row, index (row)}
-    {@const { name, baseUnit, servings } = view(row)}
+    {@const { name, units } = view(row)}
     <div class="row">
       <span>{name}</span>
-      <AmountField {baseUnit} {servings} bind:input={row.input} />
+      <AmountField {units} bind:input={row.input} />
       <button type="button" class="remove" aria-label={removeLabel} onclick={() => remove(index)}>
         <Icon name="trash" />
       </button>

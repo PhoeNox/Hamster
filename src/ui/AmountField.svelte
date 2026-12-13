@@ -1,10 +1,8 @@
 <script lang="ts">
-  import type { Serving } from '../domain/foods';
-  import { switchUnit, type AmountInput } from '../domain/units';
+  import { switchUnit, type AmountInput, type Units } from '../domain/units';
   import { formatNumber, t } from '../i18n/i18n.svelte';
 
-  let { baseUnit, servings, input = $bindable() }: { baseUnit: string; servings: Serving[]; input: AmountInput } =
-    $props();
+  let { units, input = $bindable() }: { units: Units; input: AmountInput } = $props();
 </script>
 
 <input
@@ -15,9 +13,14 @@
   bind:value={() => input.quantity, (quantity) => (input = { ...input, quantity })}
   aria-label={t('amount')}
 />
-<select bind:value={() => input.unit, (unit) => (input = switchUnit(input, unit))} aria-label={t('unit')}>
-  <option value="baseUnit">{baseUnit}</option>
-  {#each servings as serving, index (index)}
-    <option value={serving}>× {serving.name} ({formatNumber(serving.amount)} {baseUnit})</option>
-  {/each}
-</select>
+{#if units.kind === 'food'}
+  {@const { baseUnit, servings } = units}
+  <select bind:value={() => input.unit, (unit) => (input = switchUnit(input, unit))} aria-label={t('unit')}>
+    <option value="baseUnit">{baseUnit}</option>
+    {#each servings as serving, index (index)}
+      <option value={serving}>× {serving.name} ({formatNumber(serving.amount)} {baseUnit})</option>
+    {/each}
+  </select>
+{:else}
+  <span class="unit">{t('recipeServings')}</span>
+{/if}

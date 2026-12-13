@@ -53,10 +53,10 @@
     const { ingredient } = row;
     if (ingredient.kind === 'recipe') {
       const nested = ingredientRecipe(ingredient.recipeId, recipes);
-      return { name: nested.name, baseUnit: t('recipeServings'), servings: [] };
+      return { name: nested.name, units: { kind: 'recipeServings' as const } };
     }
     const food = ingredientFood(ingredient.foodId, foods);
-    return { name: food.name, baseUnit: food.baseUnit, servings: food.servings };
+    return { name: food.name, units: { kind: 'food' as const, baseUnit: food.baseUnit, servings: food.servings } };
   }
 
   function pickFood(food: Food) {
