@@ -103,6 +103,13 @@
         <input type="number" inputmode="decimal" min="0.01" step="any" bind:value={servings} required />
       </label>
 
+      {#if perServing}
+        <fieldset class="card">
+          <legend>{t('nutrientsPerServing')}</legend>
+          <NutrientTotals totals={perServing} {trackedNutrients} />
+        </fieldset>
+      {/if}
+
       {#if $foods && $recipes}
         <fieldset class="card">
           <legend>{t('ingredients')}</legend>
@@ -156,13 +163,6 @@
 
       {#if cycle}
         <p role="alert">{t('recipeCycle')}</p>
-      {/if}
-
-      {#if perServing}
-        <fieldset class="card">
-          <legend>{t('nutrientsPerServing')}</legend>
-          <NutrientTotals totals={perServing} {trackedNutrients} />
-        </fieldset>
       {/if}
 
       {#snippet destructive()}
