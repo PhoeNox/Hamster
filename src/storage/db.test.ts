@@ -10,7 +10,6 @@ import {
   deleteRecipe,
   logRecipeAsMeal,
   readEntriesOfDay,
-  readFood,
   readSettings,
   saveDailyTarget,
   saveEntry,
@@ -20,6 +19,7 @@ import {
   saveSettings,
   searchFoods,
   searchRecipes,
+  updateFood,
 } from './db';
 
 describe('settings', () => {
@@ -66,6 +66,20 @@ describe('foods', () => {
     expect(written).toEqual({ ok: true, value: { ...draft, id: expect.any(String) } });
     const found = await searchFoods('rye');
     expect(found).toEqual([written.ok && written.value]);
+  });
+
+  it('are updated from their stored state, and the update is refused once the Food is gone', async () => {
+    const quark: Food = { id: 'quark', name: 'Quark', baseUnit: 'g', per100: { energy: 67 }, servings: [], source: 'custom' };
+    await saveFood(quark);
+    await saveFood({ ...quark, name: 'Low-fat Quark' });
+
+    const updated = await updateFood('quark', (food) => ({ ...food, per100: { ...food.per100, protein: 12 } }));
+
+    const expected: Food = { ...quark, name: 'Low-fat Quark', per100: { energy: 67, protein: 12 } };
+    expect(updated).toEqual({ ok: true, value: expected });
+    expect(await searchFoods('quark')).toEqual([expected]);
+    await deleteFood('quark');
+    expect(await updateFood('quark', (food) => food)).toEqual({ ok: false, refusal: { reason: 'gone' } });
   });
 });
 
@@ -245,13 +259,13 @@ describe('deleting', () => {
 
     expect(await deleteFood('butter')).toEqual({ ok: false, refusal: { reason: 'usedBy', recipes: [roux] } });
     expect(await deleteRecipe('roux')).toEqual({ ok: false, refusal: { reason: 'usedBy', recipes: [sauce] } });
-    expect(await readFood('butter')).toEqual(butter);
+    expect(await searchFoods('butter')).toEqual([butter]);
 
     expect(await deleteRecipe('sauce')).toEqual({ ok: true, value: undefined });
     expect(await deleteRecipe('roux')).toEqual({ ok: true, value: undefined });
     expect(await deleteFood('butter')).toEqual({ ok: true, value: undefined });
 
-    expect(await readFood('butter')).toBeUndefined();
+    expect(await searchFoods('butter')).toEqual([]);
     expect(await searchRecipes('roux')).toEqual([]);
     expect(await readEntriesOfDay('2026-11-10')).toEqual([snack]);
   });

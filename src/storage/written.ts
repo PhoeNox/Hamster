@@ -7,11 +7,14 @@ export type UsedBy = { reason: 'usedBy'; recipes: Recipe[] };
 /** The Meal names Foods that were deleted since; their names. */
 export type DeletedFoods = { reason: 'deletedFoods'; foods: string[] };
 
+/** The item was deleted meanwhile, so there is nothing to update. */
+export type Gone = { reason: 'gone' };
+
 /** The imported file is not a Hamster backup this version can read. */
 export type NotABackup = { reason: 'notABackup' };
 
 /** Why storage kept a write out; the stored data is unchanged. */
-export type Refusal = Cycle | UsedBy | DeletedFoods | NotABackup;
+export type Refusal = Cycle | UsedBy | DeletedFoods | Gone | NotABackup;
 
 /**
  * The result of every storage write: either it was stored, with what was stored,

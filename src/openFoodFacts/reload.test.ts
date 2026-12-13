@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Entry } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import { readEntriesOfDay, readFood, saveEntry, saveFood } from '../storage/db';
+import { readEntriesOfDay, saveEntry, saveFood, searchFoods } from '../storage/db';
 import milk from './fixtures/milk-de-liquid-calcium.json';
 import { reloadTrackedNutrients } from './reload';
 
@@ -54,8 +54,8 @@ describe('reloadTrackedNutrients', () => {
     await reload;
 
     expect(fetchProduct).toHaveBeenCalledTimes(2);
-    const milkFood = await readFood('milk');
-    expect(milkFood).toEqual({ ...editedMilk, per100: { energy: 64, calcium: 120 } });
+    const milkFoods = await searchFoods('whole milk');
+    expect(milkFoods).toEqual([{ ...editedMilk, per100: { energy: 64, calcium: 120 } }]);
     const day = await readEntriesOfDay('2026-11-20');
     expect(day).toMatchObject([{ portion: { per100: { energy: 70, calcium: 120 } } }]);
   });

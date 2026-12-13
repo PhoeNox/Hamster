@@ -1,10 +1,11 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, occasionAt, type Entry, type EntryDraft, type MealDraft, type Occasion } from '../domain/diary';
-import { findByBarcode, filterByName, type Food, type FoodDraft } from '../domain/foods';
+import { findByBarcode, filterByName, foodsToReload, type Food, type FoodDraft, type ImportedFood } from '../domain/foods';
+import type { NutrientKey } from '../domain/nutrients';
 import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
-import { refused, stored, type Cycle, type DeletedFoods, type UsedBy, type Written } from './written';
+import { refused, stored, type Cycle, type DeletedFoods, type Gone, type UsedBy, type Written } from './written';
 
 const settingsKey = 'settings';
 
@@ -72,12 +73,26 @@ export async function findFoodByBarcode(barcode: string): Promise<Food | undefin
   return findByBarcode(foods, barcode);
 }
 
-export async function readFoods(): Promise<Food[]> {
-  return db.foods.toArray();
+/** The Imported Foods that lack some of the `tracked` Nutrients. */
+export async function readFoodsToReload(tracked: NutrientKey[]): Promise<ImportedFood[]> {
+  const foods = await db.foods.toArray();
+  return foodsToReload(foods, tracked);
 }
 
-export async function readFood(id: string): Promise<Food | undefined> {
-  return db.foods.get(id);
+/**
+ * Saves `change` applied to the Food as stored now, so edits made since it was read are kept;
+ * refused when the Food was deleted meanwhile.
+ */
+export async function updateFood(id: string, change: (current: Food) => Food): Promise<Written<Food, Gone>> {
+  return db.transaction('rw', db.foods, db.entries, async () => {
+    const current = await db.foods.get(id);
+    if (!current) {
+      const refusal: Gone = { reason: 'gone' };
+      return refused(refusal);
+    }
+    const changed = change(current);
+    return saveFood(changed);
+  });
 }
 
 export async function deleteFood(id: string): Promise<Written<void, UsedBy>> {
