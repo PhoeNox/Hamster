@@ -2,8 +2,8 @@
   import { liveQuery } from 'dexie';
   import { nutrientCatalog, nutrientGroups, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
-  import { changeDailyTarget, endDailyTarget, targetsOn } from '../domain/targets';
-  import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
+  import { changeDailyTarget, endDailyTarget } from '../domain/targets';
+  import { readTargetsOn, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
@@ -64,11 +64,9 @@
     }
   }
 
-  const targets = liveQuery(() => readDailyTargets());
   const currentTargets = $derived.by(() => {
-    if (!$targets) return undefined;
     const day = today();
-    return targetsOn(day, $targets);
+    return liveQuery(() => readTargetsOn(day));
   });
 
   async function changeTarget(
@@ -78,7 +76,7 @@
   ) {
     const input = event.currentTarget.valueAsNumber;
     const value = Number.isNaN(input) ? undefined : input;
-    const current = currentTargets?.[nutrient];
+    const current = $currentTargets?.[nutrient];
     const day = today();
     const changed = changeDailyTarget(current, nutrient, bound, value, day);
     await saveDailyTarget(changed);
@@ -133,11 +131,11 @@
     {/if}
   </section>
 
-  {#if currentTargets}
+  {#if $currentTargets}
     <section>
       <h2>{t('dailyTargets')}</h2>
       {#each settings.trackedNutrients as key (key)}
-        {@const target = currentTargets[key]}
+        {@const target = $currentTargets[key]}
         <div class="target">
           <span class="name">{nutrientName(key)} <span class="unit">{nutrientCatalog[key].unit}</span></span>
           <input

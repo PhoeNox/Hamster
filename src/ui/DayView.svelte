@@ -3,8 +3,7 @@
   import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { targetsOn } from '../domain/targets';
-  import { readDailyTargets, readEntriesOfDay } from '../storage/db';
+  import { readEntriesOfDay, readTargetsOn } from '../storage/db';
   import type { PlainKey } from '../i18n/messages';
   import { formatNumber, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
@@ -41,8 +40,11 @@
     return liveQuery(() => readEntriesOfDay(currentDay));
   });
   const totals = $derived($entries && dayTotals($entries, trackedNutrients));
-  const allTargets = liveQuery(() => readDailyTargets());
-  const targets = $derived(targetsOn(day, $allTargets ?? []));
+  const targetsOfDay = $derived.by(() => {
+    const currentDay = day;
+    return liveQuery(() => readTargetsOn(currentDay));
+  });
+  const targets = $derived($targetsOfDay ?? {});
   const showsEnergy = $derived(trackedNutrients.includes('energy'));
 
   function open(entry: Entry) {

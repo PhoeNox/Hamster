@@ -3,7 +3,7 @@ import { backfill, foodIdsOf, occasionAt, type Entry, type Meal } from '../domai
 import { findByBarcode, filterByName, type Food } from '../domain/foods';
 import { deletedFoodsOf, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
-import type { DailyTarget } from '../domain/targets';
+import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
 
 const settingsKey = 'settings';
 
@@ -146,4 +146,9 @@ export async function saveDailyTarget(target: DailyTarget): Promise<void> {
 
 export async function readDailyTargets(): Promise<DailyTarget[]> {
   return db.dailyTargets.toArray();
+}
+
+export async function readTargetsOn(day: string): Promise<TargetsByNutrient> {
+  const targets = await readDailyTargets();
+  return targetsOn(day, targets);
 }
