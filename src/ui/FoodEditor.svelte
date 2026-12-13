@@ -19,7 +19,8 @@
   const initial = untrack(() => $state.snapshot(food));
   let form = $state(foodForm(initial));
   const offeredReferences = $derived(form.servings.filter((serving) => serving === form.reference || serving.amount > 0));
-  const changes = trackDirty(() => [form.name, form.baseUnit, form.entered, form.servings, form.barcode]);
+  const edited = $derived(foodFromForm(initial, $state.snapshot(form)));
+  const changes = trackDirty(() => edited);
 
   function addServing() {
     form.servings.push({ name: '', amount: 100 });
@@ -36,7 +37,6 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const edited = foodFromForm(initial, $state.snapshot(form));
     const saved = await saveFood(edited);
     onDone(saved);
   }

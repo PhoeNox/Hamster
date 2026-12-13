@@ -24,6 +24,7 @@ describe('foodForm', () => {
       name: 'Eggs',
       baseUnit: 'g',
       entered: { energy: 150, protein: 10.5 },
+      exactPer100: { energy: 150, protein: 10.5 },
       servings: [egg],
       reference: null,
       barcode: '4000000000001',
@@ -65,6 +66,25 @@ describe('switchReference', () => {
     expect(per100.entered).toEqual({ energy: 150, protein: 10.5 });
   });
 
+  it('shows the original values again after switching back and forth', () => {
+    const food = { ...eggs(), per100: { protein: 1.234 } };
+    let form = foodForm(food);
+
+    form = switchReference(form, egg);
+    form = switchReference(form, null);
+    form = switchReference(form, egg);
+    form = switchReference(form, null);
+
+    expect(form.entered).toEqual({ protein: 1.234 });
+  });
+
+  it('rescales a value changed while shown per a Serving', () => {
+    const form = switchReference(foodForm(eggs()), egg);
+    form.entered.protein = 9;
+
+    expect(switchReference(form, null).entered).toEqual({ energy: 150, protein: 15 });
+  });
+
   it('leaves the other fields alone', () => {
     const form = foodForm(eggs());
 
@@ -81,10 +101,32 @@ describe('foodFromForm', () => {
     expect(foodFromForm(eggs(), form).per100).toEqual({ energy: 150, protein: 10.5 });
   });
 
+  it('gives back the edited Food unchanged when only the reference was switched', () => {
+    const food = { ...eggs(), per100: { energy: 157, protein: 1.234 } };
+
+    const form = switchReference(foodForm(food), egg);
+
+    expect(foodFromForm(food, form)).toEqual(food);
+  });
+
   it('drops empty values', () => {
     const form = { ...foodForm(eggs()), entered: { energy: 150, protein: null, fat: 0 } };
 
     expect(foodFromForm(eggs(), form).per100).toEqual({ energy: 150, fat: 0 });
+  });
+
+  it('drops a known value that was cleared', () => {
+    const form = foodForm(eggs());
+    form.entered.protein = null;
+
+    expect(foodFromForm(eggs(), form).per100).toEqual({ energy: 150 });
+  });
+
+  it('drops a known value that was cleared while shown per a Serving', () => {
+    const form = switchReference(foodForm(eggs()), egg);
+    form.entered.protein = null;
+
+    expect(foodFromForm(eggs(), form).per100).toEqual({ energy: 150 });
   });
 
   it('trims the name and drops a blank barcode', () => {
