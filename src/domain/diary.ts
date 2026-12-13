@@ -25,6 +25,8 @@ export type Meal = {
   portions: Portion[];
 };
 
+export type MealDraft = Omit<Meal, 'id'>;
+
 export type Entry = FoodEntry | Meal;
 
 export function dayOf(date: Date): string {
@@ -87,8 +89,8 @@ export function editFoodEntry(entry: FoodEntry, amount: number, time: string, oc
   return { ...entry, time, occasion, portion };
 }
 
-export function startMeal(id: string, time: string, occasion: Occasion): Meal {
-  return { id, kind: 'meal', time, occasion, name: '', portions: [] };
+export function startMeal(time: string, occasion: Occasion): MealDraft {
+  return { kind: 'meal', time, occasion, name: '', portions: [] };
 }
 
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {

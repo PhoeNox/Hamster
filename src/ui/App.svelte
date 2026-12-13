@@ -1,6 +1,6 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { startMeal, type Meal, type Occasion } from '../domain/diary';
+  import { startMeal, type MealDraft, type Occasion } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage } from '../i18n/i18n.svelte';
   import { onBack } from './backButton';
@@ -19,7 +19,7 @@
   let tab = $state<Tab>('day');
   let day = $state(today());
   let logSheetOccasion = $state<Occasion>();
-  let logging = $state.raw<{ kind: 'food' | 'barcode' | 'recipe'; occasion: Occasion } | { kind: 'meal'; meal: Meal }>();
+  let logging = $state.raw<{ kind: 'food' | 'barcode' | 'recipe'; occasion: Occasion } | { kind: 'meal'; meal: MealDraft }>();
 
   $effect(() => {
     if ($settings) setLanguage($settings.language);
@@ -38,8 +38,7 @@
     logSheetOccasion = undefined;
     if (choice === 'meal') {
       const time = nowOn(day);
-      const id = crypto.randomUUID();
-      const meal = startMeal(id, time, occasion);
+      const meal = startMeal(time, occasion);
       logging = { kind: 'meal', meal };
     } else if (choice) {
       logging = { kind: choice, occasion };
@@ -62,7 +61,6 @@
   {:else if logging?.kind === 'meal'}
     <MealEditor
       meal={logging.meal}
-      isNew
       trackedNutrients={$settings.trackedNutrients}
       language={$settings.language}
       onDone={() => (logging = undefined)}

@@ -1,4 +1,4 @@
-import { portionOf, portionTotals, type Meal, type Occasion, type Portion } from './diary';
+import { portionOf, portionTotals, type Meal, type MealDraft, type Occasion, type Portion } from './diary';
 import type { Food } from './foods';
 import type { NutrientKey, Totals } from './nutrients';
 
@@ -87,12 +87,12 @@ export function logRecipe(
   return { id, kind: 'meal', time, occasion, name: recipe.name, recipeId: recipe.id, portions };
 }
 
-export function recipeFromMeal(id: string, meal: Meal): Recipe {
+export function recipeFromMeal(id: string, meal: MealDraft): Recipe {
   const ingredients = meal.portions.map((portion): Ingredient => ({ kind: 'food', foodId: portion.foodId, amount: portion.amount }));
   return { id, name: meal.name, servings: 1, ingredients };
 }
 
-export function deletedFoodsOf(meal: Meal, foods: Map<string, Food>): string[] {
+export function deletedFoodsOf(meal: MealDraft, foods: Map<string, Food>): string[] {
   const deleted = meal.portions.filter((portion) => !foods.has(portion.foodId));
   return deleted.map((portion) => portion.name);
 }

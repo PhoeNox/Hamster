@@ -1,5 +1,5 @@
 import { Dexie, type Table } from 'dexie';
-import { backfill, foodIdsOf, logFood, occasionAt, type Entry, type Meal, type Occasion } from '../domain/diary';
+import { backfill, foodIdsOf, logFood, occasionAt, type Entry, type MealDraft, type Occasion } from '../domain/diary';
 import { findByBarcode, filterByName, type Food, type FoodDraft } from '../domain/foods';
 import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
@@ -82,9 +82,11 @@ export async function deleteFood(id: string): Promise<{ blockedBy: Recipe[] }> {
   });
 }
 
-export async function saveEntry(entry: Entry): Promise<void> {
-  const foodIds = foodIdsOf(entry);
-  await db.entries.put({ ...entry, foodIds });
+export async function saveEntry(entry: Entry | MealDraft): Promise<void> {
+  const id = 'id' in entry ? entry.id : crypto.randomUUID();
+  const saved: Entry = { ...entry, id };
+  const foodIds = foodIdsOf(saved);
+  await db.entries.put({ ...saved, foodIds });
 }
 
 export async function logFoodEntry(food: Food, amount: number, time: string, occasion: Occasion): Promise<void> {
@@ -124,7 +126,7 @@ export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<{ cycle:
   });
 }
 
-export async function saveMealAsRecipe(meal: Meal): Promise<{ deletedFoods: string[] }> {
+export async function saveMealAsRecipe(meal: MealDraft): Promise<{ deletedFoods: string[] }> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
     const foods = await foodsById();
     const deletedFoods = deletedFoodsOf(meal, foods);

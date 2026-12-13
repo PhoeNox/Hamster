@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry, Meal, Portion } from '../domain/diary';
+import type { Entry, Meal, MealDraft, Portion } from '../domain/diary';
 import type { Food, FoodDraft } from '../domain/foods';
 import type { Recipe, RecipeDraft } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
@@ -85,6 +85,15 @@ describe('entries', () => {
 
     const day = await readEntriesOfDay('2026-12-03');
     expect(day).toEqual([breakfast, largerLunch]);
+  });
+
+  it('get an id when a new Meal is first saved', async () => {
+    const draft: MealDraft = { kind: 'meal', time: '2026-12-07T12:00', occasion: 'lunch', name: 'Salad', portions: [] };
+
+    await saveEntry(draft);
+
+    const day = await readEntriesOfDay('2026-12-07');
+    expect(day).toEqual([{ ...draft, id: expect.any(String) }]);
   });
 });
 

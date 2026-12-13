@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { portionOf, type Meal, type Portion } from '../domain/diary';
+  import { portionOf, type Meal, type MealDraft, type Portion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -17,9 +17,8 @@
     meal,
     trackedNutrients,
     language,
-    isNew,
     onDone,
-  }: { meal: Meal; trackedNutrients: NutrientKey[]; language: Language; isNew: boolean; onDone: () => void } = $props();
+  }: { meal: Meal | MealDraft; trackedNutrients: NutrientKey[]; language: Language; onDone: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);
@@ -35,7 +34,7 @@
   let savedAsRecipe = $state(false);
   let deletedFoods = $state.raw<string[]>([]);
 
-  const draft = $derived<Meal>({ ...initial, name: name.trim(), time, occasion, portions: $state.snapshot(portions) });
+  const draft = $derived<Meal | MealDraft>({ ...initial, name: name.trim(), time, occasion, portions: $state.snapshot(portions) });
 
   function pickFood(food: Food) {
     pickedFood = food;
@@ -67,6 +66,7 @@
   }
 
   async function remove() {
+    if (!('id' in initial)) throw new Error('Deleted a Meal that was never saved');
     await deleteEntry(initial.id);
     onDone();
   }
@@ -81,10 +81,10 @@
 {:else}
   <form bind:this={form} onsubmit={save}>
     <FullScreenPage
-      title={isNew ? t('newMeal') : t('editMeal')}
+      title={'id' in initial ? t('editMeal') : t('newMeal')}
       onCancel={onDone}
       dirty={formValues !== pristineFormValues}
-      destructive={isNew ? undefined : deleteButton}
+      destructive={'id' in initial ? deleteButton : undefined}
     >
       <label>
         {t('name')}

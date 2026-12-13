@@ -62,7 +62,7 @@
 {/snippet}
 
 {#if editingMeal}
-  <MealEditor meal={editingMeal} isNew={false} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
+  <MealEditor meal={editingMeal} {trackedNutrients} {language} onDone={() => (editingMeal = undefined)} />
 {:else}
   <DayHeader bind:day />
 
