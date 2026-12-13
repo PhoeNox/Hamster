@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NutrientKey, Totals } from './nutrients';
-import type { DailyTarget, TargetsByNutrient } from './targets';
+import type { Bound, DailyTarget, TargetsByNutrient } from './targets';
 import { totalsOverview } from './totalsOverview';
 
 const validFrom = '2026-11-01';
@@ -61,7 +61,7 @@ describe('totalsOverview', () => {
   });
 
   describe('bar geometry, on a scale ending at 118 % of the largest of total, minimum and maximum', () => {
-    function geometryOf(total: number, bounds?: Pick<DailyTarget, 'min' | 'max'>) {
+    function geometryOf(total: number, bounds?: Pick<DailyTarget, Bound>) {
       const totals = totalsOf({ protein: total });
       const targets = bounds ? targetsFor({ protein: bounds }) : {};
       const bar = totalsOverview(totals, ['protein'], targets).rows[0];
@@ -93,7 +93,7 @@ describe('totalsOverview', () => {
   });
 });
 
-function targetsFor(bounds: Partial<Record<NutrientKey, Pick<DailyTarget, 'min' | 'max'>>>): TargetsByNutrient {
+function targetsFor(bounds: Partial<Record<NutrientKey, Pick<DailyTarget, Bound>>>): TargetsByNutrient {
   const entries = Object.entries(bounds).map(([nutrient, bound]) => [nutrient, { nutrient, ...bound, validFrom }]);
   return Object.fromEntries(entries);
 }

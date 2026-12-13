@@ -2,6 +2,8 @@ import type { NutrientKey } from './nutrients';
 
 export type DailyTarget = { nutrient: NutrientKey; min?: number; max?: number; validFrom: string };
 
+export type Bound = 'min' | 'max';
+
 export type TargetsByNutrient = Partial<Record<NutrientKey, DailyTarget>>;
 
 export function targetsOn(day: string, targets: DailyTarget[]): TargetsByNutrient {
@@ -20,7 +22,7 @@ export function targetsOn(day: string, targets: DailyTarget[]): TargetsByNutrien
 export function changeDailyTarget(
   current: DailyTarget | undefined,
   nutrient: NutrientKey,
-  bound: 'min' | 'max',
+  bound: Bound,
   value: number | undefined,
   day: string,
 ): DailyTarget {

@@ -2,7 +2,7 @@
   import { liveQuery } from 'dexie';
   import { nutrientCatalog, nutrientGroups, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
-  import { changeDailyTarget, endDailyTarget } from '../domain/targets';
+  import { changeDailyTarget, endDailyTarget, type Bound } from '../domain/targets';
   import { readTargetsOn, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
@@ -71,7 +71,7 @@
 
   async function changeTarget(
     nutrient: NutrientKey,
-    bound: 'min' | 'max',
+    bound: Bound,
     event: Event & { currentTarget: HTMLInputElement },
   ) {
     const input = event.currentTarget.valueAsNumber;
