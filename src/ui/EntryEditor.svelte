@@ -6,6 +6,7 @@
   import { amountOf, inBaseUnit } from '../domain/units';
   import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import DeleteAction from './DeleteAction.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
@@ -38,17 +39,15 @@
     onDone();
   }
 
-  const remove =
-    'id' in initial
-      ? async () => {
-          await deleteEntry(initial.id);
-          onDone();
-        }
-      : undefined;
+  async function remove() {
+    if (!('id' in initial)) throw new Error('Deleted a Food Entry that was never saved');
+    await deleteEntry(initial.id);
+    onDone();
+  }
 </script>
 
-{#snippet deleteButton()}
-  <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
+{#snippet deleteAction()}
+  <DeleteAction label={t('deleteEntry')} onDelete={remove} />
 {/snippet}
 
 <form onsubmit={save}>
@@ -56,7 +55,7 @@
     title={initial.portion.name}
     {onCancel}
     dirty={changes.dirty}
-    destructive={remove ? deleteButton : undefined}
+    destructive={'id' in initial ? deleteAction : undefined}
   >
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
 

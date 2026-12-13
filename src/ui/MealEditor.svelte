@@ -9,6 +9,7 @@
   import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
+  import DeleteAction from './DeleteAction.svelte';
   import NutrientList from './NutrientList.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
@@ -104,8 +105,8 @@
   }
 </script>
 
-{#snippet deleteButton()}
-  <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
+{#snippet deleteAction()}
+  <DeleteAction label={t('deleteEntry')} onDelete={remove} />
 {/snippet}
 
 {#if adding}
@@ -116,7 +117,7 @@
       title={'id' in initial ? t('editMeal') : t('newMeal')}
       {onCancel}
       dirty={changes.dirty}
-      destructive={'id' in initial ? deleteButton : undefined}
+      destructive={'id' in initial ? deleteAction : undefined}
     >
       <label>
         {t('name')}

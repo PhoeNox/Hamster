@@ -5,7 +5,7 @@
   import type { Recipe } from '../domain/recipes';
   import { deleteFood, saveFood } from '../storage/db';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
-  import DeleteBlocked from './DeleteBlocked.svelte';
+  import DeleteAction from './DeleteAction.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
   import Icon from './Icon.svelte';
@@ -25,7 +25,6 @@
   const offeredReferences = $derived(servings.filter((serving) => serving === reference || serving.amount > 0));
   let barcode = $state(initial.barcode ?? '');
   const changes = trackDirty(() => [name, baseUnit, entered, servings, barcode]);
-  let blockedBy = $state.raw<Recipe[]>([]);
 
   function addServing() {
     servings.push({ name: '', amount: 100 });
@@ -60,17 +59,16 @@
     onDone(saved);
   }
 
-  async function remove() {
+  async function remove(): Promise<Recipe[]> {
     if (!('id' in initial)) throw new Error('Deleted a Food that was never saved');
-    const result = await deleteFood(initial.id);
-    blockedBy = result.blockedBy;
+    const { blockedBy } = await deleteFood(initial.id);
     if (blockedBy.length === 0) onDone();
+    return blockedBy;
   }
 </script>
 
-{#snippet deleteButton()}
-  <button type="button" class="destructive" onclick={remove}>{t('deleteFood')}</button>
-  <DeleteBlocked {blockedBy} />
+{#snippet deleteAction()}
+  <DeleteAction label={t('deleteFood')} onDelete={remove} />
 {/snippet}
 
 <form onsubmit={save}>
@@ -78,7 +76,7 @@
     title={initial.name || t('newFood')}
     onCancel={() => onDone()}
     dirty={changes.dirty}
-    destructive={'id' in initial ? deleteButton : undefined}
+    destructive={'id' in initial ? deleteAction : undefined}
   >
     <label>
       {t('name')}

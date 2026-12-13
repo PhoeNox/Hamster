@@ -20,7 +20,7 @@
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
-  import DeleteBlocked from './DeleteBlocked.svelte';
+  import DeleteAction from './DeleteAction.svelte';
   import NutrientList from './NutrientList.svelte';
 
   type IngredientRow = { ingredient: Ingredient; input: AmountInput };
@@ -46,7 +46,6 @@
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
-  let blockedBy = $state.raw<Recipe[]>([]);
 
   const foods = liveQuery(() => foodsById());
   const recipes = liveQuery(() => recipesById());
@@ -109,19 +108,16 @@
     if (!result.cycle) onDone();
   }
 
-  const remove =
-    'id' in initial
-      ? async () => {
-          const result = await deleteRecipe(initial.id);
-          blockedBy = result.blockedBy;
-          if (blockedBy.length === 0) onDone();
-        }
-      : undefined;
+  async function remove(): Promise<Recipe[]> {
+    if (!('id' in initial)) throw new Error('Deleted a Recipe that was never saved');
+    const { blockedBy } = await deleteRecipe(initial.id);
+    if (blockedBy.length === 0) onDone();
+    return blockedBy;
+  }
 </script>
 
-{#snippet deleteButton()}
-  <button type="button" class="destructive" onclick={remove}>{t('deleteRecipe')}</button>
-  <DeleteBlocked {blockedBy} />
+{#snippet deleteAction()}
+  <DeleteAction label={t('deleteRecipe')} onDelete={remove} />
 {/snippet}
 
 {#if adding}
@@ -139,7 +135,7 @@
       title={initial.name || t('newRecipe')}
       onCancel={onDone}
       dirty={changes.dirty}
-      destructive={remove ? deleteButton : undefined}
+      destructive={'id' in initial ? deleteAction : undefined}
     >
       <label>
         {t('name')}
