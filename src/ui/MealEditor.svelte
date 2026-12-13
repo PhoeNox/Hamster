@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import { portionAmounts } from '../domain/amountList';
   import { portionTotals, type Meal, type MealDraft } from '../domain/diary';
   import { mealFromForm } from '../domain/mealForm';
@@ -7,9 +6,8 @@
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
   import { amountList } from './amountList.svelte';
-  import DeleteAction from './DeleteAction.svelte';
   import NutrientList from './NutrientList.svelte';
-  import { editorSession } from './editorSession.svelte';
+  import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
   import { currentSettings } from './settings.svelte';
@@ -26,7 +24,13 @@
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
-  const initial = untrack(() => $state.snapshot(meal));
+  const session: EditorSession<Meal | MealDraft> = editorSession(() => meal, {
+    draft: () => draft,
+    save: saveEntry,
+    delete: deleteEntry,
+    onDone: () => onDone(),
+  });
+  const { initial } = session;
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
@@ -37,12 +41,6 @@
   let deletedFoods = $state.raw<string[]>([]);
 
   const draft = $derived(mealFromForm(initial, { name, time, occasion, portions: portions.items }));
-  const session = editorSession(initial, {
-    draft: () => draft,
-    save: saveEntry,
-    delete: deleteEntry,
-    onDone: () => onDone(),
-  });
 
   async function saveAsRecipe() {
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
@@ -54,19 +52,10 @@
   }
 </script>
 
-{#snippet deleteAction()}
-  <DeleteAction label={t('deleteEntry')} {session} />
-{/snippet}
-
 <AmountList list={portions} legend={t('foods')} addLabel={t('addFood')} removeLabel={t('removePortion')}>
   {#snippet page(portionsFieldset)}
     <form bind:this={form} onsubmit={session.save}>
-      <FullScreenPage
-        title={session.saved ? t('editMeal') : t('newMeal')}
-        {onCancel}
-        dirty={session.dirty}
-        destructive={session.saved ? deleteAction : undefined}
-      >
+      <FullScreenPage title={session.saved ? t('editMeal') : t('newMeal')} {onCancel} {session} deleteLabel={t('deleteEntry')}>
         <label>
           {t('name')}
           <input bind:value={name} required />

@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import type { Recipe } from '../domain/recipes';
 import type { Refusal, UsedBy, Written } from '../storage/written';
 import { trackDirty } from './dirty.svelte';
@@ -13,29 +14,34 @@ export type EditorSessionOptions<T, Saved> = {
   onDone: (saved?: Saved) => void;
 };
 
-export type EditorSession = {
+export type EditorSession<T = unknown> = {
+  /** The item the editor opened with, taken before any field changed; the editor builds its fields from it. */
+  readonly initial: T;
   /** Whether the editor opened a saved item rather than a Draft; only a saved item can be deleted. */
   readonly saved: boolean;
-  /** Whether the Draft differs from the item the editor opened with. */
+  /** Whether the Draft differs from the one the editor opened with. */
   readonly dirty: boolean;
-  /** The editor form's submit handler. */
   save(event: SubmitEvent): Promise<void>;
   /** Deletes the saved item; resolves to the Recipes that still use it and kept it, otherwise the editor is done. */
   remove(): Promise<Recipe[]>;
 };
 
 /**
- * An editor over a saved item or a Draft: `initial` is the item it opened with, taken before any field changed.
+ * An editor over a saved item or a Draft, opened with `item`.
  * The editor keeps its fields and supplies the Draft rule over them; the session saves, deletes and tracks changes.
  */
 export function editorSession<T extends object, Saved = void>(
-  initial: T,
+  item: () => T,
   options: EditorSessionOptions<T, Saved>,
-): EditorSession {
+): EditorSession<T> {
+  const initial = untrack(() => $state.snapshot(item())) as T;
   const id = 'id' in initial && typeof initial.id === 'string' ? initial.id : undefined;
+  // The editor declares its fields after the session, from `initial`, so the Draft rule cannot run yet;
+  // FullScreenPage reads `dirty` on mount, before any field changed.
   const changes = trackDirty(options.draft);
 
   return {
+    initial,
     saved: id !== undefined,
     get dirty() {
       return changes.dirty;
@@ -48,7 +54,6 @@ export function editorSession<T extends object, Saved = void>(
       if (written.ok) options.onDone(written.value);
     },
     async remove() {
-      // Editors show the delete button only when `saved`.
       if (id === undefined) throw new Error('Deleted an item that was never saved');
       const written = await options.delete(id);
       if (!written.ok) return written.refusal.recipes;

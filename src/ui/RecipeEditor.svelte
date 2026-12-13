@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import { ingredientAmounts } from '../domain/amountList';
   import { recipeFromForm } from '../domain/recipeForm';
   import { nutrientsPerServing, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
@@ -9,8 +8,7 @@
   import { amountList } from './amountList.svelte';
   import { liveCatalog } from './catalog.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import DeleteAction from './DeleteAction.svelte';
-  import { editorSession } from './editorSession.svelte';
+  import { editorSession, type EditorSession } from './editorSession.svelte';
   import NutrientList from './NutrientList.svelte';
   import { currentSettings } from './settings.svelte';
 
@@ -26,19 +24,19 @@
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
-  const initial = untrack(() => $state.snapshot(recipe));
+  const session: EditorSession<Recipe | RecipeDraft> = editorSession(() => recipe, {
+    draft: () => draft,
+    save: saveRecipe,
+    delete: deleteRecipe,
+    onDone: () => onDone(),
+  });
+  const { initial } = session;
   let name = $state(initial.name);
   let servings = $state(initial.servings);
   const ingredients = amountList(initial.ingredients, ingredientAmounts);
   const catalog = liveCatalog();
 
   const draft = $derived(recipeFromForm(initial, { name, servings, ingredients: ingredients.items }));
-  const session = editorSession(initial, {
-    draft: () => draft,
-    save: saveRecipe,
-    delete: deleteRecipe,
-    onDone: () => onDone(),
-  });
   const cycle = $derived(draft && catalog.current ? wouldCycle(draft, catalog.current.recipes) : false);
   const perServing = $derived.by(() => {
     const current = catalog.current;
@@ -47,19 +45,10 @@
   });
 </script>
 
-{#snippet deleteAction()}
-  <DeleteAction label={t('deleteRecipe')} {session} />
-{/snippet}
-
 <AmountList list={ingredients} legend={t('ingredients')} addLabel={t('addIngredient')} removeLabel={t('removeIngredient')}>
   {#snippet page(ingredientsFieldset)}
     <form onsubmit={session.save}>
-      <FullScreenPage
-        title={initial.name || t('newRecipe')}
-        onCancel={onDone}
-        dirty={session.dirty}
-        destructive={session.saved ? deleteAction : undefined}
-      >
+      <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} {session} deleteLabel={t('deleteRecipe')}>
         <label>
           {t('name')}
           <input bind:value={name} required />

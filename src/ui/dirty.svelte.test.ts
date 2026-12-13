@@ -12,6 +12,7 @@ describe('trackDirty', () => {
   it('turns dirty once a nested field changes', () => {
     const form = $state({ name: 'Oats', servings: [{ name: 'Bowl', amount: 60 }] });
     const tracker = trackDirty(() => form);
+    expect(tracker.dirty).toBe(false);
 
     form.servings[0].amount = 80;
 
@@ -21,6 +22,7 @@ describe('trackDirty', () => {
   it('turns clean again once the value returns to its initial value', () => {
     let name = $state('Oats');
     const tracker = trackDirty(() => name);
+    expect(tracker.dirty).toBe(false);
 
     name = 'Rolled oats';
     name = 'Oats';

@@ -1,12 +1,10 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import type { BaseUnit, Food, FoodDraft, Serving } from '../domain/foods';
   import { foodForm, foodFromForm, per100Amount, switchReference } from '../domain/foodForm';
   import { nutrientCatalog } from '../domain/nutrients';
   import { deleteFood, saveFood } from '../storage/db';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
-  import DeleteAction from './DeleteAction.svelte';
-  import { editorSession } from './editorSession.svelte';
+  import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import Icon from './Icon.svelte';
   import { currentSettings } from './settings.svelte';
@@ -17,16 +15,16 @@
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
 
-  const initial = untrack(() => $state.snapshot(food));
-  let form = $state(foodForm(initial));
-  const offeredReferences = $derived(form.servings.filter((serving) => serving === form.reference || serving.amount > 0));
-  const edited = $derived(foodFromForm(initial, $state.snapshot(form)));
-  const session = editorSession(initial, {
+  const session: EditorSession<Food | FoodDraft> = editorSession(() => food, {
     draft: () => edited,
     save: saveFood,
     delete: deleteFood,
     onDone: (saved) => onDone(saved),
   });
+  const { initial } = session;
+  let form = $state(foodForm(initial));
+  const offeredReferences = $derived(form.servings.filter((serving) => serving === form.reference || serving.amount > 0));
+  const edited = $derived(foodFromForm(initial, $state.snapshot(form)));
 
   function addServing() {
     form.servings.push({ name: '', amount: 100 });
@@ -42,17 +40,8 @@
   }
 </script>
 
-{#snippet deleteAction()}
-  <DeleteAction label={t('deleteFood')} {session} />
-{/snippet}
-
 <form onsubmit={session.save}>
-  <FullScreenPage
-    title={initial.name || t('newFood')}
-    onCancel={() => onDone()}
-    dirty={session.dirty}
-    destructive={session.saved ? deleteAction : undefined}
-  >
+  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()} {session} deleteLabel={t('deleteFood')}>
     <label>
       {t('name')}
       <input bind:value={form.name} required />

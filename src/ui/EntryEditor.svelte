@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
   import { foodEntryFromForm } from '../domain/foodEntryForm';
   import { inBaseUnit } from '../domain/units';
@@ -7,9 +6,8 @@
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
   import { liveCatalog } from './catalog.svelte';
-  import DeleteAction from './DeleteAction.svelte';
   import EntryFields from './EntryFields.svelte';
-  import { editorSession } from './editorSession.svelte';
+  import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import NutrientList from './NutrientList.svelte';
   import { currentSettings } from './settings.svelte';
@@ -18,7 +16,13 @@
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
-  const initial = untrack(() => $state.snapshot(entry));
+  const session: EditorSession<FoodEntry | FoodEntryDraft> = editorSession(() => entry, {
+    draft: () => edited,
+    save: saveEntry,
+    delete: deleteEntry,
+    onDone: () => onDone(),
+  });
+  const { initial } = session;
   let input = $state.raw(inBaseUnit(initial.portion.amount));
   const catalog = liveCatalog();
   let time = $state(initial.time);
@@ -26,25 +30,10 @@
 
   const edited = $derived(foodEntryFromForm(initial, { input, time, occasion }));
   const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
-  const session = editorSession(initial, {
-    draft: () => edited,
-    save: saveEntry,
-    delete: deleteEntry,
-    onDone: () => onDone(),
-  });
 </script>
 
-{#snippet deleteAction()}
-  <DeleteAction label={t('deleteEntry')} {session} />
-{/snippet}
-
 <form onsubmit={session.save}>
-  <FullScreenPage
-    title={initial.portion.name}
-    {onCancel}
-    dirty={session.dirty}
-    destructive={session.saved ? deleteAction : undefined}
-  >
+  <FullScreenPage title={initial.portion.name} {onCancel} {session} deleteLabel={t('deleteEntry')}>
     <EntryFields bind:time bind:occasion>
       {#snippet amount()}
         <div class="amount">

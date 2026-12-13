@@ -2,23 +2,26 @@
   import { onDestroy, type Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
+  import DeleteAction from './DeleteAction.svelte';
+  import type { EditorSession } from './editorSession.svelte';
   import Icon from './Icon.svelte';
   import { pageStack } from './pageStack.svelte';
 
   let {
     title,
     onCancel,
-    dirty = false,
+    session,
+    deleteLabel,
     children,
     actions,
-    destructive,
   }: {
     title: string;
     onCancel: () => void;
-    dirty?: boolean;
+    /** An editor's session: cancelling asks first while it is dirty, and a saved item offers its delete button. */
+    session?: EditorSession;
+    deleteLabel?: string;
     children: Snippet;
     actions?: Snippet;
-    destructive?: Snippet;
   } = $props();
 
   let discardSheet = $state<BottomSheet>();
@@ -27,7 +30,7 @@
   onDestroy(page.close);
 
   $effect(() => {
-    page.dirty = dirty;
+    page.dirty = session?.dirty ?? false;
   });
 </script>
 
@@ -42,9 +45,9 @@
   <main>
     {@render children()}
 
-    {#if destructive}
+    {#if session?.saved && deleteLabel}
       <div class="danger-zone">
-        {@render destructive()}
+        <DeleteAction label={deleteLabel} {session} />
       </div>
     {/if}
   </main>

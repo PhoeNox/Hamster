@@ -19,7 +19,7 @@ function open(initial: Item | SavedItem, overrides: Partial<EditorSessionOptions
   const onDone = vi.fn();
   const save = vi.fn(async (draft: Item | SavedItem) => stored({ ...draft, id: 'new' }));
   const remove = vi.fn(async () => stored());
-  const session = editorSession<Item | SavedItem, SavedItem>(initial, {
+  const session = editorSession<Item | SavedItem, SavedItem>(() => initial, {
     draft: () => (name ? { ...initial, name } : undefined),
     save,
     delete: remove,
@@ -39,6 +39,20 @@ describe('editorSession', () => {
   it('tells a saved item from a Draft', () => {
     expect(open({ id: 'a', name: 'Oats' }).session.saved).toBe(true);
     expect(open({ name: 'Oats' }).session.saved).toBe(false);
+  });
+
+  it('keeps the item it opened with, unchanged by later edits of the source', () => {
+    const item = $state({ id: 'a', name: 'Oats' });
+    const session = editorSession(() => item, {
+      draft: () => item,
+      save: async () => stored(),
+      delete: async () => stored(),
+      onDone: () => {},
+    });
+
+    item.name = 'Rolled oats';
+
+    expect(session.initial).toEqual({ id: 'a', name: 'Oats' });
   });
 
   it('is clean until the Draft differs from the item it opened with', () => {
