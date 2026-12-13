@@ -21,7 +21,6 @@
   import FullScreenPage from './FullScreenPage.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientList from './NutrientList.svelte';
-  import RecipeSearch from './RecipeSearch.svelte';
 
   type IngredientRow = { ingredient: Ingredient; input: AmountInput };
 
@@ -44,7 +43,7 @@
   let servings = $state(initial.servings);
   let rows = $state<IngredientRow[]>(initial.ingredients.map(rowOf));
 
-  let adding = $state<'food' | 'recipe'>();
+  let adding = $state(false);
   let pickedFood = $state.raw<Food>();
   let blockedBy = $state.raw<Recipe[]>([]);
 
@@ -89,7 +88,7 @@
 
   function pickFood(food: Food) {
     pickedFood = food;
-    adding = undefined;
+    adding = false;
   }
 
   function addFood(food: Food, amount: number) {
@@ -100,7 +99,7 @@
   function addRecipe(nested: Recipe) {
     const row = rowOf({ kind: 'recipe', recipeId: nested.id, servings: 1 });
     rows.push(row);
-    adding = undefined;
+    adding = false;
   }
 
   async function save(event: SubmitEvent) {
@@ -123,8 +122,15 @@
   <DeleteBlocked {blockedBy} />
 {/snippet}
 
-{#if adding === 'food'}
-  <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = undefined)} />
+{#if adding}
+  <FoodPicker
+    title={t('addIngredient')}
+    {trackedNutrients}
+    {language}
+    onPick={pickFood}
+    onPickRecipe={addRecipe}
+    onCancel={() => (adding = false)}
+  />
 {:else}
   <form onsubmit={save}>
     <FullScreenPage
@@ -159,14 +165,7 @@
           onAdd={addFood}
         >
           {#snippet addButtons()}
-            {#if adding === 'recipe'}
-              <RecipeSearch onPick={addRecipe} />
-            {:else}
-              <div class="add">
-                <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
-                <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
-              </div>
-            {/if}
+            <p><button type="button" onclick={() => (adding = true)}>{t('addIngredient')}</button></p>
           {/snippet}
         </AmountList>
       {/if}
@@ -195,9 +194,8 @@
     width: 7rem;
   }
 
-  .add {
-    display: flex;
-    gap: var(--space-2);
+  p {
+    margin: 0;
   }
 
   [role='alert'] {

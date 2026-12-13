@@ -67,6 +67,12 @@ test('recipe editor', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Nutrients per Serving' })).toBeVisible();
   await expect(tabBar(page)).toBeHidden();
   await expect(page).toHaveScreenshot('recipe-editor.png');
+
+  await page.getByRole('button', { name: 'Add Ingredient' }).click();
+  await page.getByRole('searchbox', { name: 'Search Recipes and Foods' }).fill('por');
+  await page.getByRole('region', { name: 'Recipes' }).getByRole('button', { name: 'Porridge' }).click();
+  await expect(page.getByRole('heading', { name: 'Red lentil dal' })).toBeVisible();
+  await expect(page.getByText('Porridge')).toBeVisible();
 });
 
 function tabBar(page: Page) {

@@ -3,6 +3,7 @@
   import type { Recipe } from '../domain/recipes';
   import { searchRecipes } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import RecipeRows from './RecipeRows.svelte';
 
   let { onPick }: { onPick: (recipe: Recipe) => void } = $props();
 
@@ -21,13 +22,7 @@
   {#if $results.length === 0}
     <p class="empty">{t('noRecipesFound')}</p>
   {:else}
-    <ul class="rows">
-      {#each $results as recipe (recipe.id)}
-        <li>
-          <button type="button" onclick={() => onPick(recipe)}>{recipe.name}</button>
-        </li>
-      {/each}
-    </ul>
+    <RecipeRows recipes={$results} {onPick} />
   {/if}
 {/if}
 
