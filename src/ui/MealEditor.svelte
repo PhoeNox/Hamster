@@ -1,7 +1,7 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
-  import { portionOf, type Meal, type MealDraft, type Portion } from '../domain/diary';
+  import { portionOf, portionTotals, type Meal, type MealDraft, type Portion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
@@ -9,7 +9,7 @@
   import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
-  import EntryNutrients from './EntryNutrients.svelte';
+  import NutrientList from './NutrientList.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
@@ -124,7 +124,8 @@
       <OccasionSelect bind:occasion />
 
       {#if draft && draft.portions.length > 0}
-        <EntryNutrients portions={draft.portions} {trackedNutrients} />
+        {@const totals = portionTotals(draft.portions, trackedNutrients)}
+        <NutrientList title={t('nutrients')} {totals} />
       {/if}
 
       <AmountList

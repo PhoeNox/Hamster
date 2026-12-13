@@ -1,16 +1,13 @@
 <script lang="ts">
-  import { portionTotals, type Portion } from '../domain/diary';
-  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import { nutrientCatalog, type Totals } from '../domain/nutrients';
   import { formatNutrient, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import NutrientSwatch from './NutrientSwatch.svelte';
 
-  let { portions, trackedNutrients }: { portions: Portion[]; trackedNutrients: NutrientKey[] } = $props();
-
-  const totals = $derived(portionTotals(portions, trackedNutrients));
+  let { title, totals }: { title: string; totals: Totals } = $props();
 </script>
 
-<section aria-label={t('nutrients')}>
-  <h3>{t('nutrients')}</h3>
+<section aria-label={title}>
+  <h3>{title}</h3>
   <dl>
     {#each totals as total (total.nutrient)}
       <div class="nutrient">

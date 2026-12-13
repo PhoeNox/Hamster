@@ -20,7 +20,7 @@
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
-  import NutrientTotals from './NutrientTotals.svelte';
+  import NutrientList from './NutrientList.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   type IngredientRow = { ingredient: Ingredient; input: AmountInput };
@@ -144,10 +144,7 @@
       </label>
 
       {#if perServing}
-        <fieldset class="card">
-          <legend>{t('nutrientsPerServing')}</legend>
-          <NutrientTotals totals={perServing} />
-        </fieldset>
+        <NutrientList title={t('nutrientsPerServing')} totals={perServing} />
       {/if}
 
       {#if $foods && $recipes}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { editFoodEntry, type FoodEntry } from '../domain/diary';
+  import { editFoodEntry, portionTotals, type FoodEntry } from '../domain/diary';
   import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import { amountOf, inBaseUnit } from '../domain/units';
@@ -8,7 +8,7 @@
   import { t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import EntryFields from './EntryFields.svelte';
-  import EntryNutrients from './EntryNutrients.svelte';
+  import NutrientList from './NutrientList.svelte';
 
   let {
     entry,
@@ -25,7 +25,7 @@
 
   const amount = $derived(amountOf(input));
   const edited = $derived(amount === undefined ? undefined : editFoodEntry(initial, amount, time, occasion));
-  const portions = $derived(edited ? [edited.portion] : []);
+  const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
 
   readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 
@@ -45,7 +45,9 @@
 <BottomSheet bind:this={sheet} title={initial.portion.name} {onClose}>
   <form onsubmit={save}>
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
-    <EntryNutrients {portions} {trackedNutrients} />
+    {#if totals}
+      <NutrientList title={t('nutrients')} {totals} />
+    {/if}
     <button type="submit" class="primary" disabled={!edited}>{t('save')}</button>
     <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
   </form>

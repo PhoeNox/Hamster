@@ -50,7 +50,7 @@ test('log sheet', async ({ page }) => {
 test('recipe editor', async ({ page }) => {
   await tabBar(page).getByRole('button', { name: 'Recipes' }).click();
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
-  await expect(page.getByRole('group', { name: 'Nutrients per Serving' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Nutrients per Serving' })).toBeVisible();
   await expect(tabBar(page)).toBeHidden();
   await expect(page).toHaveScreenshot('recipe-editor.png');
 });
