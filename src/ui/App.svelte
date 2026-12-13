@@ -10,10 +10,12 @@
   import LogPage from './LogPage.svelte';
   import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
+  import { startTrail, stepBack, switchTab } from './tabTrail';
   import TabBar, { type Tab } from './TabBar.svelte';
 
   const settings = liveQuery(() => readSettings(navigator.languages));
-  let tab = $state<Tab>('day');
+  let trail = $state.raw(startTrail('day'));
+  const tab = $derived(trail.current);
   let day = $state(today());
   let loggingTo = $state<Occasion>();
 
@@ -22,12 +24,13 @@
   });
 
   $effect(() => {
-    if (tab !== 'day') return onBack(() => select('day'));
+    const back = stepBack(trail);
+    if (back) return onBack(() => (trail = back));
   });
 
   function select(selected: Tab) {
     loggingTo = undefined;
-    tab = selected;
+    trail = switchTab(trail, selected);
   }
 </script>
 

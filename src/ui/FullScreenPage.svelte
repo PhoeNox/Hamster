@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
-  import { onBack } from './backButton';
+  import { onBack, warnBeforeUnload } from './backButton';
   import BottomSheet from './BottomSheet.svelte';
   import Icon from './Icon.svelte';
 
@@ -25,6 +25,10 @@
   let discardSheet = $state<BottomSheet>();
 
   $effect(() => onBack(cancel));
+
+  $effect(() => {
+    if (dirty) return warnBeforeUnload();
+  });
 
   function cancel() {
     if (dirty) confirmingDiscard = true;
