@@ -1,7 +1,7 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, logFood, occasionAt, type Entry, type Meal, type Occasion } from '../domain/diary';
 import { findByBarcode, filterByName, type Food, type FoodDraft } from '../domain/foods';
-import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
+import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
 
@@ -113,11 +113,13 @@ export async function readEntriesOfDay(day: string): Promise<Entry[]> {
   return stored.map(({ foodIds, ...entry }) => entry);
 }
 
-export async function saveRecipe(recipe: Recipe): Promise<{ cycle: boolean }> {
+export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<{ cycle: boolean }> {
+  const id = 'id' in recipe ? recipe.id : crypto.randomUUID();
+  const saved: Recipe = { ...recipe, id };
   return db.transaction('rw', db.recipes, async () => {
     const recipes = await recipesById();
-    const cycle = wouldCycle(recipe, recipes);
-    if (!cycle) await db.recipes.put(recipe);
+    const cycle = wouldCycle(saved, recipes);
+    if (!cycle) await db.recipes.put(saved);
     return { cycle };
   });
 }

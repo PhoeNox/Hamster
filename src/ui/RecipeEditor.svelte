@@ -11,6 +11,7 @@
     wouldCycle,
     type Ingredient,
     type Recipe,
+    type RecipeDraft,
   } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
@@ -29,11 +30,11 @@
     onDone,
     onDuplicate,
   }: {
-    recipe: Recipe;
+    recipe: Recipe | RecipeDraft;
     trackedNutrients: NutrientKey[];
     language: Language;
     onDone: () => void;
-    onDuplicate: (recipe: Recipe) => void;
+    onDuplicate: (recipe: RecipeDraft) => void;
   } = $props();
 
   const initial = untrack(() => $state.snapshot(recipe));
@@ -50,7 +51,7 @@
   const foods = liveQuery(() => foodsById());
   const recipes = liveQuery(() => recipesById());
 
-  const draft = $derived<Recipe>({ id: initial.id, name: name.trim(), servings, ingredients: $state.snapshot(ingredients) });
+  const draft = $derived<Recipe | RecipeDraft>({ ...initial, name: name.trim(), servings, ingredients: $state.snapshot(ingredients) });
   const cycle = $derived($recipes ? wouldCycle(draft, $recipes) : false);
   const perServing = $derived(
     $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
@@ -82,17 +83,28 @@
   }
 
   async function remove() {
+    if (!('id' in initial)) throw new Error('Deleted a Recipe that was never saved');
     const result = await deleteRecipe(initial.id);
     blockedBy = result.blockedBy;
     if (blockedBy.length === 0) onDone();
   }
 </script>
 
+{#snippet deleteButton()}
+  <button type="button" class="destructive" onclick={remove}>{t('deleteRecipe')}</button>
+  <DeleteBlocked {blockedBy} />
+{/snippet}
+
 {#if adding === 'food'}
   <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = undefined)} />
 {:else}
   <form onsubmit={save}>
-    <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} dirty={formValues !== pristineFormValues}>
+    <FullScreenPage
+      title={initial.name || t('newRecipe')}
+      onCancel={onDone}
+      dirty={formValues !== pristineFormValues}
+      destructive={'id' in initial ? deleteButton : undefined}
+    >
       <label>
         {t('name')}
         <input bind:value={name} required />
@@ -164,11 +176,6 @@
       {#if cycle}
         <p role="alert">{t('recipeCycle')}</p>
       {/if}
-
-      {#snippet destructive()}
-        <button type="button" class="destructive" onclick={remove}>{t('deleteRecipe')}</button>
-        <DeleteBlocked {blockedBy} />
-      {/snippet}
 
       {#snippet actions()}
         <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>

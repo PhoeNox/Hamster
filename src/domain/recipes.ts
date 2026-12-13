@@ -8,6 +8,17 @@ export type Ingredient =
 
 export type Recipe = { id: string; name: string; servings: number; ingredients: Ingredient[] };
 
+export type RecipeDraft = Omit<Recipe, 'id'>;
+
+export function recipeDraft(): RecipeDraft {
+  return { name: '', servings: 1, ingredients: [] };
+}
+
+export function duplicateRecipe(recipe: RecipeDraft, copySuffix: string): RecipeDraft {
+  const name = `${recipe.name} (${copySuffix})`;
+  return { name, servings: recipe.servings, ingredients: recipe.ingredients };
+}
+
 function nestedRecipeIds(ingredients: Ingredient[]): string[] {
   return ingredients.flatMap((ingredient) => (ingredient.kind === 'recipe' ? [ingredient.recipeId] : []));
 }
@@ -20,7 +31,8 @@ export function usagesOf(id: string, recipes: Recipe[]): Recipe[] {
   return recipes.filter((recipe) => recipe.ingredients.some((ingredient) => ingredientId(ingredient) === id));
 }
 
-export function wouldCycle(recipe: Recipe, recipes: Map<string, Recipe>): boolean {
+export function wouldCycle(recipe: Recipe | RecipeDraft, recipes: Map<string, Recipe>): boolean {
+  if (!('id' in recipe)) return false;
   const pending = nestedRecipeIds(recipe.ingredients);
   const visited = new Set<string>();
   for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
@@ -46,7 +58,7 @@ export function ingredientRecipe(recipeId: string, recipes: Map<string, Recipe>)
 }
 
 export function resolve(
-  recipe: Recipe,
+  recipe: RecipeDraft,
   servingsEaten: number,
   foods: Map<string, Food>,
   recipes: Map<string, Recipe>,
@@ -86,7 +98,7 @@ export function deletedFoodsOf(meal: Meal, foods: Map<string, Food>): string[] {
 }
 
 export function nutrientsPerServing(
-  recipe: Recipe,
+  recipe: RecipeDraft,
   tracked: NutrientKey[],
   foods: Map<string, Food>,
   recipes: Map<string, Recipe>,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Meal, Portion } from '../domain/diary';
 import type { Food, FoodDraft } from '../domain/foods';
-import type { Recipe } from '../domain/recipes';
+import type { Recipe, RecipeDraft } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
 import {
   deleteEntry,
@@ -168,6 +168,15 @@ describe('recipes', () => {
     expect(result).toEqual({ cycle: true });
     const found = await searchRecipes('dough');
     expect(found).toEqual([dough]);
+  });
+
+  it('get an id when first saved as a draft', async () => {
+    const draft: RecipeDraft = { name: 'Flatbread', servings: 2, ingredients: [] };
+
+    await saveRecipe(draft);
+
+    const found = await searchRecipes('flatbread');
+    expect(found).toEqual([{ ...draft, id: expect.any(String) }]);
   });
 });
 

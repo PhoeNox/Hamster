@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Food } from './foods';
 import {
   deletedFoodsOf,
+  duplicateRecipe,
   logRecipe,
   nutrientsPerServing,
   recipeFromMeal,
@@ -86,6 +87,16 @@ describe('resolve', () => {
 
     expect(() => resolve(salted, 1, foods, recipes)).toThrow('Food salt is missing');
     expect(() => resolve(bread, 1, foods, recipes)).toThrow('Recipe dough is missing');
+  });
+});
+
+describe('duplicateRecipe', () => {
+  it('creates an unsaved Recipe with the same Ingredients, named as a copy', () => {
+    const bread = recipe('bread', [food('flour', 400)], 4);
+
+    const copy = duplicateRecipe(bread, 'copy');
+
+    expect(copy).toEqual({ name: 'bread (copy)', servings: 4, ingredients: [food('flour', 400)] });
   });
 });
 
