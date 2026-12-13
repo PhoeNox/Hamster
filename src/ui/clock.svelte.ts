@@ -1,4 +1,4 @@
-import { addDays, dayOf } from '../domain/diary';
+import { addDays, dayOf, timeOnDay } from '../domain/diary';
 
 let current = $state('');
 let midnightTimer: ReturnType<typeof setTimeout> | undefined;
@@ -17,4 +17,13 @@ document.addEventListener('visibilitychange', refresh);
 
 export function today(): string {
   return current;
+}
+
+export function nowOn(day: string): string {
+  const now = currentDate();
+  return timeOnDay(day, now);
+}
+
+function currentDate(): Date {
+  return new Date();
 }

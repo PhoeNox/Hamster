@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { timeOnDay, type Occasion } from '../domain/diary';
+  import type { Occasion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
   import BarcodePicker from './BarcodePicker.svelte';
+  import { nowOn } from './clock.svelte';
   import EntryEditor from './EntryEditor.svelte';
   import FoodPicker from './FoodPicker.svelte';
 
@@ -27,8 +28,7 @@
   let editing = $state.raw<{ food: Food; time: string }>();
 
   function startEntry(food: Food) {
-    const now = new Date();
-    const time = timeOnDay(day, now);
+    const time = nowOn(day);
     editing = { food, time };
   }
 </script>

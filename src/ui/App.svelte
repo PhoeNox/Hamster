@@ -1,10 +1,10 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
-  import { startMeal, timeOnDay, type Meal, type Occasion } from '../domain/diary';
+  import { startMeal, type Meal, type Occasion } from '../domain/diary';
   import { readSettings } from '../storage/db';
   import { setLanguage } from '../i18n/i18n.svelte';
   import { onBack } from './backButton';
-  import { today } from './clock.svelte';
+  import { nowOn, today } from './clock.svelte';
   import DayView from './DayView.svelte';
   import FoodLogger from './FoodLogger.svelte';
   import Foods from './Foods.svelte';
@@ -37,8 +37,7 @@
   function startLogging(choice: LogChoice | undefined, occasion: Occasion) {
     logSheetOccasion = undefined;
     if (choice === 'meal') {
-      const now = new Date();
-      const time = timeOnDay(day, now);
+      const time = nowOn(day);
       const id = crypto.randomUUID();
       const meal = startMeal(id, time, occasion);
       logging = { kind: 'meal', meal };

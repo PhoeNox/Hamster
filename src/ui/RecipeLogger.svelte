@@ -1,19 +1,19 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { timeOnDay, type Occasion } from '../domain/diary';
+  import type { Occasion } from '../domain/diary';
   import { logRecipe, type Recipe } from '../domain/recipes';
   import { foodsById, recipesById, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import { nowOn } from './clock.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
 
   let { day, occasion: initialOccasion, onDone }: { day: string; occasion: Occasion; onDone: () => void } = $props();
 
-  const now = new Date();
   let picked = $state.raw<Recipe>();
   let servingsEaten = $state(1);
-  let time = $state(untrack(() => timeOnDay(day, now)));
+  let time = $state(untrack(() => nowOn(day)));
   let occasion = $state(untrack(() => initialOccasion));
 
   async function log(event: SubmitEvent) {
