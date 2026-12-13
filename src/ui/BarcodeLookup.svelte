@@ -1,10 +1,9 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { fetchByBarcode } from '../openFoodFacts/client';
-  import { toFoodDraft } from '../openFoodFacts/mapping';
-  import { findFoodByBarcode } from '../storage/db';
+  import { resolveBarcode } from '../openFoodFacts/resolve';
   import { t } from '../i18n/i18n.svelte';
 
   let {
@@ -24,28 +23,16 @@
   let status = $state<'busy' | 'unknown' | 'failed'>();
 
   $effect(() => {
-    lookUp(barcode);
+    const scanned = barcode;
+    untrack(() => lookUp(scanned));
   });
 
   async function lookUp(scanned: string) {
-    const local = await findFoodByBarcode(scanned);
-    if (local) {
-      onPick(local);
-      return;
-    }
     status = 'busy';
-    try {
-      const product = await fetchByBarcode(scanned);
-      if (!product) {
-        status = 'unknown';
-        return;
-      }
-      const draft = toFoodDraft(product, trackedNutrients, language);
-      onDraft(draft);
-    } catch (error) {
-      console.error(error);
-      status = 'failed';
-    }
+    const resolution = await resolveBarcode(scanned, trackedNutrients, language);
+    if (resolution.kind === 'stored') onPick(resolution.food);
+    else if (resolution.kind === 'imported') onDraft(resolution.draft);
+    else status = resolution.kind;
   }
 
   function createCustomDraft() {
