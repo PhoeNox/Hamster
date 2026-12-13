@@ -43,16 +43,20 @@ describe('changeDailyTarget', () => {
   it('ends the Daily Target once both bounds are cleared', () => {
     const onlyMin: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
     const changed = changeDailyTarget(onlyMin, 'protein', 'min', undefined, '2026-12-05');
-    expect(changed).toEqual(endDailyTarget('protein', '2026-12-05'));
+    const ended = endDailyTarget('protein', '2026-12-05');
+    expect(changed).toEqual(ended);
   });
 });
 
 describe('endDailyTarget', () => {
   it('drops the Daily Target from the day on and keeps it on earlier days', () => {
     const current: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
-    const targets = [current, endDailyTarget('protein', '2026-12-05')];
-    expect(targetsOn('2026-12-04', targets)).toEqual({ protein: current });
-    expect(targetsOn('2026-12-05', targets)).toEqual({});
+    const ended = endDailyTarget('protein', '2026-12-05');
+    const targets = [current, ended];
+    const dayBefore = targetsOn('2026-12-04', targets);
+    const endDay = targetsOn('2026-12-05', targets);
+    expect(dayBefore).toEqual({ protein: current });
+    expect(endDay).toEqual({});
   });
 });
 
