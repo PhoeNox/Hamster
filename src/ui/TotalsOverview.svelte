@@ -2,7 +2,7 @@
   import { nutrientCatalog, type Totals } from '../domain/nutrients';
   import type { TargetStatus, TargetsByNutrient } from '../domain/targets';
   import { totalsOverview, type NutrientBar } from '../domain/totalsOverview';
-  import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
+  import { formatNumber, formatNutrient, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import { nutrientColour } from './NutrientSwatch.svelte';
 
@@ -68,8 +68,7 @@
           <span class="hero-value">{t('unknownValue')}</span>
           <span class="muted">{nutrientName('energy')}</span>
         {:else}
-          {@const roundedTotal = Math.round(hero.value)}
-          <span class="hero-value">{formatNumber(roundedTotal)}</span>
+          <span class="hero-value">{formatNutrient('energy', hero.value)}</span>
           <span class="muted">{nutrientCatalog.energy.unit} {nutrientName('energy')}</span>
         {/if}
       </p>
@@ -87,7 +86,7 @@
             {#if row.state === 'unknown'}
               <span class="muted">{t('unknownValue')}</span>
             {:else}
-              <span><strong>{formatNumber(row.value)}</strong> <span class="muted">{nutrientCatalog[row.nutrient].unit}</span></span>
+              <span><strong>{formatNutrient(row.nutrient, row.value)}</strong> <span class="muted">{nutrientCatalog[row.nutrient].unit}</span></span>
             {/if}
           </p>
           {@render bar(row)}

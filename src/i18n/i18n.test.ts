@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { t, tCount } from './i18n.svelte';
+import { formatNutrient, t, tCount } from './i18n.svelte';
+
+describe('formatNutrient', () => {
+  it('rounds energy to whole kcal and every other Nutrient to one decimal', () => {
+    expect([formatNutrient('energy', 116.7), formatNutrient('protein', 2.46)]).toEqual(['117', '2.5']);
+  });
+});
 
 describe('counted messages', () => {
   it('render the singular for one and the plural with the count otherwise', () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { portionTotals, type Portion } from '../domain/diary';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
-  import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
+  import { formatNutrient, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import NutrientSwatch from './NutrientSwatch.svelte';
 
   let { portions, trackedNutrients }: { portions: Portion[]; trackedNutrients: NutrientKey[] } = $props();
@@ -19,7 +19,7 @@
           {#if total.state === 'unknown'}
             <span class="muted">{t('unknownValue')}</span>
           {:else}
-            <strong>{formatNumber(total.value)}</strong>
+            <strong>{formatNutrient(total.nutrient, total.value)}</strong>
             <span class="muted">{nutrientCatalog[total.nutrient].unit}</span>
             {#if total.state === 'incomplete'}
               <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', total.missing)}</span>

@@ -36,3 +36,9 @@ export function formatNumber(value: number): string {
   const format = new Intl.NumberFormat(current, { maximumFractionDigits: 1 });
   return format.format(value);
 }
+
+export function formatNutrient(nutrient: NutrientKey, value: number): string {
+  const maximumFractionDigits = nutrient === 'energy' ? 0 : 1;
+  const format = new Intl.NumberFormat(current, { maximumFractionDigits });
+  return format.format(value);
+}

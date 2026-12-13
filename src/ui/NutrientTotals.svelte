@@ -1,6 +1,6 @@
 <script lang="ts">
   import { nutrientCatalog, type Totals } from '../domain/nutrients';
-  import { formatNumber, nutrientName, t, tCount } from '../i18n/i18n.svelte';
+  import { formatNutrient, nutrientName, t, tCount } from '../i18n/i18n.svelte';
   import NutrientSwatch from './NutrientSwatch.svelte';
 
   let { totals }: { totals: Totals } = $props();
@@ -13,7 +13,7 @@
       {#if total.state === 'unknown'}
         {t('unknownValue')}
       {:else}
-        {formatNumber(total.value)} {nutrientCatalog[total.nutrient].unit}
+        {formatNutrient(total.nutrient, total.value)} {nutrientCatalog[total.nutrient].unit}
         {#if total.state === 'incomplete'}
           <span class="incomplete">{t('incomplete')}: {tCount('foodWithoutValueCountOne', 'foodWithoutValueCount', total.missing)}</span>
         {/if}

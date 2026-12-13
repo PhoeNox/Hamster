@@ -5,7 +5,7 @@
   import type { Language } from '../domain/settings';
   import { readEntriesOfDay, readTargetsOn } from '../storage/db';
   import type { PlainKey } from '../i18n/messages';
-  import { formatNumber, t, tCount } from '../i18n/i18n.svelte';
+  import { formatNumber, formatNutrient, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
   import FoodEntrySheet from './FoodEntrySheet.svelte';
   import Icon from './Icon.svelte';
@@ -57,8 +57,7 @@
 
 {#snippet energyLabel(energy: NutrientTotal | undefined)}
   {#if energy && energy.state !== 'unknown'}
-    {@const rounded = Math.round(energy.value)}
-    <span class="energy"><strong>{formatNumber(rounded)}</strong> <span class="muted">kcal</span></span>
+    <span class="energy"><strong>{formatNutrient('energy', energy.value)}</strong> <span class="muted">kcal</span></span>
   {/if}
 {/snippet}
 
