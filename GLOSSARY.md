@@ -74,4 +74,6 @@ _Avoid_: Recipe instance, dish
 
 **Daily Target**:
 A minimum, a maximum or both for one Nutrient per day, valid from the day it was set.
+Ending a Daily Target records one with neither minimum nor maximum from that day on; earlier days keep theirs.
+A second change on the same day replaces the first.
 _Avoid_: Goal, limit
