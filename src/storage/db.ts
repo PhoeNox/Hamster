@@ -191,11 +191,7 @@ export async function saveDailyTarget(target: DailyTarget): Promise<Written> {
   return stored();
 }
 
-export async function readDailyTargets(): Promise<DailyTarget[]> {
-  return db.dailyTargets.toArray();
-}
-
 export async function readTargetsOn(day: string): Promise<TargetsByNutrient> {
-  const targets = await readDailyTargets();
+  const targets = await db.dailyTargets.toArray();
   return targetsOn(day, targets);
 }

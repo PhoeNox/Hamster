@@ -4,11 +4,11 @@ import type { Food, FoodDraft } from '../domain/foods';
 import type { Recipe, RecipeDraft } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
 import {
+  db,
   deleteEntry,
   deleteFood,
   deleteRecipe,
   logRecipeAsMeal,
-  readDailyTargets,
   readEntriesOfDay,
   readFood,
   readSettings,
@@ -225,7 +225,7 @@ describe('daily targets', () => {
       expect(written).toEqual({ ok: true, value: undefined });
     }
 
-    const saved = await readDailyTargets();
+    const saved = await db.dailyTargets.toArray();
     expect(saved).toHaveLength(3);
     expect(saved).toEqual(expect.arrayContaining([earlier, evening, energy]));
   });
