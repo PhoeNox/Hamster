@@ -3,9 +3,6 @@ import ts from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 
-const staleLiveQuery = 'goes stale when a prop changes. Use $derived.by: read the props '
-    + 'synchronously, then return liveQuery(…) built from those values.';
-const liveQueryArgument = "CallExpression.arguments[callee.name='liveQuery']";
 const idParameter = 'Take the id as a parameter; the caller creates it.';
 const clockParameter = 'Take the current time as a parameter; the caller reads the clock.';
 
@@ -24,16 +21,20 @@ export default ts.config(
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser } },
+  },
+  {
+    files: ['src/**/*.ts', 'src/**/*.svelte'],
+    ignores: ['src/storage/**', 'src/domain/**'],
     rules: {
-      'no-restricted-syntax': [
+      'no-restricted-imports': [
         'error',
         {
-          selector: `CallExpression[callee.name='$derived'] > ${liveQueryArgument}`,
-          message: `$derived(liveQuery(…)) ${staleLiveQuery}`,
-        },
-        {
-          selector: `CallExpression[callee.name='fromStore'] > ${liveQueryArgument}`,
-          message: `fromStore(liveQuery(…)) ${staleLiveQuery}`,
+          paths: [
+            {
+              name: 'dexie',
+              message: 'Dexie stays inside src/storage; read through its read models (readModels.ts) and write functions.',
+            },
+          ],
         },
       ],
     },

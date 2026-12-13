@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { liveQuery } from 'dexie';
   import type { Snippet } from 'svelte';
   import { customFoodDraft, missingNutrients, type Food, type FoodDraft } from '../domain/foods';
   import type { Recipe } from '../domain/recipes';
   import { resolveBarcode } from '../openFoodFacts/resolve';
-  import { searchFoods, searchRecipes } from '../storage/db';
+  import { watchFoodSearch, watchRecipeSearch } from '../storage/readModels';
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import BarcodeLookup from './BarcodeLookup.svelte';
   import BarcodeScanner from './BarcodeScanner.svelte';
@@ -35,14 +34,8 @@
   const findsFoods = $derived(props.mode !== 'recipes');
   const findsRecipes = $derived(props.mode === 'recipes' || props.mode === 'pickFoodOrRecipe');
 
-  const foodHits = $derived.by(() => {
-    const currentQuery = query;
-    return findsFoods ? liveQuery(() => searchFoods(currentQuery)) : undefined;
-  });
-  const recipeHits = $derived.by(() => {
-    const currentQuery = query;
-    return findsRecipes ? liveQuery(() => searchRecipes(currentQuery)) : undefined;
-  });
+  const foodHits = $derived(findsFoods ? watchFoodSearch(query) : undefined);
+  const recipeHits = $derived(findsRecipes ? watchRecipeSearch(query) : undefined);
   const searchLabels = {
     foods: 'searchFoods',
     recipes: 'searchRecipes',

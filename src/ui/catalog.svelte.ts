@@ -1,8 +1,7 @@
-import { liveQuery } from 'dexie';
 import { createSubscriber } from 'svelte/reactivity';
 import type { Catalog } from '../domain/amountList';
 import type { Serving } from '../domain/foods';
-import { foodsById, recipesById } from '../storage/db';
+import { watchCatalog } from '../storage/readModels';
 
 /** The stored Foods and Recipes, kept current while a component reads them. */
 export type LiveCatalog = {
@@ -14,19 +13,12 @@ export type LiveCatalog = {
 
 /** The one lookup of Foods and Recipes for editors: subscribes while read in an effect or the markup, unsubscribes after. */
 export function liveCatalog(): LiveCatalog {
-  let foods = $state.raw<Catalog['foods']>();
-  let recipes = $state.raw<Catalog['recipes']>();
+  let current = $state.raw<Catalog>();
 
   const subscribe = createSubscriber(() => {
-    const foodsSubscription = liveQuery(foodsById).subscribe((loaded) => (foods = loaded));
-    const recipesSubscription = liveQuery(recipesById).subscribe((loaded) => (recipes = loaded));
-    return () => {
-      foodsSubscription.unsubscribe();
-      recipesSubscription.unsubscribe();
-    };
+    const subscription = watchCatalog().subscribe((loaded) => (current = loaded));
+    return () => subscription.unsubscribe();
   });
-
-  const current = $derived(foods && recipes ? { foods, recipes } : undefined);
 
   return {
     get current() {
@@ -35,7 +27,7 @@ export function liveCatalog(): LiveCatalog {
     },
     servingsOf(foodId) {
       subscribe();
-      return foods?.get(foodId)?.servings ?? [];
+      return current?.foods.get(foodId)?.servings ?? [];
     },
   };
 }

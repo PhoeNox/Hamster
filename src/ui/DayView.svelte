@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { liveQuery } from 'dexie';
   import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
   import type { NutrientKey, NutrientTotal } from '../domain/nutrients';
-  import { readEntriesOfDay, readTargetsOn } from '../storage/db';
+  import { watchDay } from '../storage/readModels';
   import { formatNumber, formatNutrient, logLabel, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
   import EntryEditor from './EntryEditor.svelte';
@@ -24,15 +23,8 @@
   let editingFoodEntry = $state.raw<FoodEntry>();
   let editingMeal = $state.raw<Meal>();
 
-  const entries = $derived.by(() => {
-    const currentDay = day;
-    return liveQuery(() => readEntriesOfDay(currentDay));
-  });
-  const totals = $derived($entries && dayTotals($entries, trackedNutrients));
-  const targets = $derived.by(() => {
-    const currentDay = day;
-    return liveQuery(() => readTargetsOn(currentDay));
-  });
+  const stored = $derived(watchDay(day));
+  const totals = $derived($stored && dayTotals($stored.entries, trackedNutrients));
   const showsEnergy = $derived(trackedNutrients.includes('energy'));
 
   function open(entry: Entry) {
@@ -63,14 +55,14 @@
   <DayHeader bind:day />
 
   <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
-    {#if totals && $targets}
+    {#if totals && $stored}
       {#key day}
-        <TotalsOverview {totals} targets={$targets} />
+        <TotalsOverview {totals} targets={$stored.targets} />
       {/key}
     {/if}
 
-    {#if $entries}
-      {#each byOccasion($entries) as group (group.occasion)}
+    {#if $stored}
+      {#each byOccasion($stored.entries) as group (group.occasion)}
         {@const headingId = `${group.occasion}-${day}`}
         {@const energy = showsEnergy && group.entries.length > 0 ? energyOf(group.entries) : undefined}
         <section class="occasion" aria-labelledby={headingId}>

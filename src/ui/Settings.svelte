@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { liveQuery } from 'dexie';
   import { nutrientCatalog, nutrientGroups, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
   import { changeDailyTarget, endDailyTarget, type Bound } from '../domain/targets';
-  import { readTargetsOn, saveDailyTarget, saveSettings } from '../storage/db';
+  import { saveDailyTarget, saveSettings } from '../storage/db';
+  import { watchTargetsOn } from '../storage/readModels';
   import { exportAll, importAll } from '../storage/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
   import { languageNames } from '../i18n/messages';
@@ -64,10 +64,7 @@
     }
   }
 
-  const currentTargets = $derived.by(() => {
-    const day = today();
-    return liveQuery(() => readTargetsOn(day));
-  });
+  const currentTargets = $derived(watchTargetsOn(today()));
 
   async function changeTarget(
     nutrient: NutrientKey,
