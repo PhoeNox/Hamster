@@ -109,12 +109,14 @@
     if (!result.cycle) onDone();
   }
 
-  async function remove() {
-    if (!('id' in initial)) throw new Error('Deleted a Recipe that was never saved');
-    const result = await deleteRecipe(initial.id);
-    blockedBy = result.blockedBy;
-    if (blockedBy.length === 0) onDone();
-  }
+  const remove =
+    'id' in initial
+      ? async () => {
+          const result = await deleteRecipe(initial.id);
+          blockedBy = result.blockedBy;
+          if (blockedBy.length === 0) onDone();
+        }
+      : undefined;
 </script>
 
 {#snippet deleteButton()}
@@ -137,7 +139,7 @@
       title={initial.name || t('newRecipe')}
       onCancel={onDone}
       dirty={formValues !== pristineFormValues}
-      destructive={'id' in initial ? deleteButton : undefined}
+      destructive={remove ? deleteButton : undefined}
     >
       <label>
         {t('name')}
