@@ -20,6 +20,19 @@ test('day view', async ({ page }) => {
   await expect(page).toHaveScreenshot('meal-editor.png');
 });
 
+test('adding a Food to a Meal', async ({ page }) => {
+  await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  await page.getByRole('button', { name: 'Add Food' }).click();
+  await page.getByRole('searchbox', { name: 'Search Foods' }).fill('banana');
+  await page.getByRole('button', { name: /Banana/ }).click();
+  await expect(page.getByRole('heading', { name: 'Edit Meal' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+  await expect(page.getByRole('button', { name: 'Remove Portion' })).toHaveCount(5);
+  await expect(page.getByRole('option', { name: '× 1 banana (120 g)' })).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Add Food' })).toBeVisible();
+});
+
 test('food entry editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Wholegrain bread' }).click();
   await expect(page.getByRole('heading', { name: 'Wholegrain bread' })).toBeVisible();
@@ -107,6 +120,8 @@ test('recipe editor', async ({ page }) => {
   await page.getByRole('region', { name: 'Recipes' }).getByRole('button', { name: 'Porridge' }).click();
   await expect(page.getByRole('heading', { name: 'Red lentil dal' })).toBeVisible();
   await expect(page.getByText('Porridge')).toBeVisible();
+  await expect(page.getByText('Servings', { exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Unit' })).toHaveCount(4);
 });
 
 test('deleting a Food that a Recipe uses', async ({ page }) => {

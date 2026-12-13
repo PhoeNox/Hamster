@@ -2,11 +2,11 @@
   import { untrack } from 'svelte';
   import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
   import { foodEntryFromForm } from '../domain/foodEntryForm';
-  import type { Serving } from '../domain/foods';
   import { inBaseUnit } from '../domain/units';
-  import { deleteEntry, readFood, saveEntry } from '../storage/db';
+  import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
+  import { liveCatalog } from './catalog.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import EntryFields from './EntryFields.svelte';
   import { editorSession } from './editorSession.svelte';
@@ -20,7 +20,7 @@
 
   const initial = untrack(() => $state.snapshot(entry));
   let input = $state.raw(inBaseUnit(initial.portion.amount));
-  let servings = $state.raw<Serving[]>([]);
+  const catalog = liveCatalog();
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
 
@@ -32,8 +32,6 @@
     delete: deleteEntry,
     onDone: () => onDone(),
   });
-
-  readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 </script>
 
 {#snippet deleteAction()}
@@ -50,7 +48,7 @@
     <EntryFields bind:time bind:occasion>
       {#snippet amount()}
         <div class="amount">
-          <AmountField units={{ kind: 'food', baseUnit: initial.portion.baseUnit, servings }} bind:input />
+          <AmountField units={{ kind: 'food', baseUnit: initial.portion.baseUnit, servings: catalog.servingsOf(initial.portion.foodId) }} bind:input />
         </div>
       {/snippet}
     </EntryFields>

@@ -1,65 +1,104 @@
-<script lang="ts" module>
-  import type { Units } from '../domain/units';
-
-  export type AmountRowView = { name: string; units: Units };
-</script>
-
-<script lang="ts" generics="Row extends { input: AmountInput }">
+<script lang="ts" generics="T">
   import type { Snippet } from 'svelte';
   import type { Food } from '../domain/foods';
-  import type { AmountInput } from '../domain/units';
+  import type { Recipe } from '../domain/recipes';
+  import { amountOf, initialInput } from '../domain/units';
+  import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
+  import type { AmountList } from './amountList.svelte';
+  import { liveCatalog } from './catalog.svelte';
+  import Finder from './Finder.svelte';
   import Icon from './Icon.svelte';
-  import PickedFood from './PickedFood.svelte';
 
+  // The picker takes over the screen, so the list wraps the editor's whole page and hands it the fieldset to place.
   let {
+    list,
     legend,
-    rows = $bindable(),
-    view,
+    addLabel,
     removeLabel,
-    pickedFood = $bindable(),
-    onAdd,
-    addButtons,
+    page,
   }: {
+    list: AmountList<T>;
     legend: string;
-    rows: Row[];
-    view: (row: Row) => AmountRowView;
+    /** The add button's label and the picker's title. */
+    addLabel: string;
     removeLabel: string;
-    pickedFood: Food | undefined;
-    onAdd: (food: Food, amount: number) => void;
-    addButtons: Snippet;
+    /** The editor's page; it renders the list's fieldset it is given. */
+    page: Snippet<[fieldset: Snippet]>;
   } = $props();
 
-  function add(food: Food, amount: number) {
-    onAdd(food, amount);
-    pickedFood = undefined;
+  const catalog = liveCatalog();
+
+  let picking = $state(false);
+  let picked = $state.raw<Food>();
+  let pickedInput = $state.raw(initialInput());
+  const pickedAmount = $derived(amountOf(pickedInput));
+
+  function pickFood(food: Food) {
+    picked = food;
+    pickedInput = initialInput();
+    picking = false;
   }
 
-  function remove(index: number) {
-    rows.splice(index, 1);
+  function pickRecipe(recipe: Recipe) {
+    const { ofRecipe } = list.kind;
+    if (!ofRecipe) throw new Error('Picked a Recipe for a list of Foods');
+    list.add(ofRecipe(recipe));
+    picking = false;
+  }
+
+  function addPicked(food: Food) {
+    if (pickedAmount === undefined) throw new Error('Added a Food without a valid amount');
+    list.add(list.kind.ofFood(food, pickedAmount));
+    picked = undefined;
   }
 </script>
 
-<fieldset class="card">
-  <legend>{legend}</legend>
-  {#each rows as row, index (row)}
-    {@const { name, units } = view(row)}
-    <div class="row">
-      <span>{name}</span>
-      <AmountField {units} bind:input={row.input} />
-      <button type="button" class="remove" aria-label={removeLabel} onclick={() => remove(index)}>
-        <Icon name="trash" />
-      </button>
-    </div>
-  {/each}
-
-  {#if pickedFood}
-    {@const food = pickedFood}
-    <PickedFood {food} onAdd={(amount) => add(food, amount)} />
+{#if picking}
+  {#if list.kind.ofRecipe}
+    <Finder
+      mode="pickFoodOrRecipe"
+      title={addLabel}
+      onPick={pickFood}
+      onPickRecipe={pickRecipe}
+      onCancel={() => (picking = false)}
+    />
   {:else}
-    {@render addButtons()}
+    <Finder mode="pickFood" title={addLabel} onPick={pickFood} onCancel={() => (picking = false)} />
   {/if}
-</fieldset>
+{:else}
+  {@render page(fieldset)}
+{/if}
+
+{#snippet fieldset()}
+  {#if catalog.current}
+    {@const current = catalog.current}
+    <fieldset class="card">
+      <legend>{legend}</legend>
+      {#each list.rows as row, index (row)}
+        {@const { name, units } = list.kind.view(row.item, current)}
+        <div class="row">
+          <span>{name}</span>
+          <AmountField {units} bind:input={row.input} />
+          <button type="button" class="remove" aria-label={removeLabel} onclick={() => list.remove(index)}>
+            <Icon name="trash" />
+          </button>
+        </div>
+      {/each}
+
+      {#if picked}
+        {@const food = picked}
+        <div class="row">
+          <span>{food.name}</span>
+          <AmountField units={{ kind: 'food', baseUnit: food.baseUnit, servings: food.servings }} bind:input={pickedInput} />
+          <button type="button" disabled={pickedAmount === undefined} onclick={() => addPicked(food)}>{t('add')}</button>
+        </div>
+      {:else}
+        <p><button type="button" onclick={() => (picking = true)}>{addLabel}</button></p>
+      {/if}
+    </fieldset>
+  {/if}
+{/snippet}
 
 <style>
   .row {
@@ -75,5 +114,9 @@
 
   .row :global(select) {
     min-width: 0;
+  }
+
+  p {
+    margin: 0;
   }
 </style>
