@@ -1,5 +1,5 @@
+import { ingredientFood, ingredientRecipe, type Catalog } from './catalog';
 import { portionOf, portionTotals, type Meal, type MealDraft, type Occasion, type Portion } from './diary';
-import type { Food } from './foods';
 import type { NutrientKey, Totals } from './nutrients';
 
 export type Ingredient =
@@ -9,9 +9,6 @@ export type Ingredient =
 export type Recipe = { id: string; name: string; servings: number; ingredients: Ingredient[] };
 
 export type RecipeDraft = Omit<Recipe, 'id'>;
-
-/** The stored Foods and Recipes by id. */
-export type Catalog = { foods: Map<string, Food>; recipes: Map<string, Recipe> };
 
 export function recipeDraft(): RecipeDraft {
   return { name: '', servings: 1, ingredients: [] };
@@ -34,7 +31,8 @@ export function usagesOf(id: string, recipes: Recipe[]): Recipe[] {
   return recipes.filter((recipe) => recipe.ingredients.some((ingredient) => ingredientId(ingredient) === id));
 }
 
-export function wouldCycle(recipe: Recipe | RecipeDraft, recipes: Map<string, Recipe>): boolean {
+/** Whether saving `recipe` would make it an Ingredient of itself; looks up Recipes only. */
+export function wouldCycle(recipe: Recipe | RecipeDraft, catalog: Pick<Catalog, 'recipe'>): boolean {
   if (!('id' in recipe)) return false;
   const pending = nestedRecipeIds(recipe.ingredients);
   const visited = new Set<string>();
@@ -42,38 +40,21 @@ export function wouldCycle(recipe: Recipe | RecipeDraft, recipes: Map<string, Re
     if (id === recipe.id) return true;
     if (visited.has(id)) continue;
     visited.add(id);
-    const ingredients = recipes.get(id)?.ingredients ?? [];
+    const ingredients = catalog.recipe(id)?.ingredients ?? [];
     pending.push(...nestedRecipeIds(ingredients));
   }
   return false;
 }
 
-export function ingredientFood(foodId: string, foods: Map<string, Food>): Food {
-  const food = foods.get(foodId);
-  if (!food) throw new Error(`Food ${foodId} is missing`);
-  return food;
-}
-
-export function ingredientRecipe(recipeId: string, recipes: Map<string, Recipe>): Recipe {
-  const recipe = recipes.get(recipeId);
-  if (!recipe) throw new Error(`Recipe ${recipeId} is missing`);
-  return recipe;
-}
-
-export function resolve(
-  recipe: RecipeDraft,
-  servingsEaten: number,
-  foods: Map<string, Food>,
-  recipes: Map<string, Recipe>,
-): Portion[] {
+export function resolve(recipe: RecipeDraft, servingsEaten: number, catalog: Catalog): Portion[] {
   const factor = servingsEaten / recipe.servings;
   return recipe.ingredients.flatMap((ingredient) => {
     if (ingredient.kind === 'food') {
-      const food = ingredientFood(ingredient.foodId, foods);
+      const food = ingredientFood(catalog, ingredient.foodId);
       return [portionOf(food, ingredient.amount * factor)];
     }
-    const nested = ingredientRecipe(ingredient.recipeId, recipes);
-    return resolve(nested, ingredient.servings * factor, foods, recipes);
+    const nested = ingredientRecipe(catalog, ingredient.recipeId);
+    return resolve(nested, ingredient.servings * factor, catalog);
   });
 }
 
@@ -81,12 +62,11 @@ export function logRecipe(
   id: string,
   recipe: Recipe,
   servingsEaten: number,
-  foods: Map<string, Food>,
-  recipes: Map<string, Recipe>,
+  catalog: Catalog,
   time: string,
   occasion: Occasion,
 ): Meal {
-  const portions = resolve(recipe, servingsEaten, foods, recipes);
+  const portions = resolve(recipe, servingsEaten, catalog);
   return { id, kind: 'meal', time, occasion, name: recipe.name, recipeId: recipe.id, portions };
 }
 
@@ -95,17 +75,12 @@ export function recipeFromMeal(id: string, meal: MealDraft): Recipe {
   return { id, name: meal.name, servings: 1, ingredients };
 }
 
-export function deletedFoodsOf(meal: MealDraft, foods: Map<string, Food>): string[] {
-  const deleted = meal.portions.filter((portion) => !foods.has(portion.foodId));
+export function deletedFoodsOf(meal: MealDraft, catalog: Catalog): string[] {
+  const deleted = meal.portions.filter((portion) => !catalog.food(portion.foodId));
   return deleted.map((portion) => portion.name);
 }
 
-export function nutrientsPerServing(
-  recipe: RecipeDraft,
-  tracked: NutrientKey[],
-  foods: Map<string, Food>,
-  recipes: Map<string, Recipe>,
-): Totals {
-  const portions = resolve(recipe, 1, foods, recipes);
+export function nutrientsPerServing(recipe: RecipeDraft, tracked: NutrientKey[], catalog: Catalog): Totals {
+  const portions = resolve(recipe, 1, catalog);
   return portionTotals(portions, tracked);
 }

@@ -1,5 +1,5 @@
 import { createSubscriber } from 'svelte/reactivity';
-import type { Catalog } from '../domain/recipes';
+import type { Catalog } from '../domain/catalog';
 import type { Serving } from '../domain/foods';
 import { watchCatalog } from '../storage/readModels';
 
@@ -27,7 +27,7 @@ export function liveCatalog(): LiveCatalog {
     },
     servingsOf(foodId) {
       subscribe();
-      return current?.foods.get(foodId)?.servings ?? [];
+      return current?.food(foodId)?.servings ?? [];
     },
   };
 }

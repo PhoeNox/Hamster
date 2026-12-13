@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { amountItems, amountRow, ingredientAmounts, portionAmounts } from './amountList';
 import type { Portion } from './diary';
 import type { Food } from './foods';
-import type { Catalog, Ingredient, Recipe } from './recipes';
+import { catalogOf } from './catalog';
+import type { Ingredient, Recipe } from './recipes';
 
 const slice = { name: 'Slice', amount: 40 };
 const cup = { name: 'Cup', amount: 120 };
@@ -16,7 +17,7 @@ const flour: Food = {
   source: 'custom',
 };
 const sourdough: Recipe = { id: 'sourdough', name: 'Sourdough', servings: 4, ingredients: [] };
-const catalog: Catalog = { foods: new Map([['flour', flour]]), recipes: new Map([['sourdough', sourdough]]) };
+const catalog = catalogOf([flour], [sourdough]);
 
 function portion(foodId: string, amount: number): Portion {
   return { foodId, name: foodId, baseUnit: 'g', amount, per100: { energy: 250 } };

@@ -1,6 +1,7 @@
 import { portionOf, type Portion } from './diary';
 import type { Food } from './foods';
-import { ingredientFood, ingredientRecipe, type Catalog, type Ingredient, type Recipe } from './recipes';
+import { ingredientFood, ingredientRecipe, type Catalog } from './catalog';
+import type { Ingredient, Recipe } from './recipes';
 import { amountOf, foodUnits, inBaseUnit, type AmountInput, type Units } from './units';
 
 /** One item of an Amount list with the amount as entered. */
@@ -24,8 +25,8 @@ export const portionAmounts: AmountKind<Portion> = {
   withAmount: (portion, amount) => ({ ...portion, amount }),
   ofFood: portionOf,
   // A Portion keeps its own name and Base Unit; only the Servings come from its Food, if it still exists.
-  view: (portion, { foods }) => {
-    const servings = foods.get(portion.foodId)?.servings ?? [];
+  view: (portion, catalog) => {
+    const servings = catalog.food(portion.foodId)?.servings ?? [];
     const units = foodUnits(portion.baseUnit, servings);
     return { name: portion.name, units };
   },
@@ -37,12 +38,12 @@ export const ingredientAmounts: AmountKind<Ingredient> = {
     ingredient.kind === 'food' ? { ...ingredient, amount } : { ...ingredient, servings: amount },
   ofFood: (food, amount) => ({ kind: 'food', foodId: food.id, amount }),
   ofRecipe: (recipe) => ({ kind: 'recipe', recipeId: recipe.id, servings: 1 }),
-  view: (ingredient, { foods, recipes }) => {
+  view: (ingredient, catalog) => {
     if (ingredient.kind === 'recipe') {
-      const nested = ingredientRecipe(ingredient.recipeId, recipes);
+      const nested = ingredientRecipe(catalog, ingredient.recipeId);
       return { name: nested.name, units: { kind: 'recipeServings' } };
     }
-    const food = ingredientFood(ingredient.foodId, foods);
+    const food = ingredientFood(catalog, ingredient.foodId);
     const units = foodUnits(food.baseUnit, food.servings);
     return { name: food.name, units };
   },

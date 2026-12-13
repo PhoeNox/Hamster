@@ -1,10 +1,11 @@
 import { liveQuery } from 'dexie';
 import type { Entry } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import type { Catalog, Recipe } from '../domain/recipes';
+import type { Catalog } from '../domain/catalog';
+import type { Recipe } from '../domain/recipes';
 import type { Settings } from '../domain/settings';
 import type { TargetsByNutrient } from '../domain/targets';
-import { foodsById, readEntriesOfDay, readSettings, readTargetsOn, recipesById, searchFoods, searchRecipes } from './db';
+import { readCatalog, readEntriesOfDay, readSettings, readTargetsOn, searchFoods, searchRecipes } from './db';
 
 /**
  * Stored data that tells its subscribers its current value and again after every write that changes it.
@@ -38,11 +39,7 @@ export function watchRecipeSearch(query: string): Live<Recipe[]> {
 }
 
 export function watchCatalog(): Live<Catalog> {
-  return liveQuery(async () => {
-    const foods = await foodsById();
-    const recipes = await recipesById();
-    return { foods, recipes };
-  });
+  return liveQuery(() => readCatalog());
 }
 
 /** The saved Settings, or the defaults for `browserLanguages` until some are saved. */

@@ -71,8 +71,8 @@ describe('the Catalog read model', () => {
 
     const catalog = await valueOf(watchCatalog());
 
-    expect(catalog.foods.get('rye')).toEqual(rye);
-    expect(catalog.recipes.get('soup')).toEqual(soup);
+    expect(catalog.food('rye')).toEqual(rye);
+    expect(catalog.recipe('soup')).toEqual(soup);
   });
 });
 

@@ -1,8 +1,9 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, occasionAt, type Entry, type EntryDraft, type MealDraft, type Occasion } from '../domain/diary';
 import { findByBarcode, filterByName, foodsToReload, type Food, type FoodDraft, type ImportedFood } from '../domain/foods';
+import { catalogOf, ingredientRecipe, type Catalog } from '../domain/catalog';
 import type { NutrientKey } from '../domain/nutrients';
-import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
+import { deletedFoodsOf, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
 import { refused, stored, type Cycle, type DeletedFoods, type Gone, type UsedBy, type Written } from './written';
@@ -123,11 +124,10 @@ export function storedEntry(entry: Entry): StoredEntry {
 
 export async function logRecipeAsMeal(recipeId: string, servingsEaten: number, time: string, occasion: Occasion): Promise<Written> {
   return db.transaction('rw', db.foods, db.recipes, db.entries, async () => {
-    const foods = await foodsById();
-    const recipes = await recipesById();
-    const recipe = ingredientRecipe(recipeId, recipes);
+    const catalog = await readCatalog();
+    const recipe = ingredientRecipe(catalog, recipeId);
     const id = crypto.randomUUID();
-    const meal = logRecipe(id, recipe, servingsEaten, foods, recipes, time, occasion);
+    const meal = logRecipe(id, recipe, servingsEaten, catalog, time, occasion);
     return saveEntry(meal);
   });
 }
@@ -146,8 +146,9 @@ export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<Written<
   const id = 'id' in recipe ? recipe.id : crypto.randomUUID();
   const saved: Recipe = { ...recipe, id };
   return db.transaction('rw', db.recipes, async () => {
-    const recipes = await recipesById();
-    if (wouldCycle(saved, recipes)) {
+    const recipes = await db.recipes.toArray();
+    const recipesOnly = catalogOf([], recipes);
+    if (wouldCycle(saved, recipesOnly)) {
       const refusal: Cycle = { reason: 'cycle' };
       return refused(refusal);
     }
@@ -158,8 +159,8 @@ export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<Written<
 
 export async function saveMealAsRecipe(meal: MealDraft): Promise<Written<void, DeletedFoods>> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
-    const foods = await foodsById();
-    const deletedFoods = deletedFoodsOf(meal, foods);
+    const catalog = await readCatalog();
+    const deletedFoods = deletedFoodsOf(meal, catalog);
     if (deletedFoods.length > 0) {
       const refusal: DeletedFoods = { reason: 'deletedFoods', foods: deletedFoods };
       return refused(refusal);
@@ -189,16 +190,10 @@ export async function searchRecipes(query: string): Promise<Recipe[]> {
   return filterByName(recipes, query);
 }
 
-export async function foodsById(): Promise<Map<string, Food>> {
+export async function readCatalog(): Promise<Catalog> {
   const foods = await db.foods.toArray();
-  const pairs = foods.map((food): [string, Food] => [food.id, food]);
-  return new Map(pairs);
-}
-
-export async function recipesById(): Promise<Map<string, Recipe>> {
   const recipes = await db.recipes.toArray();
-  const pairs = recipes.map((recipe): [string, Recipe] => [recipe.id, recipe]);
-  return new Map(pairs);
+  return catalogOf(foods, recipes);
 }
 
 /** Stores the Daily Target, replacing the one of the same Nutrient and day. */
