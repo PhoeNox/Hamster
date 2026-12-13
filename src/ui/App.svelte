@@ -1,35 +1,25 @@
 <script lang="ts">
   import type { Occasion } from '../domain/diary';
   import { setLanguage } from '../i18n/i18n.svelte';
-  import { onBack } from './backButton';
+  import { browserBackButton } from './backButton';
   import { today } from './clock.svelte';
   import DayView from './DayView.svelte';
   import Foods from './Foods.svelte';
   import LogPage from './LogPage.svelte';
+  import { createPageStack, providePageStack } from './pageStack.svelte';
   import Recipes from './Recipes.svelte';
   import Settings from './Settings.svelte';
   import { currentSettings, settingsLoaded } from './settings.svelte';
-  import { startTrail, stepBack, switchTab } from './tabTrail';
-  import TabBar, { type Tab } from './TabBar.svelte';
+  import TabBar from './TabBar.svelte';
 
-  let trail = $state.raw(startTrail('day'));
-  const tab = $derived(trail.current);
+  const stack = providePageStack(createPageStack(browserBackButton()));
+  const tab = $derived(stack.tab);
   let day = $state(today());
   let loggingTo = $state<Occasion>();
 
   $effect(() => {
     if (settingsLoaded()) setLanguage(currentSettings().language);
   });
-
-  $effect(() => {
-    const back = stepBack(trail);
-    if (back) return onBack(() => (trail = back));
-  });
-
-  function select(selected: Tab) {
-    loggingTo = undefined;
-    trail = switchTab(trail, selected);
-  }
 </script>
 
 {#if settingsLoaded()}
@@ -50,5 +40,7 @@
     <Settings {settings} />
   {/if}
 
-  <TabBar current={tab} onSelect={select} />
+  {#if !stack.modal}
+    <TabBar current={tab} onSelect={stack.switchTab} />
+  {/if}
 {/if}

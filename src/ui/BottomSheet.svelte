@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
-  import { onBack } from './backButton';
   import Icon from './Icon.svelte';
+  import { pageStack } from './pageStack.svelte';
 
   let { title, onClose, children }: { title: string; onClose: () => void; children: Snippet } = $props();
 
@@ -17,7 +17,8 @@
     dialog.showModal();
   });
 
-  $effect(() => onBack(close));
+  const layer = pageStack().openSheet(close);
+  onDestroy(layer.close);
 
   export function close() {
     dialog.close();

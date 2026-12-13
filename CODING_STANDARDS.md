@@ -25,6 +25,7 @@ A review flags a change that rebuilds a block in a component, such as an inline 
 | `currentSettings` | The Settings, read where they are used instead of passed down as props. | `src/ui/settings.svelte.ts` |
 | `Fab` | The round "+" button at the bottom right of a tab page for its main add action; hidden while a page or sheet is open. | `src/ui/Fab.svelte` |
 | `BottomSheet` | A modal that slides up from the bottom and closes by swipe, backdrop, close button or the phone's back button. | `src/ui/BottomSheet.svelte` |
+| Page stack | The order of the open pages and sheets, what the back button closes, modality and the discard question; `FullScreenPage` and `BottomSheet` open their layer on it, and tab chrome reads `pageStack().modal` (a page is open) or `covered` (a page or sheet is open) instead of a CSS selector. Tests drive it through `memoryBackButton()`. | `src/ui/pageStack.svelte.ts`, its `BackButton` seam in `src/ui/backButton.ts` |
 | `NutrientSwatch` | The colour of a Macronutrient: a dot before a Nutrient's name where no bar shows the colour, and `nutrientColour` for anything else drawn in that colour, such as a bar. | `src/ui/NutrientSwatch.svelte` |
 | Design tokens | Colours, fonts, text sizes, spacings, radii and the tap-target size. | `:root` in `src/ui/app.css` |
 | `tCount` | A message that changes with a count, singular or plural. | `src/i18n/i18n.svelte.ts` |

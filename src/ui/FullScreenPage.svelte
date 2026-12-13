@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
-  import { onBack, warnBeforeUnload } from './backButton';
   import BottomSheet from './BottomSheet.svelte';
   import Icon from './Icon.svelte';
+  import { pageStack } from './pageStack.svelte';
 
   let {
     title,
@@ -21,25 +21,20 @@
     destructive?: Snippet;
   } = $props();
 
-  let confirmingDiscard = $state(false);
   let discardSheet = $state<BottomSheet>();
 
-  $effect(() => onBack(cancel));
+  const page = pageStack().openPage(() => onCancel());
+  onDestroy(page.close);
 
   $effect(() => {
-    if (dirty) return warnBeforeUnload();
+    page.dirty = dirty;
   });
-
-  function cancel() {
-    if (dirty) confirmingDiscard = true;
-    else onCancel();
-  }
 </script>
 
 <div class="full-screen-page">
   <header>
     <h1>{title}</h1>
-    <button type="button" class="close" aria-label={t('cancel')} onclick={cancel}>
+    <button type="button" class="close" aria-label={t('cancel')} onclick={page.cancel}>
       <Icon name="close" />
     </button>
   </header>
@@ -60,10 +55,10 @@
     </div>
   {/if}
 
-  {#if confirmingDiscard}
-    <BottomSheet bind:this={discardSheet} title={t('discardChanges')} onClose={() => (confirmingDiscard = false)}>
+  {#if page.askingToDiscard}
+    <BottomSheet bind:this={discardSheet} title={t('discardChanges')} onClose={page.keepEditing}>
       <div class="discard-choices">
-        <button type="button" class="destructive" onclick={onCancel}>{t('discard')}</button>
+        <button type="button" class="destructive" onclick={page.discard}>{t('discard')}</button>
         <button type="button" onclick={() => discardSheet?.close()}>{t('keepEditing')}</button>
       </div>
     </BottomSheet>

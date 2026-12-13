@@ -1,12 +1,17 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import { pageStack } from './pageStack.svelte';
 
   let { label, onclick }: { label: string; onclick: () => void } = $props();
+
+  const stack = pageStack();
 </script>
 
-<button type="button" class="fab" aria-label={label} {onclick}>
-  <Icon name="plus" size={28} />
-</button>
+{#if !stack.covered}
+  <button type="button" class="fab" aria-label={label} {onclick}>
+    <Icon name="plus" size={28} />
+  </button>
+{/if}
 
 <style>
   .fab {
@@ -23,9 +28,5 @@
     background: var(--accent);
     color: var(--on-accent);
     box-shadow: 0 var(--space-1) var(--space-3) var(--scrim);
-  }
-
-  :global(body:has(.full-screen-page, dialog[open])) .fab {
-    display: none;
   }
 </style>
