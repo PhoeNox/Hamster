@@ -46,38 +46,34 @@
   });
 </script>
 
-<AmountList list={ingredients} legend={t('ingredients')} addLabel={t('addIngredient')} removeLabel={t('removeIngredient')}>
-  {#snippet page(ingredientsFieldset)}
-    <form onsubmit={session.save}>
-      <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} {session} deleteLabel={t('deleteRecipe')}>
-        <label>
-          {t('name')}
-          <input bind:value={name} required />
-        </label>
+<form onsubmit={session.save}>
+  <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} {session} deleteLabel={t('deleteRecipe')}>
+    <label>
+      {t('name')}
+      <input bind:value={name} required />
+    </label>
 
-        <label>
-          {t('yieldedServings')}
-          <input type="number" inputmode="decimal" min="0.01" step="any" bind:value={servings} required />
-        </label>
+    <label>
+      {t('yieldedServings')}
+      <input type="number" inputmode="decimal" min="0.01" step="any" bind:value={servings} required />
+    </label>
 
-        {#if perServing}
-          <NutrientList title={t('nutrientsPerServing')} totals={perServing} />
-        {/if}
+    {#if perServing}
+      <NutrientList title={t('nutrientsPerServing')} totals={perServing} />
+    {/if}
 
-        {@render ingredientsFieldset()}
+    <AmountList list={ingredients} legend={t('ingredients')} addLabel={t('addIngredient')} removeLabel={t('removeIngredient')} />
 
-        {#if cycle || refusedAsCycle}
-          <p role="alert">{t('recipeCycle')}</p>
-        {/if}
+    {#if cycle || refusedAsCycle}
+      <p role="alert">{t('recipeCycle')}</p>
+    {/if}
 
-        {#snippet actions()}
-          <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
-          <button type="submit" class="primary" disabled={!draft || cycle}>{t('save')}</button>
-        {/snippet}
-      </FullScreenPage>
-    </form>
-  {/snippet}
-</AmountList>
+    {#snippet actions()}
+      <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
+      <button type="submit" class="primary" disabled={!draft || cycle}>{t('save')}</button>
+    {/snippet}
+  </FullScreenPage>
+</form>
 
 <style>
   label {

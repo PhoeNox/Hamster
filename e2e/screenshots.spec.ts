@@ -22,10 +22,26 @@ test('day view', async ({ page }) => {
 
 test('adding a Food to a Meal', async ({ page }) => {
   await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  const mealName = page.getByRole('textbox', { name: 'Name' });
+  await mealName.fill('Dal with banana');
+
+  // Back closes only the picker, which lies on top of the editor.
   await page.getByRole('button', { name: 'Add Food' }).click();
-  await page.getByRole('searchbox', { name: 'Search Foods' }).fill('banana');
+  await expect(page.getByRole('heading', { name: 'Add Food' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Edit Meal' })).toBeVisible();
+  await expect(mealName).toHaveValue('Dal with banana');
+
+  // Enter in the picker's search does not submit the editor's form underneath.
+  await page.getByRole('button', { name: 'Add Food' }).click();
+  const search = page.getByRole('searchbox', { name: 'Search Foods' });
+  await search.fill('banana');
+  await search.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Add Food' })).toBeVisible();
+
   await page.getByRole('button', { name: /Banana/ }).click();
   await expect(page.getByRole('heading', { name: 'Edit Meal' })).toBeVisible();
+  await expect(mealName).toHaveValue('Dal with banana');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
   await expect(page.getByRole('button', { name: 'Remove Portion' })).toHaveCount(5);

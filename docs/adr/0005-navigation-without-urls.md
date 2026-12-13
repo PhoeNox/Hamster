@@ -13,6 +13,7 @@ Every start and reload opens Day on today.
 
 ## Consequences
 
+- A page opened from within another page, such as the Amount list's picker, is hosted by App through the Page stack, outside the opener's form; the opener stays mounted underneath, hidden, and keeps its unsaved state.
 - Pages stay modal (the tab bar is hidden while one is open, and the Page stack refuses a tab switch), so a tab switch never has to close pages.
 - A guard entry left over from before a reload is recognised by a marker in `history.state` and removed on start.
 - The browser's Forward button can land on a guard entry the app has already left; it runs no back handler there, and the app adopts the entry as its guard or leaves it again.

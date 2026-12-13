@@ -50,51 +50,47 @@
   }
 </script>
 
-<AmountList list={portions} legend={t('foods')} addLabel={t('addFood')} removeLabel={t('removePortion')}>
-  {#snippet page(portionsFieldset)}
-    <form bind:this={form} onsubmit={session.save}>
-      <FullScreenPage title={session.saved ? t('editMeal') : t('newMeal')} {onCancel} {session} deleteLabel={t('deleteEntry')}>
-        <label>
-          {t('name')}
-          <input bind:value={name} required />
-        </label>
+<form bind:this={form} onsubmit={session.save}>
+  <FullScreenPage title={session.saved ? t('editMeal') : t('newMeal')} {onCancel} {session} deleteLabel={t('deleteEntry')}>
+    <label>
+      {t('name')}
+      <input bind:value={name} required />
+    </label>
 
-        <label>
-          {t('time')}
-          <input type="datetime-local" bind:value={time} required />
-        </label>
+    <label>
+      {t('time')}
+      <input type="datetime-local" bind:value={time} required />
+    </label>
 
-        <OccasionSelect bind:occasion />
+    <OccasionSelect bind:occasion />
 
-        {#if draft && draft.portions.length > 0}
-          {@const totals = portionTotals(draft.portions, trackedNutrients)}
-          <NutrientList title={t('nutrients')} {totals} />
-        {/if}
+    {#if draft && draft.portions.length > 0}
+      {@const totals = portionTotals(draft.portions, trackedNutrients)}
+      <NutrientList title={t('nutrients')} {totals} />
+    {/if}
 
-        {@render portionsFieldset()}
+    <AmountList list={portions} legend={t('foods')} addLabel={t('addFood')} removeLabel={t('removePortion')} />
 
-        {#if savedAsRecipe}
-          <p role="status">{t('savedAsRecipe')}</p>
-        {/if}
-        {#if deletedFoods.length > 0}
-          <div role="alert">
-            <p>{t('deletedFoodsBlockRecipe')}</p>
-            <ul>
-              {#each deletedFoods as name, index (index)}
-                <li>{name}</li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
+    {#if savedAsRecipe}
+      <p role="status">{t('savedAsRecipe')}</p>
+    {/if}
+    {#if deletedFoods.length > 0}
+      <div role="alert">
+        <p>{t('deletedFoodsBlockRecipe')}</p>
+        <ul>
+          {#each deletedFoods as name, index (index)}
+            <li>{name}</li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
-        {#snippet actions()}
-          <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
-          <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
-        {/snippet}
-      </FullScreenPage>
-    </form>
-  {/snippet}
-</AmountList>
+    {#snippet actions()}
+      <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+      <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
+    {/snippet}
+  </FullScreenPage>
+</form>
 
 <style>
   label {
