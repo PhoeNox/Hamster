@@ -2,7 +2,7 @@
   import { liveQuery } from 'dexie';
   import { nutrientCatalog, nutrientGroups, nutrientKeys, type NutrientKey } from '../domain/nutrients';
   import { languages, setTracked, type Language, type Settings } from '../domain/settings';
-  import { targetsOn, type DailyTarget } from '../domain/targets';
+  import { changeDailyTarget, endDailyTarget, targetsOn } from '../domain/targets';
   import { readDailyTargets, saveDailyTarget, saveSettings } from '../storage/db';
   import { exportAll, importAll } from '../backup/backup';
   import { reloadTrackedNutrients } from '../openFoodFacts/reload';
@@ -76,17 +76,17 @@
     bound: 'min' | 'max',
     event: Event & { currentTarget: HTMLInputElement },
   ) {
-    const value = event.currentTarget.valueAsNumber;
+    const input = event.currentTarget.valueAsNumber;
+    const value = Number.isNaN(input) ? undefined : input;
     const current = currentTargets?.[nutrient];
-    const validFrom = today();
-    const target: DailyTarget = { nutrient, min: current?.min, max: current?.max, validFrom };
-    target[bound] = Number.isNaN(value) ? undefined : value;
-    await saveDailyTarget(target);
+    const day = today();
+    const changed = changeDailyTarget(current, nutrient, bound, value, day);
+    await saveDailyTarget(changed);
   }
 
-  async function removeTarget(nutrient: NutrientKey) {
-    const validFrom = today();
-    const ended: DailyTarget = { nutrient, validFrom };
+  async function endTarget(nutrient: NutrientKey) {
+    const day = today();
+    const ended = endDailyTarget(nutrient, day);
     await saveDailyTarget(ended);
   }
 </script>
@@ -165,7 +165,7 @@
             class="remove"
             aria-label="{nutrientName(key)}: {t('removeTarget')}"
             disabled={!target}
-            onclick={() => removeTarget(key)}
+            onclick={() => endTarget(key)}
           >
             <Icon name="trash" />
           </button>

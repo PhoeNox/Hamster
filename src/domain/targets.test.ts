@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { targetStatus, targetsOn, type DailyTarget } from './targets';
+import { changeDailyTarget, endDailyTarget, targetStatus, targetsOn, type DailyTarget } from './targets';
 
 describe('targetsOn', () => {
   const proteinSince1st: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
@@ -19,6 +19,40 @@ describe('targetsOn', () => {
 
   it('drops a target from the day it was removed', () => {
     expect(targetsOn('2026-12-07', targets)).toEqual({ protein: proteinSince5th });
+  });
+});
+
+describe('changeDailyTarget', () => {
+  const current: DailyTarget = { nutrient: 'protein', min: 80, max: 150, validFrom: '2026-12-01' };
+
+  it('sets one bound from the day on and keeps the other', () => {
+    const changed = changeDailyTarget(current, 'protein', 'min', 100, '2026-12-05');
+    expect(changed).toEqual({ nutrient: 'protein', min: 100, max: 150, validFrom: '2026-12-05' });
+  });
+
+  it('starts a Daily Target for a Nutrient without one', () => {
+    const changed = changeDailyTarget(undefined, 'fibre', 'min', 30, '2026-12-05');
+    expect(changed).toEqual({ nutrient: 'fibre', min: 30, validFrom: '2026-12-05' });
+  });
+
+  it('clears a bound without a value', () => {
+    const changed = changeDailyTarget(current, 'protein', 'max', undefined, '2026-12-05');
+    expect(changed).toEqual({ nutrient: 'protein', min: 80, validFrom: '2026-12-05' });
+  });
+
+  it('ends the Daily Target once both bounds are cleared', () => {
+    const onlyMin: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
+    const changed = changeDailyTarget(onlyMin, 'protein', 'min', undefined, '2026-12-05');
+    expect(changed).toEqual(endDailyTarget('protein', '2026-12-05'));
+  });
+});
+
+describe('endDailyTarget', () => {
+  it('drops the Daily Target from the day on and keeps it on earlier days', () => {
+    const current: DailyTarget = { nutrient: 'protein', min: 80, validFrom: '2026-12-01' };
+    const targets = [current, endDailyTarget('protein', '2026-12-05')];
+    expect(targetsOn('2026-12-04', targets)).toEqual({ protein: current });
+    expect(targetsOn('2026-12-05', targets)).toEqual({});
   });
 });
 

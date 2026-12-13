@@ -1,6 +1,5 @@
 import type { NutrientKey } from './nutrients';
 
-// A target with neither min nor max ends the previous target from validFrom on.
 export type DailyTarget = { nutrient: NutrientKey; min?: number; max?: number; validFrom: string };
 
 export type TargetsByNutrient = Partial<Record<NutrientKey, DailyTarget>>;
@@ -16,6 +15,23 @@ export function targetsOn(day: string, targets: DailyTarget[]): TargetsByNutrien
   const active = Object.values(latest).filter((target) => target.min !== undefined || target.max !== undefined);
   const entries = active.map((target) => [target.nutrient, target]);
   return Object.fromEntries(entries);
+}
+
+export function changeDailyTarget(
+  current: DailyTarget | undefined,
+  nutrient: NutrientKey,
+  bound: 'min' | 'max',
+  value: number | undefined,
+  day: string,
+): DailyTarget {
+  const changed: DailyTarget = { nutrient, min: current?.min, max: current?.max, validFrom: day };
+  changed[bound] = value;
+  return changed;
+}
+
+// A Daily Target with neither min nor max ends the previous one from validFrom on.
+export function endDailyTarget(nutrient: NutrientKey, day: string): DailyTarget {
+  return { nutrient, validFrom: day };
 }
 
 export type TargetStatus = 'below' | 'within' | 'above';
