@@ -1,11 +1,11 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
-  import { portionOf, portionTotals, type Meal, type MealDraft, type Portion } from '../domain/diary';
+  import { portionOf, portionTotals, type Meal, type MealDraft } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { amountOf, inBaseUnit, type AmountInput } from '../domain/units';
+  import { mealFromForm, portionRow, type PortionRow } from '../domain/mealForm';
   import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
@@ -15,8 +15,6 @@
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
-
-  type PortionRow = { portion: Portion; input: AmountInput };
 
   let {
     meal,
@@ -36,7 +34,7 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
-  let rows = $state<PortionRow[]>(initial.portions.map(rowOf));
+  let rows = $state(initial.portions.map(portionRow));
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
@@ -46,24 +44,8 @@
 
   const foods = liveQuery(() => foodsById());
 
-  const portions = $derived(rows.map(portionOfRow));
-  const draft = $derived.by((): Meal | MealDraft | undefined => {
-    if (!portions.every((portion): portion is Portion => portion !== undefined)) return undefined;
-    return { ...initial, name: name.trim(), time, occasion, portions };
-  });
+  const draft = $derived(mealFromForm(initial, $state.snapshot({ name, time, occasion, rows })));
   const changes = trackDirty(() => draft);
-
-  function rowOf(portion: Portion): PortionRow {
-    const input = inBaseUnit(portion.amount);
-    return { portion, input };
-  }
-
-  function portionOfRow(row: PortionRow): Portion | undefined {
-    const amount = amountOf(row.input);
-    if (amount === undefined) return undefined;
-    const portion = $state.snapshot(row.portion);
-    return { ...portion, amount };
-  }
 
   function viewOf(row: PortionRow) {
     const food = $foods?.get(row.portion.foodId);
@@ -78,7 +60,7 @@
 
   function addFood(food: Food, amount: number) {
     const portion = portionOf(food, amount);
-    const row = rowOf(portion);
+    const row = portionRow(portion);
     rows.push(row);
   }
 

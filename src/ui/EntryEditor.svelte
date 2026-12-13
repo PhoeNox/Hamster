@@ -1,9 +1,10 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { editFoodEntry, portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
+  import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
+  import { foodEntryFromForm } from '../domain/foodEntryForm';
   import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
-  import { amountOf, inBaseUnit } from '../domain/units';
+  import { inBaseUnit } from '../domain/units';
   import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
@@ -26,8 +27,7 @@
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
 
-  const amount = $derived(amountOf(input));
-  const edited = $derived(amount === undefined ? undefined : editFoodEntry(initial, amount, time, occasion));
+  const edited = $derived(foodEntryFromForm(initial, { input, time, occasion }));
   const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
   const changes = trackDirty(() => edited);
 

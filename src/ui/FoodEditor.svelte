@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { knownValues, rescaleValues, type BaseUnit, type EnteredValues, type Food, type FoodDraft, type Serving } from '../domain/foods';
+  import type { BaseUnit, Food, FoodDraft, Serving } from '../domain/foods';
+  import { foodForm, foodFromForm, per100Amount, switchReference } from '../domain/foodForm';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import type { Recipe } from '../domain/recipes';
   import { deleteFood, saveFood } from '../storage/db';
@@ -14,47 +15,28 @@
     $props();
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
-  const per100Amount = 100;
 
   const initial = untrack(() => $state.snapshot(food));
-  let name = $state(initial.name);
-  let baseUnit = $state(initial.baseUnit);
-  let entered = $state<EnteredValues>(initial.per100);
-  let servings = $state<Serving[]>(initial.servings);
-  let reference = $state<Serving | null>(null);
-  const offeredReferences = $derived(servings.filter((serving) => serving === reference || serving.amount > 0));
-  let barcode = $state(initial.barcode ?? '');
-  const changes = trackDirty(() => [name, baseUnit, entered, servings, barcode]);
+  let form = $state(foodForm(initial));
+  const offeredReferences = $derived(form.servings.filter((serving) => serving === form.reference || serving.amount > 0));
+  const changes = trackDirty(() => [form.name, form.baseUnit, form.entered, form.servings, form.barcode]);
 
   function addServing() {
-    servings.push({ name: '', amount: 100 });
+    form.servings.push({ name: '', amount: 100 });
   }
 
   function removeServing(index: number) {
-    if (servings[index] === reference) switchReference(null);
-    servings.splice(index, 1);
+    if (form.servings[index] === form.reference) changeReference(null);
+    form.servings.splice(index, 1);
   }
 
-  function referenceAmount(serving: Serving | null): number {
-    return serving === null ? per100Amount : serving.amount;
-  }
-
-  function switchReference(next: Serving | null) {
-    const from = referenceAmount(reference);
-    const to = referenceAmount(next);
-    const shown = $state.snapshot(entered);
-    if (from > 0) entered = rescaleValues(shown, from, to);
-    reference = next;
+  function changeReference(next: Serving | null) {
+    form = switchReference(form, next);
   }
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const enteredSnapshot = $state.snapshot(entered);
-    const enteredPer100 = reference ? rescaleValues(enteredSnapshot, reference.amount, per100Amount) : enteredSnapshot;
-    const per100 = knownValues(enteredPer100);
-    const savedServings = $state.snapshot(servings);
-    const savedBarcode = barcode.trim() || undefined;
-    const edited = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
+    const edited = foodFromForm(initial, $state.snapshot(form));
     const saved = await saveFood(edited);
     onDone(saved);
   }
@@ -80,12 +62,12 @@
   >
     <label>
       {t('name')}
-      <input bind:value={name} required />
+      <input bind:value={form.name} required />
     </label>
 
     <label>
       {t('baseUnit')}
-      <select bind:value={baseUnit}>
+      <select bind:value={form.baseUnit}>
         {#each baseUnits as unit (unit)}
           <option value={unit}>{unit}</option>
         {/each}
@@ -94,7 +76,7 @@
 
     <fieldset class="card">
       <legend>{t('servings')}</legend>
-      {#each servings as serving, index (serving)}
+      {#each form.servings as serving, index (serving)}
         <div class="serving">
           <input bind:value={serving.name} required placeholder={t('servingName')} aria-label={t('servingName')} />
           <input
@@ -106,7 +88,7 @@
             required
             aria-label={t('amount')}
           />
-          <span>{baseUnit}</span>
+          <span>{form.baseUnit}</span>
           <button type="button" class="remove" aria-label={t('removeServing')} onclick={() => removeServing(index)}>
             <Icon name="trash" />
           </button>
@@ -119,10 +101,10 @@
       <legend>{t('nutrients')}</legend>
       <label>
         {t('valuesPer')}
-        <select bind:value={() => reference, switchReference}>
-          <option value={null}>{per100Amount} {baseUnit}</option>
+        <select bind:value={() => form.reference, changeReference}>
+          <option value={null}>{per100Amount} {form.baseUnit}</option>
           {#each offeredReferences as serving (serving)}
-            <option value={serving}>{serving.name} ({formatNumber(serving.amount)} {baseUnit})</option>
+            <option value={serving}>{serving.name} ({formatNumber(serving.amount)} {form.baseUnit})</option>
           {/each}
         </select>
       </label>
@@ -134,7 +116,7 @@
             inputmode="decimal"
             min="0"
             step="any"
-            bind:value={entered[key]}
+            bind:value={form.entered[key]}
             placeholder={t('unknownValue')}
           />
         </label>
@@ -143,7 +125,7 @@
 
     <label>
       {t('barcode')}
-      <input bind:value={barcode} inputmode="numeric" />
+      <input bind:value={form.barcode} inputmode="numeric" />
     </label>
 
     {#snippet actions()}

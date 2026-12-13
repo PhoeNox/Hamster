@@ -4,16 +4,8 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { amountOf, inBaseUnit, type AmountInput } from '../domain/units';
-  import {
-    ingredientFood,
-    ingredientRecipe,
-    nutrientsPerServing,
-    wouldCycle,
-    type Ingredient,
-    type Recipe,
-    type RecipeDraft,
-  } from '../domain/recipes';
+  import { ingredientRow, recipeFromForm, type IngredientRow } from '../domain/recipeForm';
+  import { ingredientFood, ingredientRecipe, nutrientsPerServing, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
@@ -22,8 +14,6 @@
   import { trackDirty } from './dirty.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import NutrientList from './NutrientList.svelte';
-
-  type IngredientRow = { ingredient: Ingredient; input: AmountInput };
 
   let {
     recipe,
@@ -42,7 +32,7 @@
   const initial = untrack(() => $state.snapshot(recipe));
   let name = $state(initial.name);
   let servings = $state(initial.servings);
-  let rows = $state<IngredientRow[]>(initial.ingredients.map(rowOf));
+  let rows = $state(initial.ingredients.map(ingredientRow));
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
@@ -50,30 +40,12 @@
   const foods = liveQuery(() => foodsById());
   const recipes = liveQuery(() => recipesById());
 
-  const ingredients = $derived(rows.map(ingredientOfRow));
-  const draft = $derived.by((): Recipe | RecipeDraft | undefined => {
-    if (!ingredients.every((ingredient): ingredient is Ingredient => ingredient !== undefined)) return undefined;
-    return { ...initial, name: name.trim(), servings, ingredients };
-  });
+  const draft = $derived(recipeFromForm(initial, $state.snapshot({ name, servings, rows })));
   const changes = trackDirty(() => draft);
   const cycle = $derived(draft && $recipes ? wouldCycle(draft, $recipes) : false);
   const perServing = $derived(
     draft && $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
   );
-
-  function rowOf(ingredient: Ingredient): IngredientRow {
-    const amount = ingredient.kind === 'food' ? ingredient.amount : ingredient.servings;
-    const input = inBaseUnit(amount);
-    return { ingredient, input };
-  }
-
-  function ingredientOfRow(row: IngredientRow): Ingredient | undefined {
-    const amount = amountOf(row.input);
-    if (amount === undefined) return undefined;
-    const ingredient = $state.snapshot(row.ingredient);
-    if (ingredient.kind === 'food') return { ...ingredient, amount };
-    return { ...ingredient, servings: amount };
-  }
 
   function viewOf(row: IngredientRow, foods: Map<string, Food>, recipes: Map<string, Recipe>) {
     const { ingredient } = row;
@@ -91,12 +63,12 @@
   }
 
   function addFood(food: Food, amount: number) {
-    const row = rowOf({ kind: 'food', foodId: food.id, amount });
+    const row = ingredientRow({ kind: 'food', foodId: food.id, amount });
     rows.push(row);
   }
 
   function addRecipe(nested: Recipe) {
-    const row = rowOf({ kind: 'recipe', recipeId: nested.id, servings: 1 });
+    const row = ingredientRow({ kind: 'recipe', recipeId: nested.id, servings: 1 });
     rows.push(row);
     adding = false;
   }
