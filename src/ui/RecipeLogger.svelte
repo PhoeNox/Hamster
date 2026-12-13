@@ -6,8 +6,8 @@
   import { logRecipeAsMeal } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import { nowOn } from './clock.svelte';
+  import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import OccasionSelect from './OccasionSelect.svelte';
 
   let {
     recipe,
@@ -33,17 +33,14 @@
 
 <form onsubmit={log}>
   <FullScreenPage title={recipe.name} {onCancel}>
-    <label>
-      {t('servingsEaten')}
-      <input type="number" inputmode="decimal" min="0" step="any" bind:value={quantity} required />
-    </label>
-
-    <label>
-      {t('time')}
-      <input type="datetime-local" bind:value={time} required />
-    </label>
-
-    <OccasionSelect bind:occasion />
+    <EntryFields bind:time bind:occasion>
+      {#snippet amount()}
+        <label>
+          {t('servingsEaten')}
+          <input type="number" inputmode="decimal" min="0" step="any" bind:value={quantity} required />
+        </label>
+      {/snippet}
+    </EntryFields>
 
     {#snippet actions()}
       <button type="submit" class="primary" disabled={servingsEaten === undefined}>{t('save')}</button>
@@ -59,7 +56,7 @@
     gap: var(--space-4);
   }
 
-  label input[type='number'] {
+  input {
     width: 7rem;
   }
 </style>

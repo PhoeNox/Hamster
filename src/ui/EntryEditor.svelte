@@ -6,6 +6,7 @@
   import { amountOf, inBaseUnit } from '../domain/units';
   import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import AmountField from './AmountField.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
@@ -57,7 +58,13 @@
     dirty={changes.dirty}
     destructive={'id' in initial ? deleteAction : undefined}
   >
-    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
+    <EntryFields bind:time bind:occasion>
+      {#snippet amount()}
+        <div class="amount">
+          <AmountField baseUnit={initial.portion.baseUnit} {servings} bind:input />
+        </div>
+      {/snippet}
+    </EntryFields>
 
     {#if totals}
       <NutrientList title={t('nutrients')} {totals} />
@@ -68,3 +75,11 @@
     {/snippet}
   </FullScreenPage>
 </form>
+
+<style>
+  .amount {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-2);
+  }
+</style>
