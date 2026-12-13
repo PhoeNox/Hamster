@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { BaseUnit, Serving } from '../domain/foods';
+  import type { Serving } from '../domain/foods';
   import { switchUnit, type AmountInput } from '../domain/units';
   import { formatNumber, t } from '../i18n/i18n.svelte';
 
-  let { baseUnit, servings, input = $bindable() }: { baseUnit: BaseUnit; servings: Serving[]; input: AmountInput } =
+  let { baseUnit, servings, input = $bindable() }: { baseUnit: string; servings: Serving[]; input: AmountInput } =
     $props();
 </script>
 

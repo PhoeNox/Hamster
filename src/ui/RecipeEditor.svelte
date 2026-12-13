@@ -4,6 +4,7 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
+  import { amountOf, inBaseUnit, type AmountInput } from '../domain/units';
   import {
     ingredientFood,
     ingredientRecipe,
@@ -15,13 +16,14 @@
   } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import AmountList from './AmountList.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import Icon from './Icon.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
-  import PickedFood from './PickedFood.svelte';
   import RecipeSearch from './RecipeSearch.svelte';
+
+  type IngredientRow = { ingredient: Ingredient; input: AmountInput };
 
   let {
     recipe,
@@ -40,9 +42,7 @@
   const initial = untrack(() => $state.snapshot(recipe));
   let name = $state(initial.name);
   let servings = $state(initial.servings);
-  let ingredients = $state<Ingredient[]>(initial.ingredients);
-  const formValues = $derived(JSON.stringify([name, servings, ingredients]));
-  const pristineFormValues = untrack(() => formValues);
+  let rows = $state<IngredientRow[]>(initial.ingredients.map(rowOf));
 
   let adding = $state<'food' | 'recipe'>();
   let pickedFood = $state.raw<Food>();
@@ -51,33 +51,61 @@
   const foods = liveQuery(() => foodsById());
   const recipes = liveQuery(() => recipesById());
 
-  const draft = $derived<Recipe | RecipeDraft>({ ...initial, name: name.trim(), servings, ingredients: $state.snapshot(ingredients) });
-  const cycle = $derived($recipes ? wouldCycle(draft, $recipes) : false);
+  const ingredients = $derived(rows.map(ingredientOfRow));
+  const draft = $derived.by((): Recipe | RecipeDraft | undefined => {
+    if (!ingredients.every((ingredient): ingredient is Ingredient => ingredient !== undefined)) return undefined;
+    return { ...initial, name: name.trim(), servings, ingredients };
+  });
+  const formValues = $derived(JSON.stringify(draft));
+  const pristineFormValues = untrack(() => formValues);
+  const cycle = $derived(draft && $recipes ? wouldCycle(draft, $recipes) : false);
   const perServing = $derived(
-    $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
+    draft && $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
   );
+
+  function rowOf(ingredient: Ingredient): IngredientRow {
+    const amount = ingredient.kind === 'food' ? ingredient.amount : ingredient.servings;
+    const input = inBaseUnit(amount);
+    return { ingredient, input };
+  }
+
+  function ingredientOfRow(row: IngredientRow): Ingredient | undefined {
+    const amount = amountOf(row.input);
+    if (amount === undefined) return undefined;
+    const ingredient = $state.snapshot(row.ingredient);
+    if (ingredient.kind === 'food') return { ...ingredient, amount };
+    return { ...ingredient, servings: amount };
+  }
+
+  function viewOf(row: IngredientRow, foods: Map<string, Food>, recipes: Map<string, Recipe>) {
+    const { ingredient } = row;
+    if (ingredient.kind === 'recipe') {
+      const nested = ingredientRecipe(ingredient.recipeId, recipes);
+      return { name: nested.name, baseUnit: t('recipeServings'), servings: [] };
+    }
+    const food = ingredientFood(ingredient.foodId, foods);
+    return { name: food.name, baseUnit: food.baseUnit, servings: food.servings };
+  }
 
   function pickFood(food: Food) {
     pickedFood = food;
     adding = undefined;
   }
 
-  function addPickedFood(food: Food, amount: number) {
-    ingredients.push({ kind: 'food', foodId: food.id, amount });
-    pickedFood = undefined;
+  function addFood(food: Food, amount: number) {
+    const row = rowOf({ kind: 'food', foodId: food.id, amount });
+    rows.push(row);
   }
 
   function addRecipe(nested: Recipe) {
-    ingredients.push({ kind: 'recipe', recipeId: nested.id, servings: 1 });
+    const row = rowOf({ kind: 'recipe', recipeId: nested.id, servings: 1 });
+    rows.push(row);
     adding = undefined;
-  }
-
-  function removeIngredient(index: number) {
-    ingredients.splice(index, 1);
   }
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
+    if (!draft) throw new Error('Saved a Recipe with an invalid amount');
     const result = await saveRecipe(draft);
     if (!result.cycle) onDone();
   }
@@ -123,54 +151,27 @@
       {/if}
 
       {#if $foods && $recipes}
-        <fieldset class="card">
-          <legend>{t('ingredients')}</legend>
-          {#each ingredients as ingredient, index (ingredient)}
-            <div class="ingredient">
-              {#if ingredient.kind === 'food'}
-                {@const food = ingredientFood(ingredient.foodId, $foods)}
-                <span>{food.name}</span>
-                <input
-                  type="number"
-                  inputmode="decimal"
-                  min="0"
-                  step="any"
-                  bind:value={ingredient.amount}
-                  required
-                  aria-label={t('amount')}
-                />
-                <span>{food.baseUnit}</span>
-              {:else}
-                <span>{ingredientRecipe(ingredient.recipeId, $recipes).name}</span>
-                <input
-                  type="number"
-                  inputmode="decimal"
-                  min="0"
-                  step="any"
-                  bind:value={ingredient.servings}
-                  required
-                  aria-label={t('amount')}
-                />
-                <span>{t('recipeServings')}</span>
-              {/if}
-              <button type="button" class="remove" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>
-                <Icon name="trash" />
-              </button>
-            </div>
-          {/each}
-
-          {#if pickedFood}
-            {@const food = pickedFood}
-            <PickedFood {food} onAdd={(amount) => addPickedFood(food, amount)} />
-          {:else if adding === 'recipe'}
-            <RecipeSearch onPick={addRecipe} />
-          {:else}
-            <div class="add">
-              <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
-              <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
-            </div>
-          {/if}
-        </fieldset>
+        {@const loadedFoods = $foods}
+        {@const loadedRecipes = $recipes}
+        <AmountList
+          legend={t('ingredients')}
+          bind:rows
+          view={(row) => viewOf(row, loadedFoods, loadedRecipes)}
+          removeLabel={t('removeIngredient')}
+          bind:pickedFood
+          onAdd={addFood}
+        >
+          {#snippet addButtons()}
+            {#if adding === 'recipe'}
+              <RecipeSearch onPick={addRecipe} />
+            {:else}
+              <div class="add">
+                <button type="button" onclick={() => (adding = 'food')}>{t('addFood')}</button>
+                <button type="button" onclick={() => (adding = 'recipe')}>{t('addRecipe')}</button>
+              </div>
+            {/if}
+          {/snippet}
+        </AmountList>
       {/if}
 
       {#if cycle}
@@ -179,7 +180,7 @@
 
       {#snippet actions()}
         <button type="button" onclick={() => onDuplicate(initial)}>{t('duplicate')}</button>
-        <button type="submit" class="primary" disabled={cycle}>{t('save')}</button>
+        <button type="submit" class="primary" disabled={!draft || cycle}>{t('save')}</button>
       {/snippet}
     </FullScreenPage>
   </form>
@@ -199,13 +200,6 @@
 
   .add {
     display: flex;
-    gap: var(--space-2);
-  }
-
-  .ingredient {
-    display: grid;
-    grid-template-columns: 1fr 6rem auto auto;
-    align-items: center;
     gap: var(--space-2);
   }
 

@@ -1,17 +1,20 @@
 <script lang="ts">
+  import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
   import { portionOf, type Meal, type MealDraft, type Portion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
-  import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
+  import { amountOf, inBaseUnit, type AmountInput } from '../domain/units';
+  import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
+  import AmountList from './AmountList.svelte';
   import EntryNutrients from './EntryNutrients.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import Icon from './Icon.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
-  import PickedFood from './PickedFood.svelte';
+
+  type PortionRow = { portion: Portion; input: AmountInput };
 
   let {
     meal,
@@ -24,9 +27,7 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
-  let portions = $state<Portion[]>(initial.portions);
-  const formValues = $derived(JSON.stringify([name, time, occasion, portions]));
-  const pristineFormValues = untrack(() => formValues);
+  let rows = $state<PortionRow[]>(initial.portions.map(rowOf));
 
   let adding = $state(false);
   let pickedFood = $state.raw<Food>();
@@ -34,25 +35,48 @@
   let savedAsRecipe = $state(false);
   let deletedFoods = $state.raw<string[]>([]);
 
-  const draft = $derived<Meal | MealDraft>({ ...initial, name: name.trim(), time, occasion, portions: $state.snapshot(portions) });
+  const foods = liveQuery(() => foodsById());
+
+  const portions = $derived(rows.map(portionOfRow));
+  const draft = $derived.by((): Meal | MealDraft | undefined => {
+    if (!portions.every((portion): portion is Portion => portion !== undefined)) return undefined;
+    return { ...initial, name: name.trim(), time, occasion, portions };
+  });
+  const formValues = $derived(JSON.stringify(draft));
+  const pristineFormValues = untrack(() => formValues);
+
+  function rowOf(portion: Portion): PortionRow {
+    const input = inBaseUnit(portion.amount);
+    return { portion, input };
+  }
+
+  function portionOfRow(row: PortionRow): Portion | undefined {
+    const amount = amountOf(row.input);
+    if (amount === undefined) return undefined;
+    const portion = $state.snapshot(row.portion);
+    return { ...portion, amount };
+  }
+
+  function viewOf(row: PortionRow) {
+    const food = $foods?.get(row.portion.foodId);
+    const servings = food?.servings ?? [];
+    return { name: row.portion.name, baseUnit: row.portion.baseUnit, servings };
+  }
 
   function pickFood(food: Food) {
     pickedFood = food;
     adding = false;
   }
 
-  function addPickedFood(food: Food, amount: number) {
+  function addFood(food: Food, amount: number) {
     const portion = portionOf(food, amount);
-    portions.push(portion);
-    pickedFood = undefined;
-  }
-
-  function removePortion(index: number) {
-    portions.splice(index, 1);
+    const row = rowOf(portion);
+    rows.push(row);
   }
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
+    if (!draft) throw new Error('Saved a Meal with an invalid amount');
     await saveEntry(draft);
     onDone();
   }
@@ -60,6 +84,7 @@
   async function saveAsRecipe() {
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
     if (!form.reportValidity()) return;
+    if (!draft) throw new Error('Saved a Meal with an invalid amount as a Recipe');
     const result = await saveMealAsRecipe(draft);
     deletedFoods = result.deletedFoods;
     savedAsRecipe = deletedFoods.length === 0;
@@ -98,38 +123,22 @@
 
       <OccasionSelect bind:occasion />
 
-      {#if portions.length > 0}
-        <EntryNutrients {portions} {trackedNutrients} />
+      {#if draft && draft.portions.length > 0}
+        <EntryNutrients portions={draft.portions} {trackedNutrients} />
       {/if}
 
-      <fieldset class="card">
-        <legend>{t('foods')}</legend>
-        {#each portions as portion, index (portion)}
-          <div class="portion">
-            <span>{portion.name}</span>
-            <input
-              type="number"
-              inputmode="decimal"
-              min="0"
-              step="any"
-              bind:value={portion.amount}
-              required
-              aria-label={t('amount')}
-            />
-            <span>{portion.baseUnit}</span>
-            <button type="button" class="remove" aria-label={t('removePortion')} onclick={() => removePortion(index)}>
-              <Icon name="trash" />
-            </button>
-          </div>
-        {/each}
-
-        {#if pickedFood}
-          {@const food = pickedFood}
-          <PickedFood {food} onAdd={(amount) => addPickedFood(food, amount)} />
-        {:else}
+      <AmountList
+        legend={t('foods')}
+        bind:rows
+        view={viewOf}
+        removeLabel={t('removePortion')}
+        bind:pickedFood
+        onAdd={addFood}
+      >
+        {#snippet addButtons()}
           <p><button type="button" onclick={() => (adding = true)}>{t('addFood')}</button></p>
-        {/if}
-      </fieldset>
+        {/snippet}
+      </AmountList>
 
       {#if savedAsRecipe}
         <p role="status">{t('savedAsRecipe')}</p>
@@ -146,8 +155,8 @@
       {/if}
 
       {#snippet actions()}
-        <button type="button" onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
-        <button type="submit" class="primary">{t('save')}</button>
+        <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+        <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
       {/snippet}
     </FullScreenPage>
   </form>
@@ -159,13 +168,6 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
-  }
-
-  .portion {
-    display: grid;
-    grid-template-columns: 1fr 6rem auto auto;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   p {
