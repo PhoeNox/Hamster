@@ -4,14 +4,13 @@
   import { portionOf, portionTotals, type Meal, type MealDraft } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
-  import type { Language } from '../domain/settings';
   import { mealFromForm, portionRow, type PortionRow } from '../domain/mealForm';
   import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
   import DeleteAction from './DeleteAction.svelte';
+  import Finder from './Finder.svelte';
   import NutrientList from './NutrientList.svelte';
-  import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
@@ -19,13 +18,11 @@
   let {
     meal,
     trackedNutrients,
-    language,
     onCancel,
     onDone,
   }: {
     meal: Meal | MealDraft;
     trackedNutrients: NutrientKey[];
-    language: Language;
     onCancel: () => void;
     onDone: () => void;
   } = $props();
@@ -92,7 +89,7 @@
 {/snippet}
 
 {#if adding}
-  <FoodPicker title={t('addFood')} {trackedNutrients} {language} onPick={pickFood} onCancel={() => (adding = false)} />
+  <Finder mode="pickFood" title={t('addFood')} onPick={pickFood} onCancel={() => (adding = false)} />
 {:else}
   <form bind:this={form} onsubmit={save}>
     <FullScreenPage

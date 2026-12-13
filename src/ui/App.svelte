@@ -39,20 +39,18 @@
       {day}
       occasion={loggingTo}
       trackedNutrients={settings.trackedNutrients}
-      language={settings.language}
       onDone={() => (loggingTo = undefined)}
     />
   {:else if tab === 'day'}
     <DayView
       bind:day
       trackedNutrients={settings.trackedNutrients}
-      language={settings.language}
       onLog={(occasion) => (loggingTo = occasion)}
     />
   {:else if tab === 'foods'}
-    <Foods trackedNutrients={settings.trackedNutrients} language={settings.language} />
+    <Foods trackedNutrients={settings.trackedNutrients} />
   {:else if tab === 'recipes'}
-    <Recipes trackedNutrients={settings.trackedNutrients} language={settings.language} />
+    <Recipes trackedNutrients={settings.trackedNutrients} />
   {:else}
     <Settings {settings} />
   {/if}

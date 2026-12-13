@@ -3,12 +3,11 @@
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Recipe } from '../domain/recipes';
-  import type { Language } from '../domain/settings';
   import { initialAmount } from '../domain/units';
   import { logLabel, t } from '../i18n/i18n.svelte';
   import { nowOn } from './clock.svelte';
   import EntryEditor from './EntryEditor.svelte';
-  import FoodPicker from './FoodPicker.svelte';
+  import Finder from './Finder.svelte';
   import Icon from './Icon.svelte';
   import MealEditor from './MealEditor.svelte';
   import RecipeLogger from './RecipeLogger.svelte';
@@ -17,13 +16,11 @@
     day,
     occasion,
     trackedNutrients,
-    language,
     onDone,
   }: {
     day: string;
     occasion: Occasion;
     trackedNutrients: NutrientKey[];
-    language: Language;
     onDone: () => void;
   } = $props();
 
@@ -54,12 +51,11 @@
 {:else if chosen?.kind === 'recipe'}
   <RecipeLogger recipe={chosen.recipe} {day} {occasion} onCancel={backToLogPage} {onDone} />
 {:else if chosen?.kind === 'meal'}
-  <MealEditor meal={chosen.meal} {trackedNutrients} {language} onCancel={backToLogPage} {onDone} />
+  <MealEditor meal={chosen.meal} {trackedNutrients} onCancel={backToLogPage} {onDone} />
 {:else}
-  <FoodPicker
+  <Finder
+    mode="pickFoodOrRecipe"
     title={logLabel(occasion)}
-    {trackedNutrients}
-    {language}
     onPick={pickFood}
     onPickRecipe={(recipe) => (chosen = { kind: 'recipe', recipe })}
     onCancel={onDone}
@@ -71,5 +67,5 @@
         {t('newMeal')}
       </button>
     {/snippet}
-  </FoodPicker>
+  </Finder>
 {/if}

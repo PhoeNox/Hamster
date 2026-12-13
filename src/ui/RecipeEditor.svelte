@@ -3,13 +3,12 @@
   import { untrack } from 'svelte';
   import type { Food } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
-  import type { Language } from '../domain/settings';
   import { ingredientRow, recipeFromForm, type IngredientRow } from '../domain/recipeForm';
   import { ingredientFood, ingredientRecipe, nutrientsPerServing, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
-  import FoodPicker from './FoodPicker.svelte';
+  import Finder from './Finder.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import { trackDirty } from './dirty.svelte';
   import DeleteAction from './DeleteAction.svelte';
@@ -18,13 +17,11 @@
   let {
     recipe,
     trackedNutrients,
-    language,
     onDone,
     onDuplicate,
   }: {
     recipe: Recipe | RecipeDraft;
     trackedNutrients: NutrientKey[];
-    language: Language;
     onDone: () => void;
     onDuplicate: (recipe: RecipeDraft) => void;
   } = $props();
@@ -93,10 +90,9 @@
 {/snippet}
 
 {#if adding}
-  <FoodPicker
+  <Finder
+    mode="pickFoodOrRecipe"
     title={t('addIngredient')}
-    {trackedNutrients}
-    {language}
     onPick={pickFood}
     onPickRecipe={addRecipe}
     onCancel={() => (adding = false)}

@@ -2,7 +2,6 @@
   import { liveQuery } from 'dexie';
   import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
   import type { NutrientKey, NutrientTotal } from '../domain/nutrients';
-  import type { Language } from '../domain/settings';
   import { readEntriesOfDay, readTargetsOn } from '../storage/db';
   import { formatNumber, formatNutrient, logLabel, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
@@ -15,12 +14,10 @@
   let {
     day = $bindable(),
     trackedNutrients,
-    language,
     onLog,
   }: {
     day: string;
     trackedNutrients: NutrientKey[];
-    language: Language;
     onLog: (occasion: Occasion) => void;
   } = $props();
 
@@ -59,7 +56,7 @@
 {/snippet}
 
 {#if editingMeal}
-  <MealEditor meal={editingMeal} {trackedNutrients} {language} onCancel={closeEditor} onDone={closeEditor} />
+  <MealEditor meal={editingMeal} {trackedNutrients} onCancel={closeEditor} onDone={closeEditor} />
 {:else if editingFoodEntry}
   <EntryEditor entry={editingFoodEntry} {trackedNutrients} onCancel={closeEditor} onDone={closeEditor} />
 {:else}
