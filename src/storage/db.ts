@@ -29,10 +29,15 @@ db.version(2).upgrade((transaction) =>
   transaction
     .table<StoredEntry>('entries')
     .toCollection()
-    .modify((entry) => {
-      entry.occasion = occasionAt(entry.time);
+    .modify((entry, row) => {
+      row.value = withOccasion(entry);
     }),
 );
+
+export function withOccasion<T extends { time: string }>(entry: T): T & { occasion: Occasion } {
+  const occasion = occasionAt(entry.time);
+  return { ...entry, occasion };
+}
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {
   const saved = await db.settings.get(settingsKey);

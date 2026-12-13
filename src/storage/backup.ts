@@ -1,9 +1,8 @@
 import type { IndexableTypePart, Table } from 'dexie';
-import { occasionAt, type Entry } from '../domain/diary';
-import { db, storedEntry } from './db';
+import type { Entry } from '../domain/diary';
+import { db, storedEntry, withOccasion } from './db';
 
 const format = 'hamster';
-const version = 2;
 const versionBeforeOccasions = 1;
 
 type Tables = Record<string, unknown[]>;
@@ -12,6 +11,7 @@ type KeyedRow = [IndexableTypePart, unknown];
 
 export async function exportAll(): Promise<Blob> {
   const tables = await db.transaction('r', db.tables, readTables);
+  const version = db.verno;
   const backup: Backup = { format, version, tables };
   const json = JSON.stringify(backup);
   const parts = [json];
@@ -67,19 +67,20 @@ function parseBackup(text: string, tableNames: string[]): Tables {
   const tables = backup?.tables ?? {};
   const names = Object.keys(tables).sort().join();
   const expectedNames = [...tableNames].sort().join();
-  const knownVersion = backup?.version === version || backup?.version === versionBeforeOccasions;
+  const version = backup?.version ?? 0;
+  const knownVersion = Number.isInteger(version) && version >= versionBeforeOccasions && version <= db.verno;
   const valid =
     backup?.format === format &&
     knownVersion &&
     names === expectedNames &&
     Object.values(tables).every(Array.isArray);
   if (!valid) throw new Error('Not a Hamster backup');
-  return backup?.version === versionBeforeOccasions ? withOccasions(tables) : tables;
+  return version === versionBeforeOccasions ? withOccasions(tables) : tables;
 }
 
 function withOccasions(tables: Tables): Tables {
   const entries = tables.entries as { time: string }[];
-  const upgraded = entries.map((entry) => ({ ...entry, occasion: occasionAt(entry.time) }));
+  const upgraded = entries.map(withOccasion);
   return { ...tables, entries: upgraded };
 }
 
