@@ -1,19 +1,18 @@
 <script lang="ts">
   import type { Occasion } from '../domain/diary';
   import type { BaseUnit, Serving } from '../domain/foods';
+  import type { AmountInput } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
-  import ServingSelect from './ServingSelect.svelte';
+  import UnitSelect from './UnitSelect.svelte';
 
   let {
     baseUnit,
     servings,
-    quantity = $bindable(),
-    choice = $bindable(),
+    input = $bindable(),
     time = $bindable(),
     occasion = $bindable(),
-  }: { baseUnit: BaseUnit; servings: Serving[]; quantity: number; choice: number; time: string; occasion: Occasion } =
-    $props();
+  }: { baseUnit: BaseUnit; servings: Serving[]; input: AmountInput; time: string; occasion: Occasion } = $props();
 </script>
 
 <div class="amount">
@@ -22,11 +21,11 @@
     inputmode="decimal"
     min="0"
     step="any"
-    bind:value={quantity}
+    bind:value={() => input.quantity, (quantity) => (input = { ...input, quantity })}
     required
     aria-label={t('amount')}
   />
-  <ServingSelect {baseUnit} {servings} bind:choice />
+  <UnitSelect {baseUnit} {servings} bind:unit={() => input.unit, (unit) => (input = { ...input, unit })} />
 </div>
 
 <label>

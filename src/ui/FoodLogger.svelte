@@ -3,6 +3,7 @@
   import type { Food, Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
+  import { initialAmount } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import BarcodePicker from './BarcodePicker.svelte';
   import EntryEditor from './EntryEditor.svelte';
@@ -30,7 +31,7 @@
     const now = new Date();
     const time = timeOnDay(day, now);
     const id = crypto.randomUUID();
-    const entry = logFood(id, food, 100, time, occasion);
+    const entry = logFood(id, food, initialAmount, time, occasion);
     editing = { entry, servings: food.servings };
   }
 </script>

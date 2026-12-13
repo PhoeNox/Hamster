@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, NutrientValues } from './foods';
-import { addDays, backfill, byOccasion, clockTimeOf, dayOf, dayTotals, energyOf, foodIdsOf, logFood, occasionAt, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
+import { addDays, backfill, byOccasion, clockTimeOf, dayOf, dayTotals, editFoodEntry, energyOf, foodIdsOf, logFood, occasionAt, relativeDay, timeOf, timeOnDay, type Entry, type FoodEntry, type Portion } from './diary';
 
 describe('addDays', () => {
   it('pages across month and year boundaries', () => {
@@ -86,6 +86,22 @@ describe('logFood', () => {
       time: '2026-12-03T08:15',
       occasion: 'lunch',
       portion: { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } },
+    });
+  });
+});
+
+describe('editFoodEntry', () => {
+  it('changes the amount, time and Occasion and keeps the frozen Portion', () => {
+    const entry = logEntry(80, { energy: 250 });
+
+    const edited = editFoodEntry(entry, 120, '2026-12-03T19:30', 'dinner');
+
+    expect(edited).toEqual({
+      id: 'entry',
+      kind: 'food',
+      time: '2026-12-03T19:30',
+      occasion: 'dinner',
+      portion: { ...entry.portion, amount: 120 },
     });
   });
 });

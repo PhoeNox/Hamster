@@ -1,11 +1,10 @@
 <script lang="ts">
   import { liveQuery } from 'dexie';
   import { addDays, byOccasion, dayTotals, energyOf, type Entry, type FoodEntry, type Meal, type Occasion } from '../domain/diary';
-  import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { targetsOn } from '../domain/targets';
-  import { readDailyTargets, readEntriesOfDay, readFood } from '../storage/db';
+  import { readDailyTargets, readEntriesOfDay } from '../storage/db';
   import type { PlainKey } from '../i18n/messages';
   import { formatNumber, t, tCount } from '../i18n/i18n.svelte';
   import DayHeader from './DayHeader.svelte';
@@ -34,7 +33,7 @@
     snacks: 'logToSnacks',
   };
 
-  let selected = $state.raw<{ entry: FoodEntry; servings: Serving[] }>();
+  let selected = $state.raw<FoodEntry>();
   let editingMeal = $state.raw<Meal>();
 
   const entries = $derived.by(() => {
@@ -46,13 +45,12 @@
   const targets = $derived(targetsOn(day, $allTargets ?? []));
   const showsEnergy = $derived(trackedNutrients.includes('energy'));
 
-  async function open(entry: Entry) {
+  function open(entry: Entry) {
     if (entry.kind === 'meal') {
       editingMeal = entry;
       return;
     }
-    const food = await readFood(entry.portion.foodId);
-    selected = { entry, servings: food?.servings ?? [] };
+    selected = entry;
   }
 </script>
 
@@ -117,8 +115,7 @@
 
   {#if selected}
     <FoodEntrySheet
-      entry={selected.entry}
-      servings={selected.servings}
+      entry={selected}
       {trackedNutrients}
       onClose={() => (selected = undefined)}
     />

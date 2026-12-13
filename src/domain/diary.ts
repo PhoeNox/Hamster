@@ -82,6 +82,11 @@ export function logFood(id: string, food: Food, amount: number, time: string, oc
   return { id, kind: 'food', time, occasion, portion };
 }
 
+export function editFoodEntry(entry: FoodEntry, amount: number, time: string, occasion: Occasion): FoodEntry {
+  const portion = { ...entry.portion, amount };
+  return { ...entry, time, occasion, portion };
+}
+
 export function startMeal(id: string, time: string, occasion: Occasion): Meal {
   return { id, kind: 'meal', time, occasion, name: '', portions: [] };
 }

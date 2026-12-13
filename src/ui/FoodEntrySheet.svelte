@@ -1,36 +1,36 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { FoodEntry } from '../domain/diary';
+  import { editFoodEntry, type FoodEntry } from '../domain/diary';
   import type { Serving } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
-  import { deleteEntry, saveEntry } from '../storage/db';
+  import { amountOf, inBaseUnit } from '../domain/units';
+  import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import EntryFields from './EntryFields.svelte';
   import EntryNutrients from './EntryNutrients.svelte';
-  import { amountOf, baseUnitChoice } from './ServingSelect.svelte';
 
   let {
     entry,
-    servings,
     trackedNutrients,
     onClose,
-  }: { entry: FoodEntry; servings: Serving[]; trackedNutrients: NutrientKey[]; onClose: () => void } = $props();
+  }: { entry: FoodEntry; trackedNutrients: NutrientKey[]; onClose: () => void } = $props();
 
   const initial = untrack(() => $state.snapshot(entry));
-  let quantity = $state(initial.portion.amount);
-  let choice = $state(baseUnitChoice);
+  let input = $state.raw(inBaseUnit(initial.portion.amount));
+  let servings = $state.raw<Serving[]>([]);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
   let sheet: BottomSheet;
 
-  const amount = $derived(amountOf(quantity, servings, choice));
-  const portion = $derived({ ...initial.portion, amount });
+  const amount = $derived(amountOf(input));
+  const edited = $derived(editFoodEntry(initial, amount, time, occasion));
+
+  readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const saved: FoodEntry = { ...initial, time, occasion, portion };
-    await saveEntry(saved);
+    await saveEntry(edited);
     sheet.close();
   }
 
@@ -42,8 +42,8 @@
 
 <BottomSheet bind:this={sheet} title={initial.portion.name} {onClose}>
   <form onsubmit={save}>
-    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:quantity bind:choice bind:time bind:occasion />
-    <EntryNutrients portions={[portion]} {trackedNutrients} />
+    <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
+    <EntryNutrients portions={[edited.portion]} {trackedNutrients} />
     <button type="submit" class="primary">{t('save')}</button>
     <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
   </form>
