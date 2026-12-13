@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { customFoodDraft, importedFoodDraft, type Food } from '../domain/foods';
+  import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { fetchByBarcode } from '../openFoodFacts/client';
@@ -18,7 +18,7 @@
     trackedNutrients: NutrientKey[];
     language: Language;
     onPick: (food: Food) => void;
-    onDraft: (draft: Food) => void;
+    onDraft: (draft: FoodDraft) => void;
   } = $props();
 
   let status = $state<'busy' | 'unknown' | 'failed'>();
@@ -40,9 +40,7 @@
         status = 'unknown';
         return;
       }
-      const imported = toFoodDraft(product, trackedNutrients, language);
-      const id = crypto.randomUUID();
-      const draft = importedFoodDraft(id, imported);
+      const draft = toFoodDraft(product, trackedNutrients, language);
       onDraft(draft);
     } catch (error) {
       console.error(error);
@@ -51,8 +49,7 @@
   }
 
   function createCustomDraft() {
-    const id = crypto.randomUUID();
-    const draft = customFoodDraft(id, barcode);
+    const draft = customFoodDraft(barcode);
     onDraft(draft);
   }
 </script>

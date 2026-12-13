@@ -1,4 +1,4 @@
-import type { BaseUnit, Food, NutrientValues, Serving } from '../domain/foods';
+import type { BaseUnit, Food, FoodDraft, NutrientValues, Serving } from '../domain/foods';
 import { nutrientCatalog, type NutrientKey, type NutrientUnit } from '../domain/nutrients';
 import type { Language } from '../domain/settings';
 
@@ -22,7 +22,7 @@ export type OffProduct = {
 const factorFromOff: Record<NutrientUnit, number> = { kcal: 1, g: 1, mg: 1_000, µg: 1_000_000 };
 const kilojoulesPerKilocalorie = 4.184;
 
-export function toFoodDraft(product: OffProduct, tracked: NutrientKey[], language: Language): Omit<Food, 'id'> {
+export function toFoodDraft(product: OffProduct, tracked: NutrientKey[], language: Language): FoodDraft {
   const baseUnit = baseUnitOf(product);
   return {
     name: productName(product, language),

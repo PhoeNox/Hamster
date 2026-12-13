@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { knownValues, rescaleValues, type BaseUnit, type EnteredValues, type Food, type Serving } from '../domain/foods';
+  import { knownValues, rescaleValues, type BaseUnit, type EnteredValues, type Food, type FoodDraft, type Serving } from '../domain/foods';
   import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
   import type { Recipe } from '../domain/recipes';
   import { deleteFood, saveFood } from '../storage/db';
@@ -9,7 +9,7 @@
   import FullScreenPage from './FullScreenPage.svelte';
   import Icon from './Icon.svelte';
 
-  let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
+  let { food, trackedNutrients, onDone }: { food: Food | FoodDraft; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
     $props();
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
@@ -55,20 +55,31 @@
     const per100 = knownValues(enteredPer100);
     const savedServings = $state.snapshot(servings);
     const savedBarcode = barcode.trim() || undefined;
-    const saved: Food = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
-    await saveFood(saved);
+    const edited = { ...initial, name: name.trim(), baseUnit, per100, servings: savedServings, barcode: savedBarcode };
+    const saved = await saveFood(edited);
     onDone(saved);
   }
 
   async function remove() {
+    if (!('id' in initial)) throw new Error('Deleted a Food that was never saved');
     const result = await deleteFood(initial.id);
     blockedBy = result.blockedBy;
     if (blockedBy.length === 0) onDone();
   }
 </script>
 
+{#snippet deleteButton()}
+  <button type="button" class="destructive" onclick={remove}>{t('deleteFood')}</button>
+  <DeleteBlocked {blockedBy} />
+{/snippet}
+
 <form onsubmit={save}>
-  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()} dirty={formValues !== pristineFormValues}>
+  <FullScreenPage
+    title={initial.name || t('newFood')}
+    onCancel={() => onDone()}
+    dirty={formValues !== pristineFormValues}
+    destructive={'id' in initial ? deleteButton : undefined}
+  >
     <label>
       {t('name')}
       <input bind:value={name} required />
@@ -136,11 +147,6 @@
       {t('barcode')}
       <input bind:value={barcode} inputmode="numeric" />
     </label>
-
-    {#snippet destructive()}
-      <button type="button" class="destructive" onclick={remove}>{t('deleteFood')}</button>
-      <DeleteBlocked {blockedBy} />
-    {/snippet}
 
     {#snippet actions()}
       <button type="submit" class="primary">{t('save')}</button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Meal, Portion } from '../domain/diary';
-import type { Food } from '../domain/foods';
+import type { Food, FoodDraft } from '../domain/foods';
 import type { Recipe } from '../domain/recipes';
 import type { DailyTarget } from '../domain/targets';
 import {
@@ -56,6 +56,16 @@ describe('foods', () => {
 
     const found = await searchFoods('yoghurt');
     expect(found).toEqual([renamed]);
+  });
+
+  it('get an id when first saved as a draft', async () => {
+    const draft: FoodDraft = { name: 'Rye Bread', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
+
+    const saved = await saveFood(draft);
+
+    expect(saved).toEqual({ ...draft, id: expect.any(String) });
+    const found = await searchFoods('rye');
+    expect(found).toEqual([saved]);
   });
 });
 

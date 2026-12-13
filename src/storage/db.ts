@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import { backfill, foodIdsOf, logFood, occasionAt, type Entry, type Meal, type Occasion } from '../domain/diary';
-import { findByBarcode, filterByName, type Food } from '../domain/foods';
+import { findByBarcode, filterByName, type Food, type FoodDraft } from '../domain/foods';
 import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
@@ -43,13 +43,16 @@ export async function saveSettings(settings: Settings): Promise<void> {
   await db.settings.put(settings, settingsKey);
 }
 
-export async function saveFood(food: Food): Promise<void> {
+export async function saveFood(food: Food | FoodDraft): Promise<Food> {
+  const id = 'id' in food ? food.id : crypto.randomUUID();
+  const saved: Food = { ...food, id };
   await db.transaction('rw', db.foods, db.entries, async () => {
-    await db.foods.put(food);
-    const entries = await db.entries.where('foodIds').equals(food.id).toArray();
-    const filled = entries.map((entry) => ({ ...backfill(entry, food), foodIds: entry.foodIds }));
+    await db.foods.put(saved);
+    const entries = await db.entries.where('foodIds').equals(id).toArray();
+    const filled = entries.map((entry) => ({ ...backfill(entry, saved), foodIds: entry.foodIds }));
     await db.entries.bulkPut(filled);
   });
+  return saved;
 }
 
 export async function searchFoods(query: string): Promise<Food[]> {

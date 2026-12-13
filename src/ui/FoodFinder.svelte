@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { customFoodDraft, importedFoodDraft, type Food } from '../domain/foods';
+  import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
@@ -20,7 +20,7 @@
     language: Language;
     offerNewFood: boolean;
     onPick: (food: Food) => void;
-    onDraft: (draft: Food) => void;
+    onDraft: (draft: FoodDraft) => void;
   } = $props();
 
   let query = $state('');
@@ -33,14 +33,7 @@
   }
 
   function createCustomDraft() {
-    const id = crypto.randomUUID();
-    const draft = customFoodDraft(id);
-    onDraft(draft);
-  }
-
-  function createImportedDraft(imported: Omit<Food, 'id'>) {
-    const id = crypto.randomUUID();
-    const draft = importedFoodDraft(id, imported);
+    const draft = customFoodDraft();
     onDraft(draft);
   }
 </script>
@@ -69,7 +62,7 @@
     {/if}
   {/key}
 </FoodSearch>
-<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={createImportedDraft} />
+<OpenFoodFactsSearch {query} {language} {trackedNutrients} onImport={onDraft} />
 
 <style>
   .actions {

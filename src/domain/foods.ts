@@ -14,12 +14,10 @@ export type Food = {
   source: 'custom' | 'openFoodFacts';
 };
 
-export function customFoodDraft(id: string, barcode?: string): Food {
-  return { id, name: '', baseUnit: 'g', per100: {}, servings: [], barcode, source: 'custom' };
-}
+export type FoodDraft = Omit<Food, 'id'>;
 
-export function importedFoodDraft(id: string, imported: Omit<Food, 'id'>): Food {
-  return { id, ...imported };
+export function customFoodDraft(barcode?: string): FoodDraft {
+  return { name: '', baseUnit: 'g', per100: {}, servings: [], barcode, source: 'custom' };
 }
 
 export type EnteredValues =Partial<Record<NutrientKey, number | null>>;

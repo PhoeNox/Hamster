@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { customFoodDraft, type Food } from '../domain/foods';
+  import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
@@ -9,11 +9,10 @@
 
   let { trackedNutrients, language }: { trackedNutrients: NutrientKey[]; language: Language } = $props();
 
-  let editing = $state.raw<Food>();
+  let editing = $state.raw<Food | FoodDraft>();
 
   function newFood() {
-    const id = crypto.randomUUID();
-    editing = customFoodDraft(id);
+    editing = customFoodDraft();
   }
 </script>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Food } from '../domain/foods';
+  import type { FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { fetchByBarcode, searchByName } from '../openFoodFacts/client';
@@ -15,7 +15,7 @@
     query: string;
     language: Language;
     trackedNutrients: NutrientKey[];
-    onImport: (draft: Omit<Food, 'id'>) => void;
+    onImport: (draft: FoodDraft) => void;
   } = $props();
 
   let status = $state<'idle' | 'busy' | 'failed'>('idle');

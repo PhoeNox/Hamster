@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Food } from '../domain/foods';
+  import type { Food, FoodDraft } from '../domain/foods';
   import type { NutrientKey } from '../domain/nutrients';
   import type { Language } from '../domain/settings';
   import { t } from '../i18n/i18n.svelte';
@@ -21,7 +21,7 @@
   } = $props();
 
   let barcode = $state<string>();
-  let draft = $state.raw<Food>();
+  let draft = $state.raw<FoodDraft>();
 
   function finishDraft(saved?: Food) {
     if (saved) onPick(saved);
