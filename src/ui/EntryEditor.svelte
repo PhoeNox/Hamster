@@ -3,7 +3,6 @@
   import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
   import { foodEntryFromForm } from '../domain/foodEntryForm';
   import type { Serving } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
   import { inBaseUnit } from '../domain/units';
   import { deleteEntry, readFood, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
@@ -13,13 +12,11 @@
   import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import NutrientList from './NutrientList.svelte';
+  import { currentSettings } from './settings.svelte';
 
-  let {
-    entry,
-    trackedNutrients,
-    onCancel,
-    onDone,
-  }: { entry: FoodEntry | FoodEntryDraft; trackedNutrients: NutrientKey[]; onCancel: () => void; onDone: () => void } = $props();
+  let { entry, onCancel, onDone }: { entry: FoodEntry | FoodEntryDraft; onCancel: () => void; onDone: () => void } = $props();
+
+  const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const initial = untrack(() => $state.snapshot(entry));
   let input = $state.raw(inBaseUnit(initial.portion.amount));

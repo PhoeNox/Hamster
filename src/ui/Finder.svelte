@@ -91,7 +91,7 @@
 </script>
 
 {#if draft}
-  <FoodEditor food={draft} trackedNutrients={settings.trackedNutrients} onDone={finishDraft} />
+  <FoodEditor food={draft} onDone={finishDraft} />
 {:else if picker}
   <FullScreenPage title={picker.title} onCancel={picker.onCancel}>
     {@render finder()}

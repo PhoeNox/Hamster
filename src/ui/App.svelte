@@ -35,12 +35,7 @@
 {#if settingsLoaded()}
   {@const settings = currentSettings()}
   {#if loggingTo}
-    <LogPage
-      {day}
-      occasion={loggingTo}
-      trackedNutrients={settings.trackedNutrients}
-      onDone={() => (loggingTo = undefined)}
-    />
+    <LogPage {day} occasion={loggingTo} onDone={() => (loggingTo = undefined)} />
   {:else if tab === 'day'}
     <DayView
       bind:day
@@ -48,9 +43,9 @@
       onLog={(occasion) => (loggingTo = occasion)}
     />
   {:else if tab === 'foods'}
-    <Foods trackedNutrients={settings.trackedNutrients} />
+    <Foods />
   {:else if tab === 'recipes'}
-    <Recipes trackedNutrients={settings.trackedNutrients} />
+    <Recipes />
   {:else}
     <Settings {settings} />
   {/if}

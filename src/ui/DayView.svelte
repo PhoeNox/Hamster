@@ -56,9 +56,9 @@
 {/snippet}
 
 {#if editingMeal}
-  <MealEditor meal={editingMeal} {trackedNutrients} onCancel={closeEditor} onDone={closeEditor} />
+  <MealEditor meal={editingMeal} onCancel={closeEditor} onDone={closeEditor} />
 {:else if editingFoodEntry}
-  <EntryEditor entry={editingFoodEntry} {trackedNutrients} onCancel={closeEditor} onDone={closeEditor} />
+  <EntryEditor entry={editingFoodEntry} onCancel={closeEditor} onDone={closeEditor} />
 {:else}
   <DayHeader bind:day />
 

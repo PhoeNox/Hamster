@@ -1,7 +1,6 @@
 <script lang="ts">
   import { logFood, startMeal, type FoodEntryDraft, type MealDraft, type Occasion } from '../domain/diary';
   import type { Food } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
   import type { Recipe } from '../domain/recipes';
   import { initialAmount } from '../domain/units';
   import { logLabel, t } from '../i18n/i18n.svelte';
@@ -15,12 +14,10 @@
   let {
     day,
     occasion,
-    trackedNutrients,
     onDone,
   }: {
     day: string;
     occasion: Occasion;
-    trackedNutrients: NutrientKey[];
     onDone: () => void;
   } = $props();
 
@@ -47,11 +44,11 @@
 </script>
 
 {#if chosen?.kind === 'food'}
-  <EntryEditor entry={chosen.entry} {trackedNutrients} onCancel={backToLogPage} {onDone} />
+  <EntryEditor entry={chosen.entry} onCancel={backToLogPage} {onDone} />
 {:else if chosen?.kind === 'recipe'}
   <RecipeLogger recipe={chosen.recipe} {day} {occasion} onCancel={backToLogPage} {onDone} />
 {:else if chosen?.kind === 'meal'}
-  <MealEditor meal={chosen.meal} {trackedNutrients} onCancel={backToLogPage} {onDone} />
+  <MealEditor meal={chosen.meal} onCancel={backToLogPage} {onDone} />
 {:else}
   <Finder
     mode="pickFoodOrRecipe"

@@ -1,12 +1,9 @@
 <script lang="ts">
   import { customFoodDraft, type Food, type FoodDraft } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
   import { t } from '../i18n/i18n.svelte';
   import Fab from './Fab.svelte';
   import FoodEditor from './FoodEditor.svelte';
   import Finder from './Finder.svelte';
-
-  let { trackedNutrients }: { trackedNutrients: NutrientKey[] } = $props();
 
   let editing = $state.raw<Food | FoodDraft>();
 
@@ -16,7 +13,7 @@
 </script>
 
 {#if editing}
-  <FoodEditor food={editing} {trackedNutrients} onDone={() => (editing = undefined)} />
+  <FoodEditor food={editing} onDone={() => (editing = undefined)} />
 {:else}
   <header>
     <h1>{t('foods')}</h1>

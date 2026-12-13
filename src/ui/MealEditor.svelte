@@ -3,7 +3,6 @@
   import { untrack } from 'svelte';
   import { portionOf, portionTotals, type Meal, type MealDraft } from '../domain/diary';
   import type { Food } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
   import { mealFromForm, portionRow, type PortionRow } from '../domain/mealForm';
   import { deleteEntry, foodsById, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
@@ -14,18 +13,19 @@
   import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
+  import { currentSettings } from './settings.svelte';
 
   let {
     meal,
-    trackedNutrients,
     onCancel,
     onDone,
   }: {
     meal: Meal | MealDraft;
-    trackedNutrients: NutrientKey[];
     onCancel: () => void;
     onDone: () => void;
   } = $props();
+
+  const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const initial = untrack(() => $state.snapshot(meal));
   let name = $state(initial.name);

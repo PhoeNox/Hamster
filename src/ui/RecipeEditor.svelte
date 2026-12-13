@@ -2,7 +2,6 @@
   import { liveQuery } from 'dexie';
   import { untrack } from 'svelte';
   import type { Food } from '../domain/foods';
-  import type { NutrientKey } from '../domain/nutrients';
   import { ingredientRow, recipeFromForm, type IngredientRow } from '../domain/recipeForm';
   import { ingredientFood, ingredientRecipe, nutrientsPerServing, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
   import { deleteRecipe, foodsById, recipesById, saveRecipe } from '../storage/db';
@@ -13,18 +12,19 @@
   import DeleteAction from './DeleteAction.svelte';
   import { editorSession, refused } from './editorSession.svelte';
   import NutrientList from './NutrientList.svelte';
+  import { currentSettings } from './settings.svelte';
 
   let {
     recipe,
-    trackedNutrients,
     onDone,
     onDuplicate,
   }: {
     recipe: Recipe | RecipeDraft;
-    trackedNutrients: NutrientKey[];
     onDone: () => void;
     onDuplicate: (recipe: RecipeDraft) => void;
   } = $props();
+
+  const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const initial = untrack(() => $state.snapshot(recipe));
   let name = $state(initial.name);

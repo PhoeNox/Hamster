@@ -2,16 +2,18 @@
   import { untrack } from 'svelte';
   import type { BaseUnit, Food, FoodDraft, Serving } from '../domain/foods';
   import { foodForm, foodFromForm, per100Amount, switchReference } from '../domain/foodForm';
-  import { nutrientCatalog, type NutrientKey } from '../domain/nutrients';
+  import { nutrientCatalog } from '../domain/nutrients';
   import { deleteFood, saveFood } from '../storage/db';
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import { editorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import Icon from './Icon.svelte';
+  import { currentSettings } from './settings.svelte';
 
-  let { food, trackedNutrients, onDone }: { food: Food | FoodDraft; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
-    $props();
+  let { food, onDone }: { food: Food | FoodDraft; onDone: (saved?: Food) => void } = $props();
+
+  const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
 
