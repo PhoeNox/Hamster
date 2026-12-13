@@ -14,10 +14,11 @@
   let input = $state.raw(inBaseUnit(initial.portion.amount));
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
+  const amount = $derived(amountOf(input));
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const amount = amountOf(input);
+    if (amount === undefined) throw new Error('Saved a Food Entry without a valid amount');
     const saved = editFoodEntry(initial, amount, time, occasion);
     await saveEntry(saved);
     onDone();
@@ -31,7 +32,7 @@
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
 
     {#snippet actions()}
-      <button type="submit" class="primary">{t('save')}</button>
+      <button type="submit" class="primary" disabled={amount === undefined}>{t('save')}</button>
     {/snippet}
   </FullScreenPage>
 </form>

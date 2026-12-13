@@ -7,9 +7,10 @@
   let { food, onAdd }: { food: Food; onAdd: (amount: number) => void } = $props();
 
   let input = $state.raw(inBaseUnit(initialAmount));
+  const amount = $derived(amountOf(input));
 
   function add() {
-    const amount = amountOf(input);
+    if (amount === undefined) throw new Error('Added a Food without a valid amount');
     onAdd(amount);
   }
 </script>
@@ -29,7 +30,7 @@
     servings={food.servings}
     bind:unit={() => input.unit, (unit) => (input = switchUnit(input, unit))}
   />
-  <button type="button" onclick={add}>{t('add')}</button>
+  <button type="button" disabled={amount === undefined} onclick={add}>{t('add')}</button>
 </div>
 
 <style>

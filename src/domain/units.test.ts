@@ -15,6 +15,13 @@ describe('amountOf', () => {
     const input = { quantity: 2, unit: egg };
     expect(amountOf(input)).toBe(120);
   });
+
+  it('is undefined for a quantity that is empty or not positive', () => {
+    for (const quantity of [null, 0, -1, Number.NaN]) {
+      const input = { quantity, unit: egg };
+      expect(amountOf(input)).toBeUndefined();
+    }
+  });
 });
 
 describe('switchUnit', () => {
@@ -31,5 +38,10 @@ describe('switchUnit', () => {
   it('keeps the amount on switching back to the Base Unit', () => {
     const input = { quantity: 2, unit: egg };
     expect(switchUnit(input, 'baseUnit')).toEqual(inBaseUnit(120));
+  });
+
+  it('keeps an empty quantity on switching back to the Base Unit', () => {
+    const input = { quantity: null, unit: egg };
+    expect(switchUnit(input, 'baseUnit')).toEqual({ quantity: null, unit: 'baseUnit' });
   });
 });

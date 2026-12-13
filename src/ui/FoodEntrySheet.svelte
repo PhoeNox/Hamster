@@ -24,12 +24,14 @@
   let sheet: BottomSheet;
 
   const amount = $derived(amountOf(input));
-  const edited = $derived(editFoodEntry(initial, amount, time, occasion));
+  const edited = $derived(amount === undefined ? undefined : editFoodEntry(initial, amount, time, occasion));
+  const portions = $derived(edited ? [edited.portion] : []);
 
   readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
+    if (!edited) throw new Error('Saved a Food Entry without a valid amount');
     await saveEntry(edited);
     sheet.close();
   }
@@ -43,8 +45,8 @@
 <BottomSheet bind:this={sheet} title={initial.portion.name} {onClose}>
   <form onsubmit={save}>
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />
-    <EntryNutrients portions={[edited.portion]} {trackedNutrients} />
-    <button type="submit" class="primary">{t('save')}</button>
+    <EntryNutrients {portions} {trackedNutrients} />
+    <button type="submit" class="primary" disabled={!edited}>{t('save')}</button>
     <button type="button" class="destructive" onclick={remove}>{t('deleteEntry')}</button>
   </form>
 </BottomSheet>
