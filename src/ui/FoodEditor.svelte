@@ -7,6 +7,7 @@
   import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import { trackDirty } from './dirty.svelte';
   import Icon from './Icon.svelte';
 
   let { food, trackedNutrients, onDone }: { food: Food | FoodDraft; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
@@ -23,8 +24,7 @@
   let reference = $state<Serving | null>(null);
   const offeredReferences = $derived(servings.filter((serving) => serving === reference || serving.amount > 0));
   let barcode = $state(initial.barcode ?? '');
-  const formValues = $derived(JSON.stringify([name, baseUnit, entered, servings, barcode]));
-  const pristineFormValues = untrack(() => formValues);
+  const changes = trackDirty(() => [name, baseUnit, entered, servings, barcode]);
   let blockedBy = $state.raw<Recipe[]>([]);
 
   function addServing() {
@@ -77,7 +77,7 @@
   <FullScreenPage
     title={initial.name || t('newFood')}
     onCancel={() => onDone()}
-    dirty={formValues !== pristineFormValues}
+    dirty={changes.dirty}
     destructive={'id' in initial ? deleteButton : undefined}
   >
     <label>

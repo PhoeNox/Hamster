@@ -19,6 +19,7 @@
   import AmountList from './AmountList.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import { trackDirty } from './dirty.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientList from './NutrientList.svelte';
 
@@ -55,8 +56,7 @@
     if (!ingredients.every((ingredient): ingredient is Ingredient => ingredient !== undefined)) return undefined;
     return { ...initial, name: name.trim(), servings, ingredients };
   });
-  const formValues = $derived(JSON.stringify(draft));
-  const pristineFormValues = untrack(() => formValues);
+  const changes = trackDirty(() => draft);
   const cycle = $derived(draft && $recipes ? wouldCycle(draft, $recipes) : false);
   const perServing = $derived(
     draft && $foods && $recipes && !cycle ? nutrientsPerServing(draft, trackedNutrients, $foods, $recipes) : undefined,
@@ -138,7 +138,7 @@
     <FullScreenPage
       title={initial.name || t('newRecipe')}
       onCancel={onDone}
-      dirty={formValues !== pristineFormValues}
+      dirty={changes.dirty}
       destructive={remove ? deleteButton : undefined}
     >
       <label>

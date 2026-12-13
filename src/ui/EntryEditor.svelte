@@ -8,6 +8,7 @@
   import { t } from '../i18n/i18n.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import { trackDirty } from './dirty.svelte';
   import NutrientList from './NutrientList.svelte';
 
   let {
@@ -26,8 +27,7 @@
   const amount = $derived(amountOf(input));
   const edited = $derived(amount === undefined ? undefined : editFoodEntry(initial, amount, time, occasion));
   const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
-  const formValues = $derived(JSON.stringify(edited));
-  const pristineFormValues = untrack(() => formValues);
+  const changes = trackDirty(() => edited);
 
   readFood(initial.portion.foodId).then((food) => (servings = food?.servings ?? []));
 
@@ -55,7 +55,7 @@
   <FullScreenPage
     title={initial.portion.name}
     {onCancel}
-    dirty={formValues !== pristineFormValues}
+    dirty={changes.dirty}
     destructive={remove ? deleteButton : undefined}
   >
     <EntryFields baseUnit={initial.portion.baseUnit} {servings} bind:input bind:time bind:occasion />

@@ -12,6 +12,7 @@
   import NutrientList from './NutrientList.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import { trackDirty } from './dirty.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
 
   type PortionRow = { portion: Portion; input: AmountInput };
@@ -49,8 +50,7 @@
     if (!portions.every((portion): portion is Portion => portion !== undefined)) return undefined;
     return { ...initial, name: name.trim(), time, occasion, portions };
   });
-  const formValues = $derived(JSON.stringify(draft));
-  const pristineFormValues = untrack(() => formValues);
+  const changes = trackDirty(() => draft);
 
   function rowOf(portion: Portion): PortionRow {
     const input = inBaseUnit(portion.amount);
@@ -115,7 +115,7 @@
     <FullScreenPage
       title={'id' in initial ? t('editMeal') : t('newMeal')}
       {onCancel}
-      dirty={formValues !== pristineFormValues}
+      dirty={changes.dirty}
       destructive={'id' in initial ? deleteButton : undefined}
     >
       <label>
