@@ -40,11 +40,10 @@
     return liveQuery(() => readEntriesOfDay(currentDay));
   });
   const totals = $derived($entries && dayTotals($entries, trackedNutrients));
-  const targetsOfDay = $derived.by(() => {
+  const targets = $derived.by(() => {
     const currentDay = day;
     return liveQuery(() => readTargetsOn(currentDay));
   });
-  const targets = $derived($targetsOfDay ?? {});
   const showsEnergy = $derived(trackedNutrients.includes('energy'));
 
   function open(entry: Entry) {
@@ -68,9 +67,9 @@
   <DayHeader bind:day />
 
   <main {@attach swipe((direction) => (day = addDays(day, direction)))}>
-    {#if totals}
+    {#if totals && $targets}
       {#key day}
-        <TotalsOverview {totals} {trackedNutrients} {targets} />
+        <TotalsOverview {totals} {trackedNutrients} targets={$targets} />
       {/key}
     {/if}
 
