@@ -201,6 +201,7 @@ export async function recipesById(): Promise<Map<string, Recipe>> {
   return new Map(pairs);
 }
 
+/** Stores the Daily Target, replacing the one of the same Nutrient and day. */
 export async function saveDailyTarget(target: DailyTarget): Promise<Written> {
   await db.dailyTargets.put(target);
   return stored();
