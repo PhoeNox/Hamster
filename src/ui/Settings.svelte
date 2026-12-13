@@ -9,6 +9,7 @@
   import { languageNames } from '../i18n/messages';
   import { nutrientGroupName, nutrientName, t } from '../i18n/i18n.svelte';
   import { today } from './clock.svelte';
+  import Icon from './Icon.svelte';
 
   let { settings }: { settings: Settings } = $props();
 
@@ -164,8 +165,10 @@
             class="remove"
             aria-label="{nutrientName(key)}: {t('removeTarget')}"
             disabled={!target}
-            onclick={() => removeTarget(key)}>×</button
+            onclick={() => removeTarget(key)}
           >
+            <Icon name="trash" />
+          </button>
         </div>
       {/each}
     </section>
@@ -296,7 +299,6 @@
   .remove {
     grid-column: 3;
     grid-row: 1 / 3;
-    padding: 0;
   }
 
   .import {

@@ -8,6 +8,7 @@
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import Icon from './Icon.svelte';
   import OccasionSelect from './OccasionSelect.svelte';
   import PickedFood from './PickedFood.svelte';
 
@@ -111,7 +112,9 @@
               aria-label={t('amount')}
             />
             <span>{portion.baseUnit}</span>
-            <button type="button" aria-label={t('removeFood')} onclick={() => removePortion(index)}>×</button>
+            <button type="button" class="remove" aria-label={t('removePortion')} onclick={() => removePortion(index)}>
+              <Icon name="trash" />
+            </button>
           </div>
         {/each}
 

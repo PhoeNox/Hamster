@@ -16,6 +16,7 @@
   import { t } from '../i18n/i18n.svelte';
   import FoodPicker from './FoodPicker.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import Icon from './Icon.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import NutrientTotals from './NutrientTotals.svelte';
   import PickedFood from './PickedFood.svelte';
@@ -133,7 +134,9 @@
                 />
                 <span>{t('recipeServings')}</span>
               {/if}
-              <button type="button" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>×</button>
+              <button type="button" class="remove" aria-label={t('removeIngredient')} onclick={() => removeIngredient(index)}>
+                <Icon name="trash" />
+              </button>
             </div>
           {/each}
 

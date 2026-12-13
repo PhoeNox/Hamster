@@ -138,7 +138,8 @@ button.primary {
   font-weight: 600;
 }
 
-button.destructive {
+button.destructive,
+button.remove {
   border-color: var(--warning);
   background: transparent;
   color: var(--warning);
@@ -166,6 +167,14 @@ button.add {
   border-radius: var(--radius-pill);
   background: var(--accent-tint);
   color: var(--accent);
+}
+
+button.remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  padding: 0;
 }
 
 button:disabled {

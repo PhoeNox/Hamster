@@ -9,7 +9,7 @@ A review flags a change that rebuilds a block in a component, such as an inline 
 | Building block | What it is for | Where it lives |
 | --- | --- | --- |
 | `Icon` | Every icon, by name; a new icon is a new path in its `paths` map. | `src/ui/Icon.svelte` |
-| Button variants `primary`, `destructive`, `close`, `add` | The main action, a deleting action, the round close button in a header, and the round "+" next to a section heading. | `button.primary`, `button.destructive`, `button.close`, `button.add` in `src/ui/app.css` |
+| Button variants `primary`, `destructive`, `close`, `add`, `remove` | The main action, a deleting action, the round close button in a header, the round "+" next to a section heading, and the square trash button that removes one item from a list in a form. | `button.primary`, `button.destructive`, `button.close`, `button.add`, `button.remove` in `src/ui/app.css` |
 | Card fieldset | A titled group of form fields: `<fieldset class="card">` with a `<legend>`. | `fieldset.card` in `src/ui/app.css` |
 | Row list | A rounded list of tappable rows: `<ul class="rows">` with a `<button>` per `<li>`. | `ul.rows` in `src/ui/app.css` |
 | List page | A page with a sticky search bar above a row list: `<main class="list-page">` with `.search-bar`. | `main.list-page` in `src/ui/app.css` |

@@ -7,6 +7,7 @@
   import { nutrientName, t } from '../i18n/i18n.svelte';
   import DeleteBlocked from './DeleteBlocked.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
+  import Icon from './Icon.svelte';
 
   let { food, trackedNutrients, onDone }: { food: Food; trackedNutrients: NutrientKey[]; onDone: (saved?: Food) => void } =
     $props();
@@ -97,7 +98,9 @@
             aria-label={t('amount')}
           />
           <span>{baseUnit}</span>
-          <button type="button" aria-label={t('removeServing')} onclick={() => removeServing(index)}>×</button>
+          <button type="button" class="remove" aria-label={t('removeServing')} onclick={() => removeServing(index)}>
+            <Icon name="trash" />
+          </button>
         </div>
       {/each}
       <button type="button" onclick={addServing}>{t('addServing')}</button>
