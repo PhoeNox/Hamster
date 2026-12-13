@@ -6,7 +6,7 @@
   let { baseUnit, servings, unit = $bindable() }: { baseUnit: BaseUnit; servings: Serving[]; unit: Unit } = $props();
 </script>
 
-<select bind:value={unit} aria-label={t('servings')}>
+<select bind:value={unit} aria-label={t('unit')}>
   <option value="baseUnit">{baseUnit}</option>
   {#each servings as serving, index (index)}
     <option value={serving}>× {serving.name} ({formatNumber(serving.amount)} {baseUnit})</option>
