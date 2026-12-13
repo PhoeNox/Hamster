@@ -10,7 +10,7 @@
   import { liveCatalog } from './catalog.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import DeleteAction from './DeleteAction.svelte';
-  import { editorSession, refused } from './editorSession.svelte';
+  import { editorSession } from './editorSession.svelte';
   import NutrientList from './NutrientList.svelte';
   import { currentSettings } from './settings.svelte';
 
@@ -35,7 +35,7 @@
   const draft = $derived(recipeFromForm(initial, { name, servings, ingredients: ingredients.items }));
   const session = editorSession(initial, {
     draft: () => draft,
-    save: async (edited) => ((await saveRecipe(edited)).cycle ? refused : undefined),
+    save: saveRecipe,
     delete: deleteRecipe,
     onDone: () => onDone(),
   });

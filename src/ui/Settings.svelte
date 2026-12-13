@@ -56,12 +56,8 @@
     const file = input.files?.[0];
     input.value = '';
     if (!file || !confirm(t('confirmImport'))) return;
-    try {
-      await importAll(file);
-      importFailed = false;
-    } catch {
-      importFailed = true;
-    }
+    const written = await importAll(file);
+    importFailed = !written.ok;
   }
 
   const currentTargets = $derived(watchTargetsOn(today()));

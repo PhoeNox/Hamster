@@ -4,6 +4,7 @@ import { findByBarcode, filterByName, type Food, type FoodDraft } from '../domai
 import { deletedFoodsOf, ingredientRecipe, logRecipe, recipeFromMeal, usagesOf, wouldCycle, type Recipe, type RecipeDraft } from '../domain/recipes';
 import { defaultSettings, type Settings } from '../domain/settings';
 import { targetsOn, type DailyTarget, type TargetsByNutrient } from '../domain/targets';
+import { refused, stored, type Cycle, type DeletedFoods, type UsedBy, type Written } from './written';
 
 const settingsKey = 'settings';
 
@@ -44,11 +45,12 @@ export async function readSettings(browserLanguages: readonly string[]): Promise
   return saved ?? defaultSettings(browserLanguages);
 }
 
-export async function saveSettings(settings: Settings): Promise<void> {
+export async function saveSettings(settings: Settings): Promise<Written> {
   await db.settings.put(settings, settingsKey);
+  return stored();
 }
 
-export async function saveFood(food: Food | FoodDraft): Promise<Food> {
+export async function saveFood(food: Food | FoodDraft): Promise<Written<Food>> {
   const id = 'id' in food ? food.id : crypto.randomUUID();
   const saved: Food = { ...food, id };
   await db.transaction('rw', db.foods, db.entries, async () => {
@@ -57,7 +59,7 @@ export async function saveFood(food: Food | FoodDraft): Promise<Food> {
     const filled = entries.map((entry) => ({ ...backfill(entry, saved), foodIds: entry.foodIds }));
     await db.entries.bulkPut(filled);
   });
-  return saved;
+  return stored(saved);
 }
 
 export async function searchFoods(query: string): Promise<Food[]> {
@@ -78,20 +80,25 @@ export async function readFood(id: string): Promise<Food | undefined> {
   return db.foods.get(id);
 }
 
-export async function deleteFood(id: string): Promise<{ blockedBy: Recipe[] }> {
+export async function deleteFood(id: string): Promise<Written<void, UsedBy>> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
     const recipes = await db.recipes.toArray();
-    const blockedBy = usagesOf(id, recipes);
-    if (blockedBy.length === 0) await db.foods.delete(id);
-    return { blockedBy };
+    const usedBy = usagesOf(id, recipes);
+    if (usedBy.length > 0) {
+      const refusal: UsedBy = { reason: 'usedBy', recipes: usedBy };
+      return refused(refusal);
+    }
+    await db.foods.delete(id);
+    return stored();
   });
 }
 
-export async function saveEntry(entry: Entry | EntryDraft): Promise<void> {
+export async function saveEntry(entry: Entry | EntryDraft): Promise<Written> {
   const id = 'id' in entry ? entry.id : crypto.randomUUID();
   const saved: Entry = { ...entry, id };
-  const stored = storedEntry(saved);
-  await db.entries.put(stored);
+  const row = storedEntry(saved);
+  await db.entries.put(row);
+  return stored();
 }
 
 export function storedEntry(entry: Entry): StoredEntry {
@@ -99,19 +106,20 @@ export function storedEntry(entry: Entry): StoredEntry {
   return { ...entry, foodIds };
 }
 
-export async function logRecipeAsMeal(recipeId: string, servingsEaten: number, time: string, occasion: Occasion): Promise<void> {
-  await db.transaction('rw', db.foods, db.recipes, db.entries, async () => {
+export async function logRecipeAsMeal(recipeId: string, servingsEaten: number, time: string, occasion: Occasion): Promise<Written> {
+  return db.transaction('rw', db.foods, db.recipes, db.entries, async () => {
     const foods = await foodsById();
     const recipes = await recipesById();
     const recipe = ingredientRecipe(recipeId, recipes);
     const id = crypto.randomUUID();
     const meal = logRecipe(id, recipe, servingsEaten, foods, recipes, time, occasion);
-    await saveEntry(meal);
+    return saveEntry(meal);
   });
 }
 
-export async function deleteEntry(id: string): Promise<void> {
+export async function deleteEntry(id: string): Promise<Written> {
   await db.entries.delete(id);
+  return stored();
 }
 
 export async function readEntriesOfDay(day: string): Promise<Entry[]> {
@@ -119,35 +127,45 @@ export async function readEntriesOfDay(day: string): Promise<Entry[]> {
   return stored.map(({ foodIds, ...entry }) => entry);
 }
 
-export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<{ cycle: boolean }> {
+export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<Written<void, Cycle>> {
   const id = 'id' in recipe ? recipe.id : crypto.randomUUID();
   const saved: Recipe = { ...recipe, id };
   return db.transaction('rw', db.recipes, async () => {
     const recipes = await recipesById();
-    const cycle = wouldCycle(saved, recipes);
-    if (!cycle) await db.recipes.put(saved);
-    return { cycle };
+    if (wouldCycle(saved, recipes)) {
+      const refusal: Cycle = { reason: 'cycle' };
+      return refused(refusal);
+    }
+    await db.recipes.put(saved);
+    return stored();
   });
 }
 
-export async function saveMealAsRecipe(meal: MealDraft): Promise<{ deletedFoods: string[] }> {
+export async function saveMealAsRecipe(meal: MealDraft): Promise<Written<void, DeletedFoods>> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
     const foods = await foodsById();
     const deletedFoods = deletedFoodsOf(meal, foods);
-    if (deletedFoods.length > 0) return { deletedFoods };
+    if (deletedFoods.length > 0) {
+      const refusal: DeletedFoods = { reason: 'deletedFoods', foods: deletedFoods };
+      return refused(refusal);
+    }
     const id = crypto.randomUUID();
     const recipe = recipeFromMeal(id, meal);
     await db.recipes.put(recipe);
-    return { deletedFoods };
+    return stored();
   });
 }
 
-export async function deleteRecipe(id: string): Promise<{ blockedBy: Recipe[] }> {
+export async function deleteRecipe(id: string): Promise<Written<void, UsedBy>> {
   return db.transaction('rw', db.recipes, async () => {
     const recipes = await db.recipes.toArray();
-    const blockedBy = usagesOf(id, recipes);
-    if (blockedBy.length === 0) await db.recipes.delete(id);
-    return { blockedBy };
+    const usedBy = usagesOf(id, recipes);
+    if (usedBy.length > 0) {
+      const refusal: UsedBy = { reason: 'usedBy', recipes: usedBy };
+      return refused(refusal);
+    }
+    await db.recipes.delete(id);
+    return stored();
   });
 }
 
@@ -168,8 +186,9 @@ export async function recipesById(): Promise<Map<string, Recipe>> {
   return new Map(pairs);
 }
 
-export async function saveDailyTarget(target: DailyTarget): Promise<void> {
+export async function saveDailyTarget(target: DailyTarget): Promise<Written> {
   await db.dailyTargets.put(target);
+  return stored();
 }
 
 export async function readDailyTargets(): Promise<DailyTarget[]> {

@@ -48,9 +48,9 @@
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
     if (!form.reportValidity()) return;
     if (!draft) throw new Error('Saved a Meal with an invalid amount as a Recipe');
-    const result = await saveMealAsRecipe(draft);
-    deletedFoods = result.deletedFoods;
-    savedAsRecipe = deletedFoods.length === 0;
+    const written = await saveMealAsRecipe(draft);
+    deletedFoods = written.ok ? [] : written.refusal.foods;
+    savedAsRecipe = written.ok;
   }
 </script>
 

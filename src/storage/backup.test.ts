@@ -34,8 +34,9 @@ describe('backup', () => {
     await saveEntry({ ...breakfast, id: 'lunch', time: '2026-12-03T12:00' });
     await saveSettings({ ...germanSettings, language: 'en' });
 
-    await importAll(backup);
+    const written = await importAll(backup);
 
+    expect(written).toEqual({ ok: true, value: undefined });
     const foods = await searchFoods('');
     const entries = await readEntriesOfDay('2026-12-03');
     const settings = await readSettings(['en']);
@@ -92,7 +93,9 @@ describe('backup', () => {
     const text = corrupt(valid);
     const file = new Blob([text]);
 
-    await expect(importAll(file)).rejects.toThrow();
+    const written = await importAll(file);
+
+    expect(written).toEqual({ ok: false, refusal: { reason: 'notABackup' } });
 
     const after = await exportAll();
     const afterText = await after.text();

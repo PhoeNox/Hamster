@@ -28,7 +28,8 @@ describe('settings', () => {
     expect(initial.language).toBe('de');
 
     const chosen = { ...initial, language: 'en' as const };
-    await saveSettings(chosen);
+    const written = await saveSettings(chosen);
+    expect(written).toEqual({ ok: true, value: undefined });
 
     const reloaded = await readSettings(['de-DE']);
     expect(reloaded).toEqual(chosen);
@@ -60,11 +61,11 @@ describe('foods', () => {
   it('get an id when first saved as a draft', async () => {
     const draft: FoodDraft = { name: 'Rye Bread', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
 
-    const saved = await saveFood(draft);
+    const written = await saveFood(draft);
 
-    expect(saved).toEqual({ ...draft, id: expect.any(String) });
+    expect(written).toEqual({ ok: true, value: { ...draft, id: expect.any(String) } });
     const found = await searchFoods('rye');
-    expect(found).toEqual([saved]);
+    expect(found).toEqual([written.ok && written.value]);
   });
 });
 
@@ -79,8 +80,10 @@ describe('entries', () => {
     for (const entry of [lateSnack, lunch, nextMorning, breakfast, previousNight]) await saveEntry(entry);
 
     const largerLunch = { ...lunch, portion: { ...portion, amount: 120 } };
-    await saveEntry(largerLunch);
-    await deleteEntry('late');
+    const savedLunch = await saveEntry(largerLunch);
+    const deletedSnack = await deleteEntry('late');
+    expect(savedLunch).toEqual({ ok: true, value: undefined });
+    expect(deletedSnack).toEqual({ ok: true, value: undefined });
 
     const day = await readEntriesOfDay('2026-12-03');
     expect(day).toEqual([breakfast, largerLunch]);
@@ -120,7 +123,8 @@ describe('logging', () => {
     await saveRecipe(base);
     await saveRecipe(cheesePizza);
 
-    await logRecipeAsMeal('cheese-pizza', 1, '2026-12-06T19:00', 'dinner');
+    const logged = await logRecipeAsMeal('cheese-pizza', 1, '2026-12-06T19:00', 'dinner');
+    expect(logged).toEqual({ ok: true, value: undefined });
 
     const day = await readEntriesOfDay('2026-12-06');
     expect(day).toMatchObject([
@@ -172,7 +176,7 @@ describe('recipes', () => {
     const doughWithPizza: Recipe = { ...dough, ingredients: [{ kind: 'recipe', recipeId: 'pizza', servings: 1 }] };
     const result = await saveRecipe(doughWithPizza);
 
-    expect(result).toEqual({ cycle: true });
+    expect(result).toEqual({ ok: false, refusal: { reason: 'cycle' } });
     const found = await searchRecipes('dough');
     expect(found).toEqual([dough]);
   });
@@ -197,14 +201,14 @@ describe('saving a Meal as a Recipe', () => {
 
     const refused = await saveMealAsRecipe(porridge);
 
-    expect(refused).toEqual({ deletedFoods: ['Old Honey'] });
+    expect(refused).toEqual({ ok: false, refusal: { reason: 'deletedFoods', foods: ['Old Honey'] } });
     const nothingSaved = await searchRecipes('porridge');
     expect(nothingSaved).toEqual([]);
 
     const plain: Meal = { ...porridge, portions: [oatPortion] };
     const saved = await saveMealAsRecipe(plain);
 
-    expect(saved).toEqual({ deletedFoods: [] });
+    expect(saved).toEqual({ ok: true, value: undefined });
     const recipes = await searchRecipes('porridge');
     expect(recipes).toMatchObject([{ name: 'Porridge', ingredients: [{ foodId: 'oats', amount: 60 }] }]);
   });
@@ -216,7 +220,10 @@ describe('daily targets', () => {
     const morning: DailyTarget = { nutrient: 'protein', min: 90, validFrom: '2026-12-03' };
     const evening: DailyTarget = { nutrient: 'protein', min: 100, max: 150, validFrom: '2026-12-03' };
     const energy: DailyTarget = { nutrient: 'energy', max: 2200, validFrom: '2026-12-03' };
-    for (const target of [earlier, morning, evening, energy]) await saveDailyTarget(target);
+    for (const target of [earlier, morning, evening, energy]) {
+      const written = await saveDailyTarget(target);
+      expect(written).toEqual({ ok: true, value: undefined });
+    }
 
     const saved = await readDailyTargets();
     expect(saved).toHaveLength(3);
@@ -236,13 +243,13 @@ describe('deleting', () => {
     await saveRecipe(sauce);
     await saveEntry(snack);
 
-    expect(await deleteFood('butter')).toEqual({ blockedBy: [roux] });
-    expect(await deleteRecipe('roux')).toEqual({ blockedBy: [sauce] });
+    expect(await deleteFood('butter')).toEqual({ ok: false, refusal: { reason: 'usedBy', recipes: [roux] } });
+    expect(await deleteRecipe('roux')).toEqual({ ok: false, refusal: { reason: 'usedBy', recipes: [sauce] } });
     expect(await readFood('butter')).toEqual(butter);
 
-    expect(await deleteRecipe('sauce')).toEqual({ blockedBy: [] });
-    expect(await deleteRecipe('roux')).toEqual({ blockedBy: [] });
-    expect(await deleteFood('butter')).toEqual({ blockedBy: [] });
+    expect(await deleteRecipe('sauce')).toEqual({ ok: true, value: undefined });
+    expect(await deleteRecipe('roux')).toEqual({ ok: true, value: undefined });
+    expect(await deleteFood('butter')).toEqual({ ok: true, value: undefined });
 
     expect(await readFood('butter')).toBeUndefined();
     expect(await searchRecipes('roux')).toEqual([]);

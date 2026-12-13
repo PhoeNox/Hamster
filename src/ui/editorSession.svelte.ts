@@ -1,16 +1,14 @@
 import type { Recipe } from '../domain/recipes';
+import type { Refusal, UsedBy, Written } from '../storage/written';
 import { trackDirty } from './dirty.svelte';
-
-/** What a store's `save` returns when it keeps the Draft out, such as a Recipe that would contain itself; the editor stays open. */
-export const refused = Symbol('refused');
 
 export type EditorSessionOptions<T, Saved> = {
   /** The editor's Draft rule: the edited item, or `undefined` while a field is invalid. */
   draft: () => T | undefined;
-  /** Stores the edited item; its result goes to `onDone`. */
-  save: (draft: T) => Promise<Saved | typeof refused>;
-  /** Deletes the saved item; `blockedBy` lists the Recipes that still use it and keep it. */
-  delete: (id: string) => Promise<{ blockedBy: Recipe[] } | void>;
+  /** Stores the edited item; what it stored goes to `onDone`, a refusal keeps the editor open. */
+  save: (draft: T) => Promise<Written<Saved, Refusal>>;
+  /** Deletes the saved item, unless Recipes still use it. */
+  delete: (id: string) => Promise<Written<void, UsedBy>>;
   /** Closes the editor after a save or a delete; a delete passes nothing. */
   onDone: (saved?: Saved) => void;
 };
@@ -46,16 +44,16 @@ export function editorSession<T extends object, Saved = void>(
       event.preventDefault();
       const draft = options.draft();
       if (!draft) throw new Error('Saved an item with an invalid field');
-      const saved = await options.save(draft);
-      if (saved !== refused) options.onDone(saved);
+      const written = await options.save(draft);
+      if (written.ok) options.onDone(written.value);
     },
     async remove() {
       // Editors show the delete button only when `saved`.
       if (id === undefined) throw new Error('Deleted an item that was never saved');
-      const result = await options.delete(id);
-      const blockedBy = result?.blockedBy ?? [];
-      if (blockedBy.length === 0) options.onDone();
-      return blockedBy;
+      const written = await options.delete(id);
+      if (!written.ok) return written.refusal.recipes;
+      options.onDone();
+      return [];
     },
   };
 }

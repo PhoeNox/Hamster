@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Recipe } from '../domain/recipes';
-import { editorSession, refused, type EditorSessionOptions } from './editorSession.svelte';
+import { refused, stored, type Cycle, type UsedBy } from '../storage/written';
+import { editorSession, type EditorSessionOptions } from './editorSession.svelte';
 
 type Item = { name: string };
 type SavedItem = Item & { id: string };
 
 const usingRecipe: Recipe = { id: 'r1', name: 'Porridge', servings: 1, ingredients: [] };
+const cycle: Cycle = { reason: 'cycle' };
+const usedBy: UsedBy = { reason: 'usedBy', recipes: [usingRecipe] };
 
 function submitEvent() {
   return { preventDefault: vi.fn() } as unknown as SubmitEvent & { preventDefault: ReturnType<typeof vi.fn> };
@@ -14,8 +17,8 @@ function submitEvent() {
 function open(initial: Item | SavedItem, overrides: Partial<EditorSessionOptions<Item | SavedItem, SavedItem>> = {}) {
   let name = $state(initial.name);
   const onDone = vi.fn();
-  const save = vi.fn(async (draft: Item | SavedItem) => ({ ...draft, id: 'new' }));
-  const remove = vi.fn(async () => ({ blockedBy: [] }));
+  const save = vi.fn(async (draft: Item | SavedItem) => stored({ ...draft, id: 'new' }));
+  const remove = vi.fn(async () => stored());
   const session = editorSession<Item | SavedItem, SavedItem>(initial, {
     draft: () => (name ? { ...initial, name } : undefined),
     save,
@@ -62,7 +65,7 @@ describe('editorSession', () => {
   });
 
   it('stays open when the store refuses the Draft', async () => {
-    const { session, onDone } = open({ name: 'Oats' }, { save: async () => refused });
+    const { session, onDone } = open({ name: 'Oats' }, { save: async () => refused(cycle) });
 
     await session.save(submitEvent());
 
@@ -87,16 +90,8 @@ describe('editorSession', () => {
     expect(blockedBy).toEqual([]);
   });
 
-  it('is done after a delete whose store reports nothing', async () => {
-    const { session, onDone } = open({ id: 'a', name: 'Oats' }, { delete: async () => {} });
-
-    await session.remove();
-
-    expect(onDone).toHaveBeenCalled();
-  });
-
   it('keeps an item that Recipes still use and names them', async () => {
-    const { session, onDone } = open({ id: 'a', name: 'Oats' }, { delete: async () => ({ blockedBy: [usingRecipe] }) });
+    const { session, onDone } = open({ id: 'a', name: 'Oats' }, { delete: async () => refused(usedBy) });
 
     const blockedBy = await session.remove();
 

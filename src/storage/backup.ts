@@ -1,6 +1,7 @@
 import type { IndexableTypePart, Table } from 'dexie';
 import type { Entry } from '../domain/diary';
 import { db, storedEntry, withOccasion } from './db';
+import { refused, stored, type NotABackup, type Written } from './written';
 
 const format = 'hamster';
 const versionBeforeOccasions = 1;
@@ -19,12 +20,20 @@ export async function exportAll(): Promise<Blob> {
   return new Blob(parts, options);
 }
 
-export async function importAll(file: Blob): Promise<void> {
+/** Replaces all stored data with the backup's; a file that is not a readable backup changes nothing. */
+export async function importAll(file: Blob): Promise<Written<void, NotABackup>> {
   const text = await file.text();
   const tableNames = db.tables.map((table) => table.name);
-  const parsed = parseBackup(text, tableNames);
-  const tables = withFoodIds(parsed);
-  await db.transaction('rw', db.tables, () => replaceTables(tables));
+  try {
+    const parsed = parseBackup(text, tableNames);
+    const tables = withFoodIds(parsed);
+    // A row the schema rejects aborts the transaction, so it is refused like a malformed file.
+    await db.transaction('rw', db.tables, () => replaceTables(tables));
+  } catch {
+    const refusal: NotABackup = { reason: 'notABackup' };
+    return refused(refusal);
+  }
+  return stored();
 }
 
 async function readTables(): Promise<Tables> {
@@ -86,6 +95,6 @@ function withOccasions(tables: Tables): Tables {
 
 function withFoodIds(tables: Tables): Tables {
   const entries = tables.entries as Entry[];
-  const stored = entries.map(storedEntry);
-  return { ...tables, entries: stored };
+  const rows = entries.map(storedEntry);
+  return { ...tables, entries: rows };
 }
