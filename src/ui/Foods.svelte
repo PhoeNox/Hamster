@@ -17,7 +17,7 @@
 </script>
 
 {#if editing}
-  <FoodEditor food={editing} onCancel={close} onDone={close} />
+  <FoodEditor food={editing} onCancel={close} onDone={close} onDeleted={close} />
 {:else}
   <header>
     <h1>{t('foods')}</h1>

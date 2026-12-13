@@ -17,6 +17,7 @@ function submitEvent() {
 function open(initial: Item | SavedItem, overrides: Partial<EditorSessionOptions<Item | SavedItem, SavedItem>> = {}) {
   let name = $state(initial.name);
   const onDone = vi.fn();
+  const onDeleted = vi.fn();
   const save = vi.fn(async (draft: Item | SavedItem) => stored({ ...draft, id: 'new' }));
   const remove = vi.fn(async () => stored());
   const session = editorSession<Item | SavedItem, SavedItem>(() => initial, {
@@ -24,11 +25,13 @@ function open(initial: Item | SavedItem, overrides: Partial<EditorSessionOptions
     save,
     delete: remove,
     onDone,
+    onDeleted,
     ...overrides,
   });
   return {
     session,
     onDone,
+    onDeleted,
     save,
     remove,
     rename: (next: string) => (name = next),
@@ -48,6 +51,7 @@ describe('editorSession', () => {
       save: async () => stored(),
       delete: async () => stored(),
       onDone: () => {},
+      onDeleted: () => {},
     });
 
     item.name = 'Rolled oats';
@@ -118,22 +122,23 @@ describe('editorSession', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it('deletes the saved item and is done', async () => {
-    const { session, remove, onDone } = open({ id: 'a', name: 'Oats' });
+  it('deletes the saved item and tells the editor it is deleted, not saved', async () => {
+    const { session, remove, onDone, onDeleted } = open({ id: 'a', name: 'Oats' });
 
     const blockedBy = await session.remove();
 
     expect(remove).toHaveBeenCalledWith('a');
-    expect(onDone).toHaveBeenCalledWith();
+    expect(onDeleted).toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
     expect(blockedBy).toEqual([]);
   });
 
   it('keeps an item that Recipes still use and names them', async () => {
-    const { session, onDone } = open({ id: 'a', name: 'Oats' }, { delete: async () => refused(usedBy) });
+    const { session, onDeleted } = open({ id: 'a', name: 'Oats' }, { delete: async () => refused(usedBy) });
 
     const blockedBy = await session.remove();
 
-    expect(onDone).not.toHaveBeenCalled();
+    expect(onDeleted).not.toHaveBeenCalled();
     expect(blockedBy).toEqual([usingRecipe]);
   });
 

@@ -29,6 +29,7 @@
     save: saveEntry,
     delete: deleteEntry,
     onDone: () => onDone(),
+    onDeleted: () => onDone(),
   });
   const { initial } = session;
   let name = $state(initial.name);

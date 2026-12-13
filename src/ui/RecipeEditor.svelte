@@ -31,6 +31,7 @@
     save: saveRecipe,
     delete: deleteRecipe,
     onDone: () => onDone(),
+    onDeleted: () => onDone(),
   });
   const { initial } = session;
   let name = $state(initial.name);

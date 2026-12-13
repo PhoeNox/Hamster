@@ -10,8 +10,10 @@ export type EditorSessionOptions<T, Saved> = {
   save: (draft: T) => Promise<Written<Saved, Refusal>>;
   /** Deletes the saved item, unless Recipes still use it. */
   delete: (id: string) => Promise<Written<void, UsedBy>>;
-  /** Closes the editor after a save or a delete; a delete passes nothing. */
-  onDone: (saved?: Saved) => void;
+  /** Closes the editor after a save with what was saved. */
+  onDone: (saved: Saved) => void;
+  /** Closes the editor after a delete. */
+  onDeleted: () => void;
 };
 
 export type EditorSession<T = unknown> = {
@@ -72,7 +74,7 @@ export function editorSession<T extends object, Saved = void>(
       if (id === undefined) throw new Error('Deleted an item that was never saved');
       const written = await options.delete(id);
       if (!written.ok) return written.refusal.recipes;
-      options.onDone();
+      options.onDeleted();
       return [];
     },
   };

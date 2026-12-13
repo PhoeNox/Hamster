@@ -59,11 +59,6 @@
     else draft = created;
   }
 
-  function pickSaved(saved?: Food) {
-    if (!saved) throw new Error('Deleted a Food Draft');
-    pick(saved);
-  }
-
   async function resolve(barcode: string) {
     const { trackedNutrients, language } = settings;
     const resolution = await resolveBarcode(barcode, trackedNutrients, language);
@@ -84,7 +79,7 @@
 </script>
 
 {#if draft}
-  <FoodEditor food={draft} onCancel={() => (draft = undefined)} onDone={pickSaved} />
+  <FoodEditor food={draft} onCancel={() => (draft = undefined)} onDone={pick} onDeleted={() => (draft = undefined)} />
 {:else if picker}
   <FullScreenPage title={picker.title} onCancel={picker.onCancel}>
     {@render finder()}

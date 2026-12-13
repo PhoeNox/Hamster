@@ -21,6 +21,7 @@
     save: saveEntry,
     delete: deleteEntry,
     onDone: () => onDone(),
+    onDeleted: () => onDone(),
   });
   const { initial } = session;
   let input = $state.raw(inBaseUnit(initial.portion.amount));

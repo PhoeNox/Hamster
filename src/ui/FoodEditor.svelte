@@ -13,11 +13,13 @@
     food,
     onCancel,
     onDone,
+    onDeleted,
   }: {
     food: Food | FoodDraft;
     onCancel: () => void;
-    /** Gets the Food it saved; a delete passes nothing. */
-    onDone: (saved?: Food) => void;
+    /** Gets the Food it saved. */
+    onDone: (saved: Food) => void;
+    onDeleted: () => void;
   } = $props();
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
@@ -29,6 +31,7 @@
     save: saveFood,
     delete: deleteFood,
     onDone: (saved) => onDone(saved),
+    onDeleted: () => onDeleted(),
   });
   const { initial } = session;
   let form = $state(foodForm(initial));
