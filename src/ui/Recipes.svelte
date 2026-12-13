@@ -7,6 +7,10 @@
 
   let editing = $state.raw<Recipe | RecipeDraft>();
 
+  function close() {
+    editing = undefined;
+  }
+
   function newRecipe() {
     editing = recipeDraft();
   }
@@ -19,7 +23,7 @@
 
 {#if editing}
   {#key editing}
-    <RecipeEditor recipe={editing} onDone={() => (editing = undefined)} onDuplicate={duplicate} />
+    <RecipeEditor recipe={editing} onCancel={close} onDone={close} onDuplicate={duplicate} />
   {/key}
 {:else}
   <header>

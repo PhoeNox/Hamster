@@ -7,13 +7,17 @@
 
   let editing = $state.raw<Food | FoodDraft>();
 
+  function close() {
+    editing = undefined;
+  }
+
   function newFood() {
     editing = customFoodDraft();
   }
 </script>
 
 {#if editing}
-  <FoodEditor food={editing} onDone={() => (editing = undefined)} />
+  <FoodEditor food={editing} onCancel={close} onDone={close} />
 {:else}
   <header>
     <h1>{t('foods')}</h1>

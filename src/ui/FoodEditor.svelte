@@ -9,7 +9,16 @@
   import Icon from './Icon.svelte';
   import { currentSettings } from './settings.svelte';
 
-  let { food, onDone }: { food: Food | FoodDraft; onDone: (saved?: Food) => void } = $props();
+  let {
+    food,
+    onCancel,
+    onDone,
+  }: {
+    food: Food | FoodDraft;
+    onCancel: () => void;
+    /** Gets the Food it saved; a delete passes nothing. */
+    onDone: (saved?: Food) => void;
+  } = $props();
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
@@ -41,7 +50,7 @@
 </script>
 
 <form onsubmit={session.save}>
-  <FullScreenPage title={initial.name || t('newFood')} onCancel={() => onDone()} {session} deleteLabel={t('deleteFood')}>
+  <FullScreenPage title={initial.name || t('newFood')} {onCancel} {session} deleteLabel={t('deleteFood')}>
     <label>
       {t('name')}
       <input bind:value={form.name} required />

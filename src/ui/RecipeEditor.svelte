@@ -14,10 +14,12 @@
 
   let {
     recipe,
+    onCancel,
     onDone,
     onDuplicate,
   }: {
     recipe: Recipe | RecipeDraft;
+    onCancel: () => void;
     onDone: () => void;
     onDuplicate: (recipe: RecipeDraft) => void;
   } = $props();
@@ -47,7 +49,7 @@
 </script>
 
 <form onsubmit={session.save}>
-  <FullScreenPage title={initial.name || t('newRecipe')} onCancel={onDone} {session} deleteLabel={t('deleteRecipe')}>
+  <FullScreenPage title={initial.name || t('newRecipe')} {onCancel} {session} deleteLabel={t('deleteRecipe')}>
     <label>
       {t('name')}
       <input bind:value={name} required />
