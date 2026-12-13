@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { memoryBackButton } from './backButton';
 import { createPageStack } from './pageStack.svelte';
@@ -88,6 +89,47 @@ describe('a page', () => {
 
     sheet.close();
     expect(stack.covered).toBe(false);
+  });
+});
+
+describe('a hosted page', () => {
+  function content(name: string) {
+    return createRawSnippet(() => ({ render: () => `<p>${name}</p>` }));
+  }
+
+  it('is shown above its opener, which stays mounted underneath, until it is closed', () => {
+    const { stack } = start();
+    expect(stack.hosted).toEqual([]);
+
+    const picker = content('picker');
+    const hosted = stack.host(picker);
+    expect(stack.hosted.map((page) => page.content)).toEqual([picker]);
+
+    hosted.close();
+    expect(stack.hosted).toEqual([]);
+  });
+
+  it('is shown in the order hosted, the one hosted last on top', () => {
+    const { stack } = start();
+    const picker = content('picker');
+    const scanner = content('scanner');
+    const first = stack.host(picker);
+    stack.host(scanner);
+
+    expect(stack.hosted.map((page) => page.content)).toEqual([picker, scanner]);
+
+    first.close();
+    expect(stack.hosted.map((page) => page.content)).toEqual([scanner]);
+  });
+
+  it('puts nothing on the stack, leaving back and modality to the page its content opens', () => {
+    const { button, stack } = start();
+
+    stack.host(content('picker'));
+
+    expect(stack.modal).toBe(false);
+    expect(stack.covered).toBe(false);
+    expect(button.press()).toBe(false);
   });
 });
 

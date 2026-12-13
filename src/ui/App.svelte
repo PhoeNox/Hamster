@@ -24,23 +24,32 @@
 
 {#if settingsLoaded()}
   {@const settings = currentSettings()}
-  {#if loggingTo}
-    <LogPage {day} occasion={loggingTo} onDone={() => (loggingTo = undefined)} />
-  {:else if tab === 'day'}
-    <DayView
-      bind:day
-      trackedNutrients={settings.trackedNutrients}
-      onLog={(occasion) => (loggingTo = occasion)}
-    />
-  {:else if tab === 'foods'}
-    <Foods />
-  {:else if tab === 'recipes'}
-    <Recipes />
-  {:else}
-    <Settings {settings} />
-  {/if}
+  <!-- A hosted page hides what lies underneath, which stays mounted and keeps its state. -->
+  <div hidden={stack.hosted.length > 0}>
+    {#if loggingTo}
+      <LogPage {day} occasion={loggingTo} onDone={() => (loggingTo = undefined)} />
+    {:else if tab === 'day'}
+      <DayView
+        bind:day
+        trackedNutrients={settings.trackedNutrients}
+        onLog={(occasion) => (loggingTo = occasion)}
+      />
+    {:else if tab === 'foods'}
+      <Foods />
+    {:else if tab === 'recipes'}
+      <Recipes />
+    {:else}
+      <Settings {settings} />
+    {/if}
 
-  {#if !stack.modal}
-    <TabBar current={tab} onSelect={stack.switchTab} />
-  {/if}
+    {#if !stack.modal}
+      <TabBar current={tab} onSelect={stack.switchTab} />
+    {/if}
+  </div>
+
+  {#each stack.hosted as page, index (page)}
+    <div hidden={index < stack.hosted.length - 1}>
+      {@render page.content()}
+    </div>
+  {/each}
 {/if}

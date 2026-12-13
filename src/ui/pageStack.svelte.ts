@@ -1,4 +1,4 @@
-import { createContext } from 'svelte';
+import { createContext, type Snippet } from 'svelte';
 import type { BackButton } from './backButton';
 import type { Tab } from './TabBar.svelte';
 import { startTrail, stepBack, switchTab } from './tabTrail';
@@ -7,6 +7,8 @@ import { startTrail, stepBack, switchTab } from './tabTrail';
 // Sheets lie above pages, since a sheet's dialog sits in the browser's top layer; within each kind the one opened last lies on top.
 // Back closes the top layer; with none open it steps back in the tab trail, and with an empty trail it leaves the app.
 // A page is modal: the tabs cannot be switched while one is open, so a tab switch never has to close pages.
+// A hosted page is rendered by App above everything else, outside its opener's DOM (and so outside its form),
+// while its opener stays mounted underneath and keeps its state.
 // See docs/adr/0005-navigation-without-urls.md.
 
 export interface PageStack {
@@ -21,6 +23,20 @@ export interface PageStack {
   openPage(onCancel: () => void): Page;
   /** Opens a sheet above every page; back calls `onBack`. */
   openSheet(onBack: () => void): Layer;
+  /** The hosted pages in the order hosted; App shows the last one and hides what lies underneath. */
+  readonly hosted: readonly HostedPage[];
+  /**
+   * Hosts a page's content in App, outside the opener's DOM.
+   * Hosting puts nothing on the stack: the content opens its own page, such as a `FullScreenPage`, which back closes.
+   */
+  host(content: Snippet): HostedPage;
+}
+
+/** A page's content that App renders on top, until its opener closes it. */
+export interface HostedPage {
+  readonly content: Snippet;
+  /** Stops rendering the content, once its opener is done with it. */
+  close(): void;
 }
 
 /** A page or sheet on the stack, until it is closed. */
@@ -52,6 +68,7 @@ interface Entry {
 export function createPageStack(backButton: BackButton): PageStack {
   let trail = $state.raw(startTrail('day'));
   let layers = $state.raw<Entry[]>([]);
+  let hosted = $state.raw<HostedPage[]>([]);
   let stopBack: (() => void) | undefined;
   let stopWarning: (() => void) | undefined;
 
@@ -156,6 +173,21 @@ export function createPageStack(backButton: BackButton): PageStack {
 
     openSheet(onBack) {
       return open({ kind: 'sheet', back: onBack, dirty: false });
+    },
+
+    get hosted() {
+      return hosted;
+    },
+
+    host(content) {
+      const page: HostedPage = {
+        content,
+        close() {
+          hosted = hosted.filter((other) => other !== page);
+        },
+      };
+      hosted = [...hosted, page];
+      return page;
     },
   };
 }
