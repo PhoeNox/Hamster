@@ -29,6 +29,15 @@ export function knownValues(entered: EnteredValues): NutrientValues {
   return Object.fromEntries(known);
 }
 
+export function rescaleValues(entered: EnteredValues, fromAmount: number, toAmount: number): EnteredValues {
+  const rescaled = Object.entries(entered).map(([key, value]) => {
+    if (value == null) return [key, value];
+    const exact = (value * toAmount) / fromAmount;
+    return [key, Math.round(exact * 100) / 100];
+  });
+  return Object.fromEntries(rescaled);
+}
+
 export function filterByName<T extends { name: string }>(items: T[], query: string): T[] {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const matching = items.filter((item) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findByBarcode, foodsToReload, knownValues, missingNutrients, filterByName, type Food } from './foods';
+import { findByBarcode, foodsToReload, knownValues, missingNutrients, filterByName, rescaleValues, type Food } from './foods';
 
 function food(name: string): Food {
   return { id: name, name, baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
@@ -30,6 +30,26 @@ describe('knownValues', () => {
     const entered = { energy: 0, protein: null, fat: undefined, carbohydrates: 12.5 };
 
     expect(knownValues(entered)).toEqual({ energy: 0, carbohydrates: 12.5 });
+  });
+});
+
+describe('rescaleValues', () => {
+  it('turns values per Serving into values per 100', () => {
+    const perEgg = { energy: 90, protein: 6.3 };
+
+    expect(rescaleValues(perEgg, 60, 100)).toEqual({ energy: 150, protein: 10.5 });
+  });
+
+  it('keeps empty values empty', () => {
+    const perEgg = { fat: null };
+
+    expect(rescaleValues(perEgg, 60, 100)).toEqual({ fat: null });
+  });
+
+  it('rounds to 2 decimals', () => {
+    const per100 = { protein: 12.6, fat: 9.53 };
+
+    expect(rescaleValues(per100, 100, 55)).toEqual({ protein: 6.93, fat: 5.24 });
   });
 });
 
