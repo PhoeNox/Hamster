@@ -5,6 +5,10 @@ export type Unit = 'baseUnit' | Serving;
 /** The Units an amount is entered in: a Food's Base Unit and Servings, or a Recipe's Servings alone. */
 export type Units = { kind: 'food'; baseUnit: BaseUnit; servings: Serving[] } | { kind: 'recipeServings' };
 
+export function foodUnits(baseUnit: BaseUnit, servings: Serving[]): Units {
+  return { kind: 'food', baseUnit, servings };
+}
+
 export type AmountInput = { quantity: number | null; unit: Unit };
 
 export function inBaseUnit(amount: number): AmountInput {

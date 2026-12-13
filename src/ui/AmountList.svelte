@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { Food } from '../domain/foods';
   import type { Recipe } from '../domain/recipes';
-  import { amountOf, initialInput } from '../domain/units';
+  import { amountOf, foodUnits, initialInput } from '../domain/units';
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
   import type { AmountList } from './amountList.svelte';
@@ -88,9 +88,10 @@
 
       {#if picked}
         {@const food = picked}
+        {@const pickedUnits = foodUnits(food.baseUnit, food.servings)}
         <div class="row">
           <span>{food.name}</span>
-          <AmountField units={{ kind: 'food', baseUnit: food.baseUnit, servings: food.servings }} bind:input={pickedInput} />
+          <AmountField units={pickedUnits} bind:input={pickedInput} />
           <button type="button" disabled={pickedAmount === undefined} onclick={() => addPicked(food)}>{t('add')}</button>
         </div>
       {:else}

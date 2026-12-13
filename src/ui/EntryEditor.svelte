@@ -1,7 +1,7 @@
 <script lang="ts">
   import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
   import { foodEntryFromForm } from '../domain/foodEntryForm';
-  import { inBaseUnit } from '../domain/units';
+  import { foodUnits, inBaseUnit } from '../domain/units';
   import { deleteEntry, saveEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountField from './AmountField.svelte';
@@ -30,6 +30,8 @@
 
   const edited = $derived(foodEntryFromForm(initial, { input, time, occasion }));
   const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
+  const servings = $derived(catalog.servingsOf(initial.portion.foodId));
+  const units = $derived(foodUnits(initial.portion.baseUnit, servings));
 </script>
 
 <form onsubmit={session.save}>
@@ -37,7 +39,7 @@
     <EntryFields bind:time bind:occasion>
       {#snippet amount()}
         <div class="amount">
-          <AmountField units={{ kind: 'food', baseUnit: initial.portion.baseUnit, servings: catalog.servingsOf(initial.portion.foodId) }} bind:input />
+          <AmountField {units} bind:input />
         </div>
       {/snippet}
     </EntryFields>
