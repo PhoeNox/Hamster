@@ -10,6 +10,9 @@ export type Recipe = { id: string; name: string; servings: number; ingredients: 
 
 export type RecipeDraft = Omit<Recipe, 'id'>;
 
+/** The stored Foods and Recipes by id. */
+export type Catalog = { foods: Map<string, Food>; recipes: Map<string, Recipe> };
+
 export function recipeDraft(): RecipeDraft {
   return { name: '', servings: 1, ingredients: [] };
 }

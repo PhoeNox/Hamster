@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { amountItems, amountRow, ingredientAmounts, portionAmounts, type Catalog } from './amountList';
+import { amountItems, amountRow, ingredientAmounts, portionAmounts } from './amountList';
 import type { Portion } from './diary';
 import type { Food } from './foods';
-import type { Ingredient, Recipe } from './recipes';
+import type { Catalog, Ingredient, Recipe } from './recipes';
 
 const slice = { name: 'Slice', amount: 40 };
 const cup = { name: 'Cup', amount: 120 };

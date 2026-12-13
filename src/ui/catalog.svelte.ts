@@ -1,5 +1,5 @@
 import { createSubscriber } from 'svelte/reactivity';
-import type { Catalog } from '../domain/amountList';
+import type { Catalog } from '../domain/recipes';
 import type { Serving } from '../domain/foods';
 import { watchCatalog } from '../storage/readModels';
 

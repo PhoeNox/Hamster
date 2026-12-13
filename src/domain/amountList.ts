@@ -1,13 +1,10 @@
 import { portionOf, type Portion } from './diary';
 import type { Food } from './foods';
-import { ingredientFood, ingredientRecipe, type Ingredient, type Recipe } from './recipes';
+import { ingredientFood, ingredientRecipe, type Catalog, type Ingredient, type Recipe } from './recipes';
 import { amountOf, foodUnits, inBaseUnit, type AmountInput, type Units } from './units';
 
 /** One item of an Amount list with the amount as entered. */
 export type AmountRow<T> = { item: T; input: AmountInput };
-
-/** The stored Foods and Recipes by id, for what an item shows. */
-export type Catalog = { foods: Map<string, Food>; recipes: Map<string, Recipe> };
 
 /** What an item shows in its row: its name and the Units its amount is entered in. */
 export type AmountRowView = { name: string; units: Units };

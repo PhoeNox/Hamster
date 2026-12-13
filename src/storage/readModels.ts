@@ -1,8 +1,7 @@
 import { liveQuery } from 'dexie';
-import type { Catalog } from '../domain/amountList';
 import type { Entry } from '../domain/diary';
 import type { Food } from '../domain/foods';
-import type { Recipe } from '../domain/recipes';
+import type { Catalog, Recipe } from '../domain/recipes';
 import type { Settings } from '../domain/settings';
 import type { TargetsByNutrient } from '../domain/targets';
 import { foodsById, readEntriesOfDay, readSettings, readTargetsOn, recipesById, searchFoods, searchRecipes } from './db';
