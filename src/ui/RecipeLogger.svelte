@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Occasion } from '../domain/diary';
-  import { logRecipe, type Recipe } from '../domain/recipes';
-  import { foodsById, recipesById, saveEntry } from '../storage/db';
+  import type { Recipe } from '../domain/recipes';
+  import { logRecipeAsMeal } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import { nowOn } from './clock.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
@@ -19,11 +19,7 @@
   async function log(event: SubmitEvent) {
     event.preventDefault();
     if (!picked) throw new Error('A Recipe was logged before one was picked');
-    const foods = await foodsById();
-    const recipes = await recipesById();
-    const id = crypto.randomUUID();
-    const meal = logRecipe(id, picked, servingsEaten, foods, recipes, time, occasion);
-    await saveEntry(meal);
+    await logRecipeAsMeal(picked.id, servingsEaten, time, occasion);
     onDone();
   }
 </script>

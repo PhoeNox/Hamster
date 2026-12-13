@@ -7,6 +7,8 @@ import {
   deleteEntry,
   deleteFood,
   deleteRecipe,
+  logFoodEntry,
+  logRecipeAsMeal,
   readDailyTargets,
   readEntriesOfDay,
   readFood,
@@ -73,6 +75,50 @@ describe('entries', () => {
 
     const day = await readEntriesOfDay('2026-12-03');
     expect(day).toEqual([breakfast, largerLunch]);
+  });
+});
+
+describe('logging', () => {
+  it('stores a Food as a new Food Entry', async () => {
+    const apple: Food = { id: 'apple', name: 'Apple', baseUnit: 'g', per100: { energy: 52 }, servings: [], source: 'custom' };
+
+    await logFoodEntry(apple, 150, '2026-12-05T10:00', 'snacks');
+
+    const day = await readEntriesOfDay('2026-12-05');
+    const portion: Portion = { foodId: 'apple', name: 'Apple', baseUnit: 'g', amount: 150, per100: { energy: 52 } };
+    expect(day).toEqual([{ id: expect.any(String), kind: 'food', time: '2026-12-05T10:00', occasion: 'snacks', portion }]);
+  });
+
+  it('stores a Recipe as a new Meal with the Portions of its nested Recipes', async () => {
+    const flour: Food = { id: 'flour', name: 'Flour', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
+    const cheese: Food = { id: 'cheese', name: 'Cheese', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
+    const base: Recipe = { id: 'base', name: 'Base', servings: 1, ingredients: [{ kind: 'food', foodId: 'flour', amount: 200 }] };
+    const ingredients: Recipe['ingredients'] = [
+      { kind: 'recipe', recipeId: 'base', servings: 1 },
+      { kind: 'food', foodId: 'cheese', amount: 100 },
+    ];
+    const cheesePizza: Recipe = { id: 'cheese-pizza', name: 'Cheese Pizza', servings: 2, ingredients };
+    await saveFood(flour);
+    await saveFood(cheese);
+    await saveRecipe(base);
+    await saveRecipe(cheesePizza);
+
+    await logRecipeAsMeal('cheese-pizza', 1, '2026-12-06T19:00', 'dinner');
+
+    const day = await readEntriesOfDay('2026-12-06');
+    expect(day).toMatchObject([
+      {
+        kind: 'meal',
+        time: '2026-12-06T19:00',
+        occasion: 'dinner',
+        name: 'Cheese Pizza',
+        recipeId: 'cheese-pizza',
+        portions: [
+          { foodId: 'flour', amount: 100 },
+          { foodId: 'cheese', amount: 50 },
+        ],
+      },
+    ]);
   });
 });
 

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { logFood, type Occasion } from '../domain/diary';
+  import type { Occasion } from '../domain/diary';
   import type { Food } from '../domain/foods';
   import { amountOf, initialInput } from '../domain/units';
-  import { saveEntry } from '../storage/db';
+  import { logFoodEntry } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import EntryFields from './EntryFields.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
@@ -23,9 +23,7 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (amount === undefined) throw new Error('Saved a Food Entry without a valid amount');
-    const id = crypto.randomUUID();
-    const entry = logFood(id, food, amount, time, occasion);
-    await saveEntry(entry);
+    await logFoodEntry(food, amount, time, occasion);
     onDone();
   }
 </script>
