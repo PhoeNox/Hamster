@@ -2,7 +2,7 @@
   import { portionAmounts } from '../domain/amountList';
   import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
   import { knownValues, type EnteredValues, type NutrientValues } from '../domain/foods';
-  import { mealFromForm, mealKindOf, switchKind, type MealKind } from '../domain/mealForm';
+  import { mealContentOf, mealFromForm, switchContent, type MealContent } from '../domain/mealForm';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
@@ -24,13 +24,13 @@
     onDone: () => void;
   } = $props();
 
-  const kinds: MealKind[] = ['nutrients', 'foods'];
+  const contents: MealContent[] = ['nutrients', 'foods'];
 
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const session: EditorSession<Meal | MealDraft> = editorSession(() => meal, {
     draft: () => draft,
-    hiddenInput: () => (kind === 'foods' ? knownValues(entered) : portions.items),
+    hiddenInput: () => (content === 'foods' ? knownValues(entered) : portions.items),
     save: saveEntry,
     delete: deleteEntry,
     onDone: () => onDone(),
@@ -40,7 +40,7 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
-  let kind = $state(mealKindOf(initial));
+  let content = $state(mealContentOf(initial));
   let entered = $state<EnteredValues>({ ...initial.nutrients });
   let prefilled: NutrientValues = {};
   const portions = amountList(initial.portions ?? [], portionAmounts);
@@ -49,11 +49,11 @@
   let savedAsRecipe = $state(false);
   const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
-  const draft = $derived(mealFromForm(initial, { name, time, occasion, kind, entered, portions: portions.items }));
+  const draft = $derived(mealFromForm(initial, { name, time, occasion, content, entered, portions: portions.items }));
 
-  function showKind(next: MealKind) {
-    const input = { kind, entered, prefilled, portions: portions.items };
-    ({ kind, entered, prefilled } = switchKind(input, next, trackedNutrients));
+  function showContent(next: MealContent) {
+    const input = { content, entered, prefilled, portions: portions.items };
+    ({ content, entered, prefilled } = switchContent(input, next, trackedNutrients));
   }
 
   async function saveAsRecipe() {
@@ -81,24 +81,24 @@
 
     <OccasionSelect bind:occasion />
 
-    <div class="kinds" role="radiogroup" aria-label={t('mealEnteredAs')}>
-      {#each kinds as value (value)}
+    <div class="content-choice" role="radiogroup" aria-label={t('mealEnteredAs')}>
+      {#each contents as value (value)}
         <label>
-          <input type="radio" name="kind" {value} checked={kind === value} onchange={() => showKind(value)} />
+          <input type="radio" name="content" {value} checked={content === value} onchange={() => showContent(value)} />
           {t(value)}
         </label>
       {/each}
     </div>
 
-    <!-- Both kinds stay mounted to keep their input; disabling the hidden one exempts it from the form's validation. -->
-    <fieldset class="kind" hidden={kind !== 'nutrients'} disabled={kind !== 'nutrients'}>
+    <!-- Both contents stay mounted to keep their input; disabling the hidden one exempts it from the form's validation. -->
+    <fieldset class="content" hidden={content !== 'nutrients'} disabled={content !== 'nutrients'}>
       <fieldset class="card">
         <legend>{t('nutrients')}</legend>
         <NutrientFields bind:entered />
       </fieldset>
     </fieldset>
 
-    <fieldset class="kind" hidden={kind !== 'foods'} disabled={kind !== 'foods'}>
+    <fieldset class="content" hidden={content !== 'foods'} disabled={content !== 'foods'}>
       {#if draft?.portions?.length}
         {@const totals = entryTotals(draft, trackedNutrients)}
         <NutrientList title={t('nutrients')} {totals} />
@@ -122,7 +122,7 @@
     </fieldset>
 
     {#snippet actions()}
-      {#if kind === 'foods'}
+      {#if content === 'foods'}
         <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
       {/if}
       <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
@@ -138,7 +138,7 @@
     gap: var(--space-4);
   }
 
-  .kinds {
+  .content-choice {
     display: flex;
     gap: var(--space-1);
     padding: var(--space-1);
@@ -146,24 +146,24 @@
     background: var(--track);
   }
 
-  .kinds label {
+  .content-choice label {
     position: relative;
     flex: 1 1 0;
     justify-content: center;
     border-radius: var(--radius-s);
   }
 
-  .kinds label:has(:checked) {
+  .content-choice label:has(:checked) {
     background: var(--card);
     color: var(--accent);
     font-weight: 600;
   }
 
-  .kinds label:has(:focus-visible) {
+  .content-choice label:has(:focus-visible) {
     outline: 2px solid var(--accent);
   }
 
-  .kinds input {
+  .content-choice input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -172,14 +172,14 @@
     cursor: pointer;
   }
 
-  .kind {
+  .content {
     min-inline-size: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .kind:not([hidden]) {
+  .content:not([hidden]) {
     display: grid;
     gap: var(--space-4);
   }

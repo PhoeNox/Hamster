@@ -6,7 +6,7 @@ import { trackDirty } from './dirty.svelte';
 export type EditorSessionOptions<T, Saved> = {
   /** The editor's Draft rule: the edited item, or `undefined` while a field is invalid. */
   draft: () => T | undefined;
-  /** Input the Draft leaves out that still counts as a change, such as the kind a Meal editor hides. */
+  /** Input the Draft leaves out that still counts as a change, such as the content a Meal editor hides. */
   hiddenInput?: () => unknown;
   /** Stores the edited item; what it stored goes to `onDone`, a refusal keeps the editor open. */
   save: (draft: T) => Promise<Written<Saved, Refusal>>;

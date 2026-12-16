@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Meal, Portion } from './diary';
-import { mealFromForm, mealKindOf, switchKind, type MealForm, type MealKindInput } from './mealForm';
+import { mealContentOf, mealFromForm, switchContent, type MealForm, type MealContentInput } from './mealForm';
 import type { NutrientKey } from './nutrients';
 
 function portion(foodId: string, amount: number): Portion {
@@ -32,7 +32,7 @@ function canteenLunch(): Meal {
 
 function formOf(meal: Meal): MealForm {
   const { name, time, occasion } = meal;
-  return { name, time, occasion, kind: mealKindOf(meal), entered: { ...meal.nutrients }, portions: meal.portions ?? [] };
+  return { name, time, occasion, content: mealContentOf(meal), entered: { ...meal.nutrients }, portions: meal.portions ?? [] };
 }
 
 describe('mealFromForm', () => {
@@ -60,7 +60,7 @@ describe('mealFromForm', () => {
   });
 
   it('keeps only the Nutrients when shown, even while a hidden Portion has no valid amount', () => {
-    const form: MealForm = { ...formOf(breakfast()), kind: 'nutrients', entered: { energy: 400 }, portions: undefined };
+    const form: MealForm = { ...formOf(breakfast()), content: 'nutrients', entered: { energy: 400 }, portions: undefined };
 
     const edited = mealFromForm(breakfast(), form);
 
@@ -70,7 +70,7 @@ describe('mealFromForm', () => {
 
   it('keeps only the Portions when the Foods are shown', () => {
     const portions = [portion('bread', 80)];
-    const form: MealForm = { ...formOf(canteenLunch()), kind: 'foods', portions };
+    const form: MealForm = { ...formOf(canteenLunch()), content: 'foods', portions };
 
     const edited = mealFromForm(canteenLunch(), form);
 
@@ -85,54 +85,54 @@ describe('mealFromForm', () => {
   });
 });
 
-describe('switchKind', () => {
+describe('switchContent', () => {
   const tracked: NutrientKey[] = ['energy', 'protein', 'calcium'];
   const oats: Portion = { foodId: 'oats', name: 'Oats', baseUnit: 'g', amount: 55, per100: { energy: 372, protein: 13.5 } };
   const milk: Portion = { foodId: 'milk', name: 'Milk', baseUnit: 'ml', amount: 150, per100: { energy: 64 } };
-  const ofFoods: MealKindInput = { kind: 'foods', entered: {}, prefilled: {}, portions: [oats, milk] };
+  const ofFoods: MealContentInput = { content: 'foods', entered: {}, prefilled: {}, portions: [oats, milk] };
 
   it('fills the Nutrients with the rounded known subtotals of the Portions, one unknown in every Food left out', () => {
-    const switched = switchKind(ofFoods, 'nutrients', tracked);
+    const switched = switchContent(ofFoods, 'nutrients', tracked);
 
-    expect(switched).toMatchObject({ kind: 'nutrients', entered: { energy: 300.6, protein: 7.43 } });
+    expect(switched).toMatchObject({ content: 'nutrients', entered: { energy: 300.6, protein: 7.43 } });
     expect(switched.entered).not.toHaveProperty('calcium');
   });
 
   it('fills fields that were emptied', () => {
-    const emptied: MealKindInput = { ...ofFoods, entered: { energy: null } };
+    const emptied: MealContentInput = { ...ofFoods, entered: { energy: null } };
 
-    expect(switchKind(emptied, 'nutrients', tracked).entered).toEqual({ energy: 300.6, protein: 7.43 });
+    expect(switchContent(emptied, 'nutrients', tracked).entered).toEqual({ energy: 300.6, protein: 7.43 });
   });
 
   it('never overwrites or completes entered values, 0 included', () => {
-    const withValue: MealKindInput = { ...ofFoods, entered: { protein: 0 } };
+    const withValue: MealContentInput = { ...ofFoods, entered: { protein: 0 } };
 
-    expect(switchKind(withValue, 'nutrients', tracked).entered).toEqual({ protein: 0 });
+    expect(switchContent(withValue, 'nutrients', tracked).entered).toEqual({ protein: 0 });
   });
 
   it('fills visible fields despite a value of an untracked Nutrient, which it keeps on both switches', () => {
-    const withUntracked: MealKindInput = { ...ofFoods, entered: { iron: 5, energy: null } };
+    const withUntracked: MealContentInput = { ...ofFoods, entered: { iron: 5, energy: null } };
 
-    const filled = { ...withUntracked, ...switchKind(withUntracked, 'nutrients', tracked) };
+    const filled = { ...withUntracked, ...switchContent(withUntracked, 'nutrients', tracked) };
     expect(filled.entered).toEqual({ iron: 5, energy: 300.6, protein: 7.43 });
 
-    expect(switchKind(filled, 'foods', tracked).entered).toEqual({ iron: 5 });
+    expect(switchContent(filled, 'foods', tracked).entered).toEqual({ iron: 5 });
   });
 
   it.each([
     { name: 'without any Portion', portions: [] },
     { name: 'while a Portion has no valid amount', portions: undefined },
   ])('fills in nothing $name', ({ portions }) => {
-    expect(switchKind({ ...ofFoods, portions }, 'nutrients', tracked).entered).toEqual({});
+    expect(switchContent({ ...ofFoods, portions }, 'nutrients', tracked).entered).toEqual({});
   });
 
   it('empties an unchanged prefill on switching back, so that the next switch takes the Foods as they are then', () => {
-    const filled = { ...ofFoods, ...switchKind(ofFoods, 'nutrients', tracked) };
+    const filled = { ...ofFoods, ...switchContent(ofFoods, 'nutrients', tracked) };
 
-    const back = { ...filled, ...switchKind(filled, 'foods', tracked) };
+    const back = { ...filled, ...switchContent(filled, 'foods', tracked) };
     expect(back).toEqual(ofFoods);
 
-    const again = switchKind({ ...back, portions: [milk] }, 'nutrients', tracked);
+    const again = switchContent({ ...back, portions: [milk] }, 'nutrients', tracked);
     expect(again.entered).toEqual({ energy: 96 });
   });
 
@@ -141,23 +141,23 @@ describe('switchKind', () => {
     { name: 'an emptied field', change: { protein: null }, kept: { energy: 300.6, protein: null } },
     { name: 'an added value', change: { calcium: 120 }, kept: { energy: 300.6, protein: 7.43, calcium: 120 } },
   ])('keeps every field of a prefill with $name through later switches', ({ change, kept }) => {
-    const filled = { ...ofFoods, ...switchKind(ofFoods, 'nutrients', tracked) };
-    const changed: MealKindInput = { ...filled, entered: { ...filled.entered, ...change } };
+    const filled = { ...ofFoods, ...switchContent(ofFoods, 'nutrients', tracked) };
+    const changed: MealContentInput = { ...filled, entered: { ...filled.entered, ...change } };
 
-    const back = { ...changed, ...switchKind(changed, 'foods', tracked) };
+    const back = { ...changed, ...switchContent(changed, 'foods', tracked) };
     expect(back.entered).toEqual(kept);
 
-    const again = switchKind(back, 'nutrients', tracked);
+    const again = switchContent(back, 'nutrients', tracked);
     expect(again.entered).toEqual(kept);
   });
 
   it('keeps values that were once changed, even when they match the former prefill again', () => {
-    const filled = { ...ofFoods, ...switchKind(ofFoods, 'nutrients', tracked) };
-    const changed: MealKindInput = { ...filled, entered: { ...filled.entered, energy: 400 } };
-    const back = { ...changed, ...switchKind(changed, 'foods', tracked) };
-    const again = { ...back, ...switchKind(back, 'nutrients', tracked) };
-    const restored: MealKindInput = { ...again, entered: filled.entered };
+    const filled = { ...ofFoods, ...switchContent(ofFoods, 'nutrients', tracked) };
+    const changed: MealContentInput = { ...filled, entered: { ...filled.entered, energy: 400 } };
+    const back = { ...changed, ...switchContent(changed, 'foods', tracked) };
+    const again = { ...back, ...switchContent(back, 'nutrients', tracked) };
+    const restored: MealContentInput = { ...again, entered: filled.entered };
 
-    expect(switchKind(restored, 'foods', tracked).entered).toEqual(filled.entered);
+    expect(switchContent(restored, 'foods', tracked).entered).toEqual(filled.entered);
   });
 });
