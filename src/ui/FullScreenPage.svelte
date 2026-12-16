@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, type Snippet } from 'svelte';
   import { t } from '../i18n/i18n.svelte';
-  import BottomSheet from './BottomSheet.svelte';
+  import ConfirmSheet from './ConfirmSheet.svelte';
   import DeleteAction from './DeleteAction.svelte';
   import type { EditorSession } from './editorSession.svelte';
   import Icon from './Icon.svelte';
@@ -23,8 +23,6 @@
     children: Snippet;
     actions?: Snippet;
   } = $props();
-
-  let discardSheet = $state<BottomSheet>();
 
   const page = pageStack().openPage(() => onCancel());
   onDestroy(page.close);
@@ -59,12 +57,12 @@
   {/if}
 
   {#if page.askingToDiscard}
-    <BottomSheet bind:this={discardSheet} title={t('discardChanges')} onClose={page.keepEditing}>
-      <div class="discard-choices">
-        <button type="button" class="destructive" onclick={page.discard}>{t('discard')}</button>
-        <button type="button" onclick={() => discardSheet?.close()}>{t('keepEditing')}</button>
-      </div>
-    </BottomSheet>
+    <ConfirmSheet
+      title={t('discardChanges')}
+      confirmLabel={t('discard')}
+      onConfirm={page.discard}
+      onKeepEditing={page.keepEditing}
+    />
   {/if}
 </div>
 
@@ -95,10 +93,5 @@
     margin-top: var(--space-6);
     padding-top: var(--space-6);
     border-top: 1px solid var(--line);
-  }
-
-  .discard-choices {
-    display: grid;
-    gap: var(--space-2);
   }
 </style>
