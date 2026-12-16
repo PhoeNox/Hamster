@@ -113,6 +113,9 @@ const en = {
   discardChanges: 'Discard changes?',
   discard: 'Discard',
   keepEditing: 'Keep editing',
+  saveWithoutNutrients: 'Save without the Nutrients?',
+  saveWithoutFoods: 'Save without the Foods?',
+  saveAnyway: 'Save anyway',
 } as const;
 
 type MessageKey = keyof typeof en;
@@ -230,6 +233,9 @@ const de = {
   discardChanges: 'Änderungen verwerfen?',
   discard: 'Verwerfen',
   keepEditing: 'Weiter bearbeiten',
+  saveWithoutNutrients: 'Ohne die Nährwerte speichern?',
+  saveWithoutFoods: 'Ohne die Lebensmittel speichern?',
+  saveAnyway: 'Trotzdem speichern',
 } as const satisfies Record<MessageKey, string>;
 
 type CountedText = `${string}{count}${string}`;

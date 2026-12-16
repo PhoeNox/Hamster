@@ -2,11 +2,12 @@
   import { portionAmounts } from '../domain/amountList';
   import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
   import { knownValues, type EnteredValues, type NutrientValues } from '../domain/foods';
-  import { mealContentOf, mealFromForm, switchContent, type MealContent } from '../domain/mealForm';
+  import { losesAllInput, mealContentOf, mealFromForm, switchContent, type MealContent } from '../domain/mealForm';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
   import { amountList } from './amountList.svelte';
+  import ConfirmSheet from './ConfirmSheet.svelte';
   import NutrientFields from './NutrientFields.svelte';
   import NutrientList from './NutrientList.svelte';
   import { editorSession, type EditorSession } from './editorSession.svelte';
@@ -47,6 +48,7 @@
 
   let form = $state<HTMLFormElement>();
   let savedAsRecipe = $state(false);
+  let askingToSave = $state(false);
   const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
   const draft = $derived(mealFromForm(initial, { name, time, occasion, content, entered, portions: portions.items }));
@@ -54,6 +56,15 @@
   function showContent(next: MealContent) {
     const input = { content, entered, prefilled, portions: portions.items };
     ({ content, entered, prefilled } = switchContent(input, next, trackedNutrients));
+  }
+
+  function save(event: SubmitEvent) {
+    if (losesAllInput({ content, entered, portions: portions.items }, trackedNutrients)) {
+      event.preventDefault();
+      askingToSave = true;
+      return;
+    }
+    return session.save(event);
   }
 
   async function saveAsRecipe() {
@@ -67,7 +78,7 @@
   }
 </script>
 
-<form bind:this={form} onsubmit={session.save}>
+<form bind:this={form} onsubmit={save}>
   <FullScreenPage title={session.saved ? t('editMeal') : t('newMeal')} {onCancel} {session} deleteLabel={t('deleteEntry')}>
     <label>
       {t('name')}
@@ -128,6 +139,15 @@
       <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
     {/snippet}
   </FullScreenPage>
+
+  {#if askingToSave}
+    <ConfirmSheet
+      title={t(content === 'foods' ? 'saveWithoutNutrients' : 'saveWithoutFoods')}
+      confirmLabel={t('saveAnyway')}
+      onConfirm={session.save}
+      onKeepEditing={() => (askingToSave = false)}
+    />
+  {/if}
 </form>
 
 <style>

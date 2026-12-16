@@ -73,6 +73,22 @@ test('logging a Meal with entered Nutrients', async ({ page }) => {
   const row = page.getByRole('region', { name: 'Lunch' }).getByRole('button', { name: /Canteen lunch/ });
   await expect(row).toHaveText(/Canteen lunch\s+Meal\s+650\s+kcal/);
 
+  // Saving the empty Foods asks before the entered Nutrients are lost.
+  await row.click();
+  await page.getByRole('radio', { name: 'Foods' }).check();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const question = page.getByRole('dialog', { name: 'Save without the Nutrients?' });
+  await question.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(question).toBeHidden();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await question.getByRole('button', { name: 'Save anyway' }).click();
+  await expect(row).toHaveText(/Canteen lunch\s+Meal, 0 Foods/);
+
+  await row.click();
+  await page.getByRole('radio', { name: 'Nutrients' }).check();
+  await page.getByRole('spinbutton', { name: 'Energy' }).fill('650');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+
   // Switching the saved Meal is an unsaved change, and so is a Food left in the hidden list.
   await row.click();
   await expect(page.getByRole('radio', { name: 'Nutrients' })).toBeChecked();

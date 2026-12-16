@@ -40,6 +40,20 @@ export function mealFromForm(meal: Meal | MealDraft, form: MealForm): Meal | Mea
 }
 
 /**
+ * Whether saving would keep nothing the user sees: the content shown is empty, while the hidden one, which is dropped, has input.
+ * Nutrients shown are empty without a value of a Tracked Nutrient; hidden ones are input with any value.
+ */
+export function losesAllInput(
+  { content, entered, portions }: Pick<MealForm, 'content' | 'entered' | 'portions'>,
+  tracked: NutrientKey[],
+): boolean {
+  const hasFoods = portions?.length !== 0;
+  if (content === 'nutrients') return hasFoods && !hasValue(entered, tracked);
+  const hasNutrients = Object.keys(knownValues(entered)).length > 0;
+  return hasNutrients && !hasFoods;
+}
+
+/**
  * Shows the other content. While no Tracked Nutrient has a value, they start with the totals of the Portions;
  * a prefill the user left unchanged is no input, so switching back empties it again.
  * Values of untracked Nutrients, which the editor does not show, are kept and do not count.

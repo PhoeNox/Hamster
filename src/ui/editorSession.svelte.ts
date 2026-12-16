@@ -27,7 +27,7 @@ export type EditorSession<T = unknown> = {
   readonly dirty: boolean;
   /** Why the store kept the last save out, until a later one is stored. */
   readonly refusal: Refusal | undefined;
-  save(event: SubmitEvent): Promise<void>;
+  save(event: Event): Promise<void>;
   /** Stores the Draft some other way, such as a Meal as a Recipe, and leaves the editor open. */
   saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>>;
   /** Deletes the saved item; resolves to the Recipes that still use it and kept it, otherwise the editor is done. */

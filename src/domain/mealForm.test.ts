@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Meal, Portion } from './diary';
-import { mealContentOf, mealFromForm, switchContent, type MealForm, type MealContentInput } from './mealForm';
+import { losesAllInput, mealContentOf, mealFromForm, switchContent, type MealForm, type MealContentInput } from './mealForm';
 import type { NutrientKey } from './nutrients';
 
 function portion(foodId: string, amount: number): Portion {
@@ -82,6 +82,25 @@ describe('mealFromForm', () => {
     const form: MealForm = { ...formOf(breakfast()), portions: undefined };
 
     expect(mealFromForm(breakfast(), form)).toBeUndefined();
+  });
+});
+
+describe('losesAllInput', () => {
+  const bread = portion('bread', 80);
+
+  it.each([
+    { name: 'no Foods shown, Nutrients hidden', content: 'foods', entered: { energy: 650 }, portions: [], loses: true },
+    { name: 'no Nutrients shown, Foods hidden', content: 'nutrients', entered: { energy: null }, portions: [bread], loses: true },
+    { name: 'no Nutrients shown, a Food without a valid amount hidden', content: 'nutrients', entered: {}, portions: undefined, loses: true },
+    { name: 'only an untracked Nutrient behind the empty fields, Foods hidden', content: 'nutrients', entered: { iron: 5 }, portions: [bread], loses: true },
+    { name: 'no Foods shown, only an untracked Nutrient hidden', content: 'foods', entered: { iron: 5 }, portions: [], loses: true },
+    { name: 'both empty', content: 'foods', entered: { energy: null }, portions: [], loses: false },
+    { name: 'Foods shown, Nutrients hidden', content: 'foods', entered: { energy: 650 }, portions: [bread], loses: false },
+    { name: 'Nutrients shown, 0 included, Foods hidden', content: 'nutrients', entered: { energy: 0 }, portions: [bread], loses: false },
+  ] as const)('is $loses with $name', ({ content, entered, portions, loses }) => {
+    const form: MealForm = { ...formOf(breakfast()), content, entered, portions: portions && [...portions] };
+
+    expect(losesAllInput(form, ['energy'])).toBe(loses);
   });
 });
 
