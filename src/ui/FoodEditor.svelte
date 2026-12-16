@@ -1,13 +1,12 @@
 <script lang="ts">
   import type { BaseUnit, Food, FoodDraft, Serving } from '../domain/foods';
   import { foodForm, foodFromForm, per100Amount, switchReference } from '../domain/foodForm';
-  import { nutrientCatalog } from '../domain/nutrients';
   import { deleteFood, saveFood } from '../storage/db';
-  import { formatNumber, nutrientName, t } from '../i18n/i18n.svelte';
+  import { formatNumber, t } from '../i18n/i18n.svelte';
   import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
   import Icon from './Icon.svelte';
-  import { currentSettings } from './settings.svelte';
+  import NutrientFields from './NutrientFields.svelte';
 
   let {
     food,
@@ -21,8 +20,6 @@
     onDone: (saved: Food) => void;
     onDeleted: () => void;
   } = $props();
-
-  const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const baseUnits: BaseUnit[] = ['g', 'ml'];
 
@@ -91,7 +88,7 @@
       <button type="button" onclick={addServing}>{t('addServing')}</button>
     </fieldset>
 
-    <fieldset class="card values">
+    <fieldset class="card">
       <legend>{t('nutrients')}</legend>
       <label>
         {t('valuesPer')}
@@ -102,19 +99,7 @@
           {/each}
         </select>
       </label>
-      {#each trackedNutrients as key (key)}
-        <label>
-          {nutrientName(key)} ({nutrientCatalog[key].unit})
-          <input
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="any"
-            bind:value={form.entered[key]}
-            placeholder={t('unknownValue')}
-          />
-        </label>
-      {/each}
+      <NutrientFields bind:entered={form.entered} />
     </fieldset>
 
     <label>
@@ -134,19 +119,6 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
-  }
-
-  label input[type='number'] {
-    width: 7rem;
-  }
-
-  .values label:has(input:placeholder-shown) {
-    color: var(--warning);
-  }
-
-  .values input:placeholder-shown {
-    border-color: var(--warning);
-    border-style: dashed;
   }
 
   .serving {
