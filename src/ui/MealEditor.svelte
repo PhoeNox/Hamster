@@ -1,6 +1,6 @@
 <script lang="ts">
   import { portionAmounts } from '../domain/amountList';
-  import { portionTotals, type Meal, type MealDraft } from '../domain/diary';
+  import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
   import { mealFromForm } from '../domain/mealForm';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
@@ -66,7 +66,7 @@
     <OccasionSelect bind:occasion />
 
     {#if draft && draft.portions.length > 0}
-      {@const totals = portionTotals(draft.portions, trackedNutrients)}
+      {@const totals = entryTotals(draft, trackedNutrients)}
       <NutrientList title={t('nutrients')} {totals} />
     {/if}
 

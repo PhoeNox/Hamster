@@ -136,6 +136,13 @@ describe('energyOf', () => {
 
     expect(energyOf([meal, entry])).toEqual({ nutrient: 'energy', state: 'incomplete', value: 101, missing: 1 });
   });
+
+  it('stays unknown when a Meal without Portions joins an Entry without a value', () => {
+    const emptyMeal = logMeal([]);
+    const entry = logEntry(50, {});
+
+    expect(energyOf([emptyMeal, entry])).toEqual({ nutrient: 'energy', state: 'unknown' });
+  });
 });
 
 describe('byOccasion', () => {

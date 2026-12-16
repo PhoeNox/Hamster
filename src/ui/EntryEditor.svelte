@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { portionTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
+  import { entryTotals, type FoodEntry, type FoodEntryDraft } from '../domain/diary';
   import { foodEntryFromForm } from '../domain/foodEntryForm';
   import { foodUnits, inBaseUnit } from '../domain/units';
   import { deleteEntry, saveEntry } from '../storage/db';
@@ -30,7 +30,7 @@
   let occasion = $state(initial.occasion);
 
   const edited = $derived(foodEntryFromForm(initial, { input, time, occasion }));
-  const totals = $derived(edited && portionTotals([edited.portion], trackedNutrients));
+  const totals = $derived(edited && entryTotals(edited, trackedNutrients));
   const servings = $derived(catalog.servingsOf(initial.portion.foodId));
   const units = $derived(foodUnits(initial.portion.baseUnit, servings));
 </script>

@@ -102,13 +102,19 @@ export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Tota
   return sum(values, tracked);
 }
 
-export function portionsOf(entry: Entry): Portion[] {
+export function portionsOf(entry: EntryDraft): Portion[] {
   return entry.kind === 'food' ? [entry.portion] : entry.portions;
 }
 
+export function entryTotals(entry: EntryDraft, tracked: NutrientKey[]): Totals {
+  const portions = portionsOf(entry);
+  return portionTotals(portions, tracked);
+}
+
 export function energyOf(entries: Entry[]): NutrientTotal {
-  const portions = entries.flatMap(portionsOf);
-  const [energy] = portionTotals(portions, ['energy']);
+  // A Meal without Portions would otherwise turn an unknown energy into an incomplete 0.
+  const withPortions = entries.filter((entry) => portionsOf(entry).length > 0);
+  const [energy] = dayTotals(withPortions, ['energy']);
   return energy;
 }
 
@@ -120,11 +126,8 @@ export function byOccasion(entries: Entry[]): { occasion: Occasion; entries: Ent
 }
 
 export function dayTotals(entries: Entry[], tracked: NutrientKey[]): Totals {
-  const entryTotals = entries.map((entry) => {
-    const portions = portionsOf(entry);
-    return portionTotals(portions, tracked);
-  });
-  return combine(entryTotals, tracked);
+  const ofEntries = entries.map((entry) => entryTotals(entry, tracked));
+  return combine(ofEntries, tracked);
 }
 
 export function foodIdsOf(entry: Entry): string[] {
