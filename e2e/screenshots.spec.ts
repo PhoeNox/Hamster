@@ -87,6 +87,17 @@ test('logging a Meal with entered Nutrients', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
 });
 
+test('switching a Meal of Foods to Nutrients', async ({ page }) => {
+  await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  await page.getByRole('radio', { name: 'Nutrients' }).check();
+  await expect(page.getByRole('spinbutton', { name: 'Energy' })).toHaveValue('348.63');
+
+  // An unchanged prefill is no unsaved change once the Foods are shown again.
+  await page.getByRole('radio', { name: 'Foods' }).check();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit Meal' })).toBeHidden();
+});
+
 test('food entry editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Wholegrain bread' }).click();
   await expect(page.getByRole('heading', { name: 'Wholegrain bread' })).toBeVisible();

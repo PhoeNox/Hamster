@@ -1,8 +1,8 @@
 <script lang="ts">
   import { portionAmounts } from '../domain/amountList';
   import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
-  import { knownValues, type EnteredValues } from '../domain/foods';
-  import { mealFromForm, mealKindOf, type MealKind } from '../domain/mealForm';
+  import { knownValues, type EnteredValues, type NutrientValues } from '../domain/foods';
+  import { mealFromForm, mealKindOf, switchKind, type MealKind } from '../domain/mealForm';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
@@ -42,6 +42,7 @@
   let occasion = $state(initial.occasion);
   let kind = $state(mealKindOf(initial));
   let entered = $state<EnteredValues>({ ...initial.nutrients });
+  let prefilled: NutrientValues = {};
   const portions = amountList(initial.portions ?? [], portionAmounts);
 
   let form = $state<HTMLFormElement>();
@@ -49,6 +50,11 @@
   const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
   const draft = $derived(mealFromForm(initial, { name, time, occasion, kind, entered, portions: portions.items }));
+
+  function showKind(next: MealKind) {
+    const input = { kind, entered, prefilled, portions: portions.items };
+    ({ kind, entered, prefilled } = switchKind(input, next, trackedNutrients));
+  }
 
   async function saveAsRecipe() {
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
@@ -78,7 +84,7 @@
     <div class="kinds" role="radiogroup" aria-label={t('mealEnteredAs')}>
       {#each kinds as value (value)}
         <label>
-          <input type="radio" name="kind" {value} bind:group={kind} />
+          <input type="radio" name="kind" {value} checked={kind === value} onchange={() => showKind(value)} />
           {t(value)}
         </label>
       {/each}
