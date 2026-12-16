@@ -70,7 +70,8 @@ A Food as it was when logged, with the amount eaten; part of an Entry.
 _Avoid_: Snapshot, frozen food
 
 **Meal**:
-An Entry holding the Portions actually eaten; created from a Recipe by resolving its Ingredients to Foods scaled to the eaten amount, or put together directly, and changeable without touching any Recipe.
+A named Entry holding either the Portions actually eaten or, without any Portions, the Nutrients of everything eaten as entered by the user; never both.
+Portions come from a Recipe, by resolving its Ingredients to Foods scaled to the eaten amount, or are put together directly; they are changeable without touching any Recipe.
 _Avoid_: Recipe instance, dish
 
 **Daily Target**:
