@@ -6,6 +6,8 @@ import { trackDirty } from './dirty.svelte';
 export type EditorSessionOptions<T, Saved> = {
   /** The editor's Draft rule: the edited item, or `undefined` while a field is invalid. */
   draft: () => T | undefined;
+  /** Input the Draft leaves out that still counts as a change, such as the kind a Meal editor hides. */
+  hiddenInput?: () => unknown;
   /** Stores the edited item; what it stored goes to `onDone`, a refusal keeps the editor open. */
   save: (draft: T) => Promise<Written<Saved, Refusal>>;
   /** Deletes the saved item, unless Recipes still use it. */
@@ -21,7 +23,7 @@ export type EditorSession<T = unknown> = {
   readonly initial: T;
   /** Whether the editor opened a saved item rather than a Draft; only a saved item can be deleted. */
   readonly saved: boolean;
-  /** Whether the Draft differs from the one the editor opened with. */
+  /** Whether the Draft or the hidden input differs from what the editor opened with. */
   readonly dirty: boolean;
   /** Why the store kept the last save out, until a later one is stored. */
   readonly refusal: Refusal | undefined;
@@ -44,7 +46,7 @@ export function editorSession<T extends object, Saved = void>(
   const id = 'id' in initial && typeof initial.id === 'string' ? initial.id : undefined;
   // The editor declares its fields after the session, from `initial`, so the Draft rule cannot run yet;
   // FullScreenPage reads `dirty` on mount, before any field changed.
-  const changes = trackDirty(options.draft);
+  const changes = trackDirty(() => [options.draft(), options.hiddenInput?.()]);
   let refusal = $state.raw<Refusal>();
 
   async function saveWith<V, R extends Refusal>(store: (draft: T) => Promise<Written<V, R>>): Promise<Written<V, R>> {

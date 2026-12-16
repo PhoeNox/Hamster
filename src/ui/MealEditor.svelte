@@ -1,11 +1,13 @@
 <script lang="ts">
   import { portionAmounts } from '../domain/amountList';
   import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
-  import { mealFromForm } from '../domain/mealForm';
+  import { knownValues, type EnteredValues } from '../domain/foods';
+  import { mealFromForm, mealKindOf, type MealKind } from '../domain/mealForm';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
   import { amountList } from './amountList.svelte';
+  import NutrientFields from './NutrientFields.svelte';
   import NutrientList from './NutrientList.svelte';
   import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
@@ -22,10 +24,13 @@
     onDone: () => void;
   } = $props();
 
+  const kinds: MealKind[] = ['nutrients', 'foods'];
+
   const trackedNutrients = $derived(currentSettings().trackedNutrients);
 
   const session: EditorSession<Meal | MealDraft> = editorSession(() => meal, {
     draft: () => draft,
+    hiddenInput: () => (kind === 'foods' ? knownValues(entered) : portions.items),
     save: saveEntry,
     delete: deleteEntry,
     onDone: () => onDone(),
@@ -35,18 +40,23 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
-  const portions = amountList(initial.portions, portionAmounts);
+  let kind = $state(mealKindOf(initial));
+  let entered = $state<EnteredValues>({ ...initial.nutrients });
+  const portions = amountList(initial.portions ?? [], portionAmounts);
 
   let form = $state<HTMLFormElement>();
   let savedAsRecipe = $state(false);
   const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
-  const draft = $derived(mealFromForm(initial, { name, time, occasion, portions: portions.items }));
+  const draft = $derived(mealFromForm(initial, { name, time, occasion, kind, entered, portions: portions.items }));
 
   async function saveAsRecipe() {
     if (!form) throw new Error('Save as Recipe ran before the Meal form was mounted');
     if (!form.reportValidity()) return;
-    const written = await session.saveWith(saveMealAsRecipe);
+    const written = await session.saveWith((edited) => {
+      if (!edited.portions) throw new Error('Saved a Meal without Portions as a Recipe');
+      return saveMealAsRecipe(edited);
+    });
     savedAsRecipe = written.ok;
   }
 </script>
@@ -65,29 +75,50 @@
 
     <OccasionSelect bind:occasion />
 
-    {#if draft && draft.portions.length > 0}
-      {@const totals = entryTotals(draft, trackedNutrients)}
-      <NutrientList title={t('nutrients')} {totals} />
-    {/if}
+    <div class="kinds" role="radiogroup" aria-label={t('mealEnteredAs')}>
+      {#each kinds as value (value)}
+        <label>
+          <input type="radio" name="kind" {value} bind:group={kind} />
+          {t(value)}
+        </label>
+      {/each}
+    </div>
 
-    <AmountList list={portions} legend={t('foods')} addLabel={t('addFood')} removeLabel={t('removePortion')} />
+    <!-- Both kinds stay mounted to keep their input; disabling the hidden one exempts it from the form's validation. -->
+    <fieldset class="kind" hidden={kind !== 'nutrients'} disabled={kind !== 'nutrients'}>
+      <fieldset class="card">
+        <legend>{t('nutrients')}</legend>
+        <NutrientFields bind:entered />
+      </fieldset>
+    </fieldset>
 
-    {#if savedAsRecipe}
-      <p role="status">{t('savedAsRecipe')}</p>
-    {/if}
-    {#if deletedFoods.length > 0}
-      <div role="alert">
-        <p>{t('deletedFoodsBlockRecipe')}</p>
-        <ul>
-          {#each deletedFoods as name, index (index)}
-            <li>{name}</li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
+    <fieldset class="kind" hidden={kind !== 'foods'} disabled={kind !== 'foods'}>
+      {#if draft?.portions?.length}
+        {@const totals = entryTotals(draft, trackedNutrients)}
+        <NutrientList title={t('nutrients')} {totals} />
+      {/if}
+
+      <AmountList list={portions} legend={t('foods')} addLabel={t('addFood')} removeLabel={t('removePortion')} />
+
+      {#if savedAsRecipe}
+        <p role="status">{t('savedAsRecipe')}</p>
+      {/if}
+      {#if deletedFoods.length > 0}
+        <div role="alert">
+          <p>{t('deletedFoodsBlockRecipe')}</p>
+          <ul>
+            {#each deletedFoods as name, index (index)}
+              <li>{name}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+    </fieldset>
 
     {#snippet actions()}
-      <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+      {#if kind === 'foods'}
+        <button type="button" disabled={!draft} onclick={saveAsRecipe}>{t('saveAsRecipe')}</button>
+      {/if}
       <button type="submit" class="primary" disabled={!draft}>{t('save')}</button>
     {/snippet}
   </FullScreenPage>
@@ -98,6 +129,52 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--space-4);
+  }
+
+  .kinds {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-m);
+    background: var(--track);
+  }
+
+  .kinds label {
+    position: relative;
+    flex: 1 1 0;
+    justify-content: center;
+    border-radius: var(--radius-s);
+  }
+
+  .kinds label:has(:checked) {
+    background: var(--card);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .kinds label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+  }
+
+  .kinds input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .kind {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .kind:not([hidden]) {
+    display: grid;
     gap: var(--space-4);
   }
 

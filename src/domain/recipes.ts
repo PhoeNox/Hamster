@@ -1,5 +1,5 @@
 import { ingredientFood, ingredientRecipe, type Catalog } from './catalog';
-import { portionOf, portionTotals, type Meal, type MealDraft, type Occasion, type Portion } from './diary';
+import { portionOf, portionTotals, type MealOfFoods, type MealOfFoodsDraft, type Occasion, type Portion } from './diary';
 import type { NutrientKey, Totals } from './nutrients';
 
 export type Ingredient =
@@ -65,17 +65,17 @@ export function logRecipe(
   catalog: Catalog,
   time: string,
   occasion: Occasion,
-): Meal {
+): MealOfFoods {
   const portions = resolve(recipe, servingsEaten, catalog);
   return { id, kind: 'meal', time, occasion, name: recipe.name, recipeId: recipe.id, portions };
 }
 
-export function recipeFromMeal(id: string, meal: MealDraft): Recipe {
+export function recipeFromMeal(id: string, meal: MealOfFoodsDraft): Recipe {
   const ingredients = meal.portions.map((portion): Ingredient => ({ kind: 'food', foodId: portion.foodId, amount: portion.amount }));
   return { id, name: meal.name, servings: 1, ingredients };
 }
 
-export function deletedFoodsOf(meal: MealDraft, catalog: Catalog): string[] {
+export function deletedFoodsOf(meal: MealOfFoodsDraft, catalog: Catalog): string[] {
   const deleted = meal.portions.filter((portion) => !catalog.food(portion.foodId));
   return deleted.map((portion) => portion.name);
 }

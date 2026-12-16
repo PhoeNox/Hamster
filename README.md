@@ -18,6 +18,7 @@
 ## Features
 
 - **Diary by day**: log Foods, Recipes or freely assembled Meals and page through past days.
+- **Meals without Foods**: name a Meal and directly enter the Nutrients of everything eaten.
 - **Daily Targets**: set a minimum, a maximum or both per Nutrient and see at a glance what is below, within or above target.
 - **Recipes**: combine Foods and other Recipes, state the yielded Servings and get Nutrients per Serving.
 - **Open Food Facts**: search products or scan a barcode with the camera; imported Foods stay editable copies.

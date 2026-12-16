@@ -12,6 +12,14 @@ const breakfast: Entry = {
   occasion: 'snacks',
   portion: { foodId: 'bread', name: 'Bread', baseUnit: 'g', amount: 80, per100: { energy: 250 } },
 };
+const canteenLunch: Entry = {
+  id: 'canteen',
+  kind: 'meal',
+  time: '2026-12-03T12:30',
+  occasion: 'lunch',
+  name: 'Canteen',
+  nutrients: { energy: 650, protein: 30 },
+};
 const germanSettings = { trackedNutrients: ['energy' as const], language: 'de' as const };
 
 type Backup = { version: number; tables: Record<string, unknown> };
@@ -26,6 +34,7 @@ describe('backup', () => {
   it('restores exactly the exported data, replacing what was added since', async () => {
     await saveFood(bread);
     await saveEntry(breakfast);
+    await saveEntry(canteenLunch);
     await saveSettings(germanSettings);
     const backup = await exportAll();
 
@@ -41,7 +50,7 @@ describe('backup', () => {
     const entries = await readEntriesOfDay('2026-12-03');
     const settings = await readSettings(['en']);
     expect(foods).toEqual([bread]);
-    expect(entries).toEqual([breakfast]);
+    expect(entries).toEqual([breakfast, canteenLunch]);
     expect(settings).toEqual(germanSettings);
   });
 

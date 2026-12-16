@@ -87,7 +87,11 @@
                           {formatNumber(entry.portion.amount)} {entry.portion.baseUnit}
                         {:else}
                           <Icon name="layers" size={14} />
-                          {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
+                          {#if entry.portions}
+                            {tCount('mealFoodCountOne', 'mealFoodCount', entry.portions.length)}
+                          {:else}
+                            {t('meal')}
+                          {/if}
                         {/if}
                       </span>
                     </span>

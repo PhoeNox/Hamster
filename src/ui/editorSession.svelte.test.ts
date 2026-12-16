@@ -70,6 +70,15 @@ describe('editorSession', () => {
     expect(session.dirty).toBe(false);
   });
 
+  it('counts input the Draft leaves out as a change', () => {
+    let hidden = $state('');
+    const { session } = open({ id: 'a', name: 'Oats' }, { hiddenInput: () => hidden });
+    expect(session.dirty).toBe(false);
+
+    hidden = 'typed';
+    expect(session.dirty).toBe(true);
+  });
+
   it('saves the Draft and is done with what the store saved', async () => {
     const { session, save, onDone, rename } = open({ name: 'Oats' });
     rename('Rolled oats');

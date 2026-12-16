@@ -125,6 +125,17 @@ describe('dayTotals', () => {
 
     expect(totals).toEqual([{ nutrient: 'energy', state: 'incomplete', value: 250, missing: 2 }]);
   });
+
+  it('takes the entered Nutrients of a Meal as they are and counts a missing one', () => {
+    const entries = [logEntry(200, { energy: 50, protein: 3 }), logEnteredMeal({ energy: 650 })];
+
+    const totals = dayTotals(entries, ['energy', 'protein']);
+
+    expect(totals).toEqual([
+      { nutrient: 'energy', state: 'complete', value: 750 },
+      { nutrient: 'protein', state: 'incomplete', value: 6, missing: 1 },
+    ]);
+  });
 });
 
 describe('energyOf', () => {
@@ -142,6 +153,14 @@ describe('energyOf', () => {
     const entry = logEntry(50, {});
 
     expect(energyOf([emptyMeal, entry])).toEqual({ nutrient: 'energy', state: 'unknown' });
+  });
+
+  it('counts a Meal with entered Nutrients, also one without an energy value', () => {
+    const entered = logEnteredMeal({ energy: 650 });
+    const withoutEnergy = logEnteredMeal({ protein: 20 });
+
+    expect(energyOf([entered])).toEqual({ nutrient: 'energy', state: 'complete', value: 650 });
+    expect(energyOf([entered, withoutEnergy])).toEqual({ nutrient: 'energy', state: 'incomplete', value: 650, missing: 1 });
   });
 });
 
@@ -203,6 +222,15 @@ describe('backfill', () => {
 
     expect(filled).toEqual({ ...meal, portions: [portion(100, { energy: 250, protein: 8 }), portion(50, {}, 'other')] });
   });
+
+  it('leaves a Meal with entered Nutrients unchanged', () => {
+    const meal = logEnteredMeal({ energy: 650 });
+    const food: Food = { id: 'food', name: 'Food', baseUnit: 'g', per100: { protein: 8 }, servings: [], source: 'custom' };
+
+    const filled = backfill(meal, food);
+
+    expect(filled).toEqual(meal);
+  });
 });
 
 describe('foodIdsOf', () => {
@@ -224,4 +252,8 @@ function logEntry(amount: number, per100: NutrientValues): FoodEntry {
 
 function logMeal(portions: Portion[]): Entry {
   return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Meal', portions };
+}
+
+function logEnteredMeal(nutrients: NutrientValues): Entry {
+  return { id: 'entered', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Canteen', nutrients };
 }

@@ -1,5 +1,5 @@
 import { Dexie, type Table } from 'dexie';
-import { backfill, foodIdsOf, occasionAt, type Entry, type EntryDraft, type MealDraft, type Occasion } from '../domain/diary';
+import { backfill, foodIdsOf, occasionAt, type Entry, type EntryDraft, type MealOfFoodsDraft, type Occasion } from '../domain/diary';
 import { findByBarcode, filterByName, foodsToReload, type Food, type FoodDraft, type ImportedFood } from '../domain/foods';
 import { catalogOf, ingredientRecipe, type Catalog } from '../domain/catalog';
 import type { NutrientKey } from '../domain/nutrients';
@@ -157,7 +157,7 @@ export async function saveRecipe(recipe: Recipe | RecipeDraft): Promise<Written<
   });
 }
 
-export async function saveMealAsRecipe(meal: MealDraft): Promise<Written<void, DeletedFoods>> {
+export async function saveMealAsRecipe(meal: MealOfFoodsDraft): Promise<Written<void, DeletedFoods>> {
   return db.transaction('rw', db.foods, db.recipes, async () => {
     const catalog = await readCatalog();
     const deletedFoods = deletedFoodsOf(meal, catalog);

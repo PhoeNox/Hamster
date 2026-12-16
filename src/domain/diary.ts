@@ -17,17 +17,20 @@ export type FoodEntry = { id: string; kind: 'food'; time: string; occasion: Occa
 
 export type FoodEntryDraft = Omit<FoodEntry, 'id'>;
 
-export type Meal = {
-  id: string;
-  kind: 'meal';
-  time: string;
-  occasion: Occasion;
-  name: string;
-  recipeId?: string;
-  portions: Portion[];
-};
+type MealFields = { kind: 'meal'; time: string; occasion: Occasion; name: string };
 
-export type MealDraft = Omit<Meal, 'id'>;
+export type MealOfFoodsDraft = MealFields & { portions: Portion[]; recipeId?: string; nutrients?: never };
+
+/** `nutrients` holds the values of everything eaten, as entered by the user. */
+export type MealOfNutrientsDraft = MealFields & { nutrients: NutrientValues; portions?: never; recipeId?: never };
+
+export type MealDraft = MealOfFoodsDraft | MealOfNutrientsDraft;
+
+export type MealOfFoods = MealOfFoodsDraft & { id: string };
+
+export type MealOfNutrients = MealOfNutrientsDraft & { id: string };
+
+export type Meal = MealOfFoods | MealOfNutrients;
 
 export type Entry = FoodEntry | Meal;
 
@@ -94,7 +97,7 @@ export function editFoodEntry<T extends FoodEntry | FoodEntryDraft>(entry: T, am
 }
 
 export function startMeal(time: string, occasion: Occasion): MealDraft {
-  return { kind: 'meal', time, occasion, name: '', portions: [] };
+  return { kind: 'meal', time, occasion, name: '', nutrients: {} };
 }
 
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {
@@ -103,18 +106,19 @@ export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Tota
 }
 
 export function portionsOf(entry: EntryDraft): Portion[] {
-  return entry.kind === 'food' ? [entry.portion] : entry.portions;
+  return entry.kind === 'food' ? [entry.portion] : (entry.portions ?? []);
 }
 
 export function entryTotals(entry: EntryDraft, tracked: NutrientKey[]): Totals {
+  if (entry.kind === 'meal' && entry.nutrients) return sum([entry.nutrients], tracked);
   const portions = portionsOf(entry);
   return portionTotals(portions, tracked);
 }
 
 export function energyOf(entries: Entry[]): NutrientTotal {
-  // A Meal without Portions would otherwise turn an unknown energy into an incomplete 0.
-  const withPortions = entries.filter((entry) => portionsOf(entry).length > 0);
-  const [energy] = dayTotals(withPortions, ['energy']);
+  // A Meal of no Foods would otherwise turn an unknown energy into an incomplete 0.
+  const counted = entries.filter((entry) => !(entry.kind === 'meal' && entry.portions?.length === 0));
+  const [energy] = dayTotals(counted, ['energy']);
   return energy;
 }
 
@@ -135,8 +139,13 @@ export function foodIdsOf(entry: Entry): string[] {
 }
 
 export function backfill(entry: Entry, food: Food): Entry {
-  const portions = portionsOf(entry).map((portion) => backfillPortion(portion, food));
-  return entry.kind === 'meal' ? { ...entry, portions } : { ...entry, portion: portions[0] };
+  if (entry.kind === 'food') {
+    const portion = backfillPortion(entry.portion, food);
+    return { ...entry, portion };
+  }
+  if (entry.nutrients) return entry;
+  const portions = entry.portions.map((portion) => backfillPortion(portion, food));
+  return { ...entry, portions };
 }
 
 function backfillPortion(portion: Portion, food: Food): Portion {

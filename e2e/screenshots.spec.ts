@@ -49,6 +49,44 @@ test('adding a Food to a Meal', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add Food' })).toBeVisible();
 });
 
+test('logging a Meal with entered Nutrients', async ({ page }) => {
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await page.getByRole('button', { name: 'Log to Lunch' }).click();
+  await page.getByRole('button', { name: 'New Meal' }).click();
+  await expect(page.getByRole('radio', { name: 'Nutrients' })).toBeChecked();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Canteen lunch');
+  await page.getByRole('spinbutton', { name: 'Energy' }).fill('650');
+  await expect(page.getByRole('button', { name: 'Save as Recipe' })).toBeHidden();
+  await expect(page).toHaveScreenshot('meal-editor-nutrients.png');
+
+  // A Food with an invalid amount stays in the hidden list without blocking the save.
+  await page.getByRole('radio', { name: 'Foods' }).check();
+  await page.getByRole('button', { name: 'Add Food' }).click();
+  await page.getByRole('button', { name: /Banana/ }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('spinbutton', { name: 'Amount' }).fill('-1');
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await page.getByRole('radio', { name: 'Nutrients' }).check();
+  await expect(page.getByRole('spinbutton', { name: 'Energy' })).toHaveValue('650');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+  const row = page.getByRole('region', { name: 'Lunch' }).getByRole('button', { name: /Canteen lunch/ });
+  await expect(row).toHaveText(/Canteen lunch\s+Meal\s+650\s+kcal/);
+
+  // Switching the saved Meal is an unsaved change, and so is a Food left in the hidden list.
+  await row.click();
+  await expect(page.getByRole('radio', { name: 'Nutrients' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Foods' }).check();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await page.getByRole('button', { name: 'Add Food' }).click();
+  await page.getByRole('button', { name: /Banana/ }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('radio', { name: 'Nutrients' }).check();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
+});
+
 test('food entry editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Wholegrain bread' }).click();
   await expect(page.getByRole('heading', { name: 'Wholegrain bread' })).toBeVisible();
