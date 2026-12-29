@@ -1,6 +1,6 @@
 <script lang="ts">
   import { searchByName } from '../openFoodFacts/client';
-  import { productName, type OffProduct } from '../openFoodFacts/mapping';
+  import { hasName, productName, type OffProduct } from '../openFoodFacts/mapping';
   import type { Resolve } from '../openFoodFacts/resolve';
   import { t } from '../i18n/i18n.svelte';
   import { currentSettings } from './settings.svelte';
@@ -21,9 +21,10 @@
     });
   }
 
-  async function importProduct(code: string) {
+  async function importProduct(product: OffProduct) {
     status = 'busy';
-    const unresolved = await resolve(code);
+    const shownName = hasName(product, language) ? productName(product, language) : undefined;
+    const unresolved = await resolve(product.code, shownName);
     status = 'idle';
     if (unresolved) status = 'failed';
   }
@@ -57,7 +58,7 @@
     <ul class="rows">
       {#each products as product (product.code)}
         <li>
-          <button type="button" disabled={status === 'busy'} onclick={() => importProduct(product.code)}>
+          <button type="button" disabled={status === 'busy'} onclick={() => importProduct(product)}>
             {productName(product, language)}
             <span class="hint">{product.quantity ?? ''}</span>
           </button>

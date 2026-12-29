@@ -59,9 +59,9 @@
     else draft = created;
   }
 
-  async function resolve(barcode: string) {
+  async function resolve(barcode: string, shownName?: string) {
     const { trackedNutrients, language } = settings;
-    const resolution = await resolveBarcode(barcode, trackedNutrients, language);
+    const resolution = await resolveBarcode(barcode, trackedNutrients, language, shownName);
     if (resolution.kind === 'stored') pick(resolution.food);
     else if (resolution.kind === 'imported') openDraft(resolution.draft);
     else return resolution.kind;

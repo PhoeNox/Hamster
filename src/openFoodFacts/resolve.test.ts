@@ -42,6 +42,16 @@ describe('resolveBarcode', () => {
     expect(resolution).toMatchObject({ kind: 'imported', draft: { barcode: nutella.code, source: 'openFoodFacts' } });
   });
 
+  it('names the draft as the search hit showed the product, not as its record names it', async () => {
+    const body = JSON.stringify(nutella);
+    const response = new Response(body, { headers: jsonHeaders });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+
+    const resolution = await resolveBarcode(nutella.code, ['energy'], 'en', 'Nutella hazelnut spread');
+
+    expect(resolution).toMatchObject({ kind: 'imported', draft: { name: 'Nutella hazelnut spread' } });
+  });
+
   it('reports a barcode Open Food Facts does not know as unknown', async () => {
     const response = new Response('{"status":"failure"}', { status: 404, headers: jsonHeaders });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
