@@ -41,6 +41,14 @@ export function fillGaps(food: Food, product: OffProduct, tracked: NutrientKey[]
 }
 
 export function productName(product: OffProduct, language: Language): string {
+  return nameOf(product, language) ?? product.code;
+}
+
+export function hasName(product: OffProduct, language: Language): boolean {
+  return nameOf(product, language) !== undefined;
+}
+
+function nameOf(product: OffProduct, language: Language): string | undefined {
   const candidates = [
     product[`product_name_${language}`],
     product[`generic_name_${language}`],
@@ -49,7 +57,7 @@ export function productName(product: OffProduct, language: Language): string {
     product.product_name_en,
   ];
   const names = candidates.map((name) => name?.trim());
-  return names.find(Boolean) ?? product.code;
+  return names.find(Boolean);
 }
 
 function baseUnitOf(product: OffProduct): BaseUnit {
