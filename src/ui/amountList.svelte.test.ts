@@ -28,6 +28,22 @@ describe('amountList', () => {
     expect(list.items).toBeUndefined();
   });
 
+  it('scales every entered quantity in its own Unit, rounded, an empty one staying empty', () => {
+    const list = amountList([oats, milk, granola], ingredientAmounts);
+    const glass = { name: 'glass', amount: 200 };
+    list.rows[1].input = { quantity: 1, unit: glass };
+    list.rows[2].input = { quantity: null, unit: 'baseUnit' };
+
+    list.scale(3, 2);
+
+    const inputs = list.rows.map((row) => row.input);
+    expect(inputs).toEqual([
+      { quantity: 33.33, unit: 'baseUnit' },
+      { quantity: 0.67, unit: glass },
+      { quantity: null, unit: 'baseUnit' },
+    ]);
+  });
+
   it('adds and removes items', () => {
     const list = amountList([oats, milk], ingredientAmounts);
 

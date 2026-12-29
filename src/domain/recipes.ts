@@ -67,12 +67,12 @@ export function logRecipe(
   occasion: Occasion,
 ): MealOfFoods {
   const portions = resolve(recipe, servingsEaten, catalog);
-  return { id, kind: 'meal', time, occasion, name: recipe.name, recipeId: recipe.id, portions };
+  return { id, kind: 'meal', time, occasion, name: recipe.name, servings: servingsEaten, recipeId: recipe.id, portions };
 }
 
 export function recipeFromMeal(id: string, meal: MealOfFoodsDraft): Recipe {
   const ingredients = meal.portions.map((portion): Ingredient => ({ kind: 'food', foodId: portion.foodId, amount: portion.amount }));
-  return { id, name: meal.name, servings: 1, ingredients };
+  return { id, name: meal.name, servings: meal.servings, ingredients };
 }
 
 export function deletedFoodsOf(meal: MealOfFoodsDraft, catalog: Catalog): string[] {

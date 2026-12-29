@@ -17,7 +17,8 @@ export type FoodEntry = { id: string; kind: 'food'; time: string; occasion: Occa
 
 export type FoodEntryDraft = Omit<FoodEntry, 'id'>;
 
-type MealFields = { kind: 'meal'; time: string; occasion: Occasion; name: string };
+/** `servings` counts the Servings eaten, which the Portions or Nutrients hold together. */
+type MealFields = { kind: 'meal'; time: string; occasion: Occasion; name: string; servings: number };
 
 export type MealOfFoodsDraft = MealFields & { portions: Portion[]; recipeId?: string; nutrients?: never };
 
@@ -97,7 +98,7 @@ export function editFoodEntry<T extends FoodEntry | FoodEntryDraft>(entry: T, am
 }
 
 export function startMeal(time: string, occasion: Occasion): MealDraft {
-  return { kind: 'meal', time, occasion, name: '', nutrients: {} };
+  return { kind: 'meal', time, occasion, name: '', servings: 1, nutrients: {} };
 }
 
 export function portionTotals(portions: Portion[], tracked: NutrientKey[]): Totals {

@@ -2,17 +2,18 @@
   import { portionAmounts } from '../domain/amountList';
   import { entryTotals, type Meal, type MealDraft } from '../domain/diary';
   import { knownValues, type EnteredValues, type NutrientValues } from '../domain/foods';
-  import { losesAllInput, mealContentOf, mealFromForm, switchContent, type MealContent } from '../domain/mealForm';
+  import { losesAllInput, mealContentOf, mealFromForm, scaleNutrients, switchContent, type MealContent } from '../domain/mealForm';
+  import { positiveQuantity } from '../domain/units';
   import { deleteEntry, saveEntry, saveMealAsRecipe } from '../storage/db';
   import { t } from '../i18n/i18n.svelte';
   import AmountList from './AmountList.svelte';
   import { amountList } from './amountList.svelte';
   import ConfirmSheet from './ConfirmSheet.svelte';
+  import EntryFields from './EntryFields.svelte';
   import NutrientFields from './NutrientFields.svelte';
   import NutrientList from './NutrientList.svelte';
   import { editorSession, type EditorSession } from './editorSession.svelte';
   import FullScreenPage from './FullScreenPage.svelte';
-  import OccasionSelect from './OccasionSelect.svelte';
   import { currentSettings } from './settings.svelte';
 
   let {
@@ -41,6 +42,9 @@
   let name = $state(initial.name);
   let time = $state(initial.time);
   let occasion = $state(initial.occasion);
+  let servingsQuantity = $state<number | null>(initial.servings);
+  // The count of Servings the content holds: the last valid one entered.
+  let servings = initial.servings;
   let content = $state(mealContentOf(initial));
   let entered = $state<EnteredValues>({ ...initial.nutrients });
   let prefilled: NutrientValues = {};
@@ -51,7 +55,18 @@
   let askingToSave = $state(false);
   const deletedFoods = $derived(session.refusal?.reason === 'deletedFoods' ? session.refusal.foods : []);
 
-  const draft = $derived(mealFromForm(initial, { name, time, occasion, content, entered, portions: portions.items }));
+  const draft = $derived(
+    mealFromForm(initial, { name, time, occasion, servings: positiveQuantity(servingsQuantity), content, entered, portions: portions.items }),
+  );
+
+  function changeServings(quantity: number | null) {
+    servingsQuantity = quantity;
+    const next = positiveQuantity(quantity);
+    if (next === undefined) return;
+    portions.scale(servings, next);
+    ({ entered, prefilled } = scaleNutrients({ entered, prefilled }, servings, next));
+    servings = next;
+  }
 
   function showContent(next: MealContent) {
     const input = { content, entered, prefilled, portions: portions.items };
@@ -85,12 +100,22 @@
       <input bind:value={name} required />
     </label>
 
-    <label>
-      {t('time')}
-      <input type="datetime-local" bind:value={time} required />
-    </label>
-
-    <OccasionSelect bind:occasion />
+    <EntryFields bind:time bind:occasion>
+      {#snippet amount()}
+        <label>
+          {t('servingsEaten')}
+          <input
+            class="servings"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            bind:value={() => servingsQuantity, changeServings}
+            required
+          />
+        </label>
+      {/snippet}
+    </EntryFields>
 
     <div class="content-choice" role="radiogroup" aria-label={t('mealEnteredAs')}>
       {#each contents as value (value)}
@@ -156,6 +181,10 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
+  }
+
+  .servings {
+    width: 7rem;
   }
 
   .content-choice {

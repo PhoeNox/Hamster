@@ -92,6 +92,7 @@
                           {:else}
                             {t('meal')}
                           {/if}
+                          · {tCount('mealServingsOne', 'mealServings', entry.servings)}
                         {/if}
                       </span>
                     </span>

@@ -49,6 +49,18 @@ test('adding a Food to a Meal', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add Food' })).toBeVisible();
 });
 
+test('eating another Serving of a Meal', async ({ page }) => {
+  await page.getByRole('button', { name: 'Red lentil dal' }).click();
+  await page.getByRole('spinbutton', { name: 'Servings eaten' }).fill('2');
+
+  const lentils = page.getByRole('spinbutton', { name: 'Amount' }).first();
+  await expect(lentils).toHaveValue('125');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+  const dal = page.getByRole('button', { name: 'Red lentil dal' });
+  await expect(dal).toContainText('Meal, 4 Foods · 2 Servings');
+});
+
 test('logging a Meal with entered Nutrients', async ({ page }) => {
   await page.getByRole('button', { name: 'Next day' }).click();
   await page.getByRole('button', { name: 'Log to Lunch' }).click();
@@ -71,7 +83,7 @@ test('logging a Meal with entered Nutrients', async ({ page }) => {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   const row = page.getByRole('region', { name: 'Lunch' }).getByRole('button', { name: /Canteen lunch/ });
-  await expect(row).toHaveText(/Canteen lunch\s+Meal\s+650\s+kcal/);
+  await expect(row).toHaveText(/Canteen lunch\s+Meal\s+·\s+1 Serving\s+650\s+kcal/);
 
   // Saving the empty Foods asks before the entered Nutrients are lost.
   await row.click();

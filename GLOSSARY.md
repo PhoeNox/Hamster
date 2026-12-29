@@ -72,6 +72,7 @@ _Avoid_: Snapshot, frozen food
 **Meal**:
 A named Entry holding either the Portions actually eaten or, without any Portions, the Nutrients of everything eaten as entered by the user; never both.
 Portions come from a Recipe, by resolving its Ingredients to Foods scaled to the eaten amount, or are put together directly; they are changeable without touching any Recipe.
+A Meal counts the Servings eaten: those logged of its Recipe, otherwise one; changing the count scales its Portions or Nutrients alike.
 _Avoid_: Recipe instance, dish
 
 **Daily Target**:

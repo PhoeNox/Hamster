@@ -1,10 +1,12 @@
 import type { IndexableTypePart, Table } from 'dexie';
 import type { Entry } from '../domain/diary';
-import { db, storedEntry, withOccasion } from './db';
+import { db, storedEntry, withOccasion, withServings } from './db';
 import { refused, stored, type NotABackup, type Written } from './written';
 
 const format = 'hamster';
-const versionBeforeOccasions = 1;
+const oldestVersion = 1;
+const versionWithOccasions = 2;
+const versionWithServings = 3;
 
 type Tables = Record<string, unknown[]>;
 type Backup = { format: string; version: number; tables: Tables };
@@ -77,20 +79,21 @@ function parseBackup(text: string, tableNames: string[]): Tables {
   const names = Object.keys(tables).sort().join();
   const expectedNames = [...tableNames].sort().join();
   const version = backup?.version ?? 0;
-  const knownVersion = Number.isInteger(version) && version >= versionBeforeOccasions && version <= db.verno;
+  const knownVersion = Number.isInteger(version) && version >= oldestVersion && version <= db.verno;
   const valid =
     backup?.format === format &&
     knownVersion &&
     names === expectedNames &&
     Object.values(tables).every(Array.isArray);
   if (!valid) throw new Error('Not a Hamster backup');
-  return version === versionBeforeOccasions ? withOccasions(tables) : tables;
+  return upgraded(tables, version);
 }
 
-function withOccasions(tables: Tables): Tables {
-  const entries = tables.entries as { time: string }[];
-  const upgraded = entries.map(withOccasion);
-  return { ...tables, entries: upgraded };
+function upgraded(tables: Tables, version: number): Tables {
+  const entries = tables.entries as { time: string; kind: string }[];
+  const withOccasions = version < versionWithOccasions ? entries.map(withOccasion) : entries;
+  const withServingsCounted = version < versionWithServings ? withOccasions.map(withServings) : withOccasions;
+  return { ...tables, entries: withServingsCounted };
 }
 
 function withFoodIds(tables: Tables): Tables {

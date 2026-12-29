@@ -1,5 +1,5 @@
 import { portionTotals, type Meal, type MealDraft, type Occasion, type Portion } from './diary';
-import { knownValues, roundEntered, type EnteredValues, type NutrientValues } from './foods';
+import { knownValues, rescaleValues, roundEntered, type EnteredValues, type NutrientValues } from './foods';
 import type { NutrientKey } from './nutrients';
 
 /** What a Meal holds: directly entered Nutrients, or Portions of Foods. */
@@ -7,12 +7,13 @@ export type MealContent = 'nutrients' | 'foods';
 
 /**
  * The Meal editor's fields, with the input of both contents; `content` is the one shown.
- * `portions` is `undefined` while a Portion has no valid amount.
+ * `servings` is `undefined` while not a positive number, `portions` while a Portion has no valid amount.
  */
 export type MealForm = {
   name: string;
   time: string;
   occasion: Occasion;
+  servings: number | undefined;
   content: MealContent;
   entered: EnteredValues;
   portions: Portion[] | undefined;
@@ -25,18 +26,30 @@ export function mealContentOf(meal: MealDraft): MealContent {
   return meal.nutrients ? 'nutrients' : 'foods';
 }
 
-/** The edited Meal, holding only the content shown, or `undefined` while a shown Portion has no valid amount. */
+/** The edited Meal, holding only the content shown, or `undefined` while the Servings or a shown Portion have no valid amount. */
 export function mealFromForm(meal: Meal | MealDraft, form: MealForm): Meal | MealDraft | undefined {
-  const { time, occasion } = form;
+  const { time, occasion, servings } = form;
+  if (servings === undefined) return undefined;
   const name = form.name.trim();
   if (form.content === 'nutrients') {
     const { portions, recipeId, ...kept } = meal;
     const nutrients = knownValues(form.entered);
-    return { ...kept, name, time, occasion, nutrients };
+    return { ...kept, name, time, occasion, servings, nutrients };
   }
   if (!form.portions) return undefined;
   const { nutrients, ...kept } = meal;
-  return { ...kept, name, time, occasion, portions: form.portions };
+  return { ...kept, name, time, occasion, servings, portions: form.portions };
+}
+
+/** The entered and prefilled Nutrients for a changed count of Servings, scaled alike so that an unchanged prefill stays one. */
+export function scaleNutrients(
+  { entered, prefilled }: Pick<MealContentInput, 'entered' | 'prefilled'>,
+  fromServings: number,
+  toServings: number,
+): Pick<MealContentInput, 'entered' | 'prefilled'> {
+  const scaledEntered = rescaleValues(entered, fromServings, toServings);
+  const scaledPrefill = rescaleValues(prefilled, fromServings, toServings);
+  return { entered: scaledEntered, prefilled: scaledPrefill };
 }
 
 /**

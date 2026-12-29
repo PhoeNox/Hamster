@@ -1,5 +1,5 @@
 import { portionOf, type Portion } from './diary';
-import type { Food } from './foods';
+import { roundEntered, type Food } from './foods';
 import { ingredientFood, ingredientRecipe, type Catalog } from './catalog';
 import type { Ingredient, Recipe } from './recipes';
 import { amountOf, foodUnits, inBaseUnit, type AmountInput, type Units } from './units';
@@ -63,4 +63,13 @@ export function amountItems<T>(kind: AmountKind<T>, rows: AmountRow<T>[]): T[] |
     items.push(kind.withAmount(row.item, amount));
   }
   return items;
+}
+
+/** The row with its quantity scaled from one amount to another, in the Unit it was entered in. */
+export function scaledRow<T>(row: AmountRow<T>, fromAmount: number, toAmount: number): AmountRow<T> {
+  const { quantity } = row.input;
+  if (quantity === null) return row;
+  const scaled = roundEntered((quantity * toAmount) / fromAmount);
+  const input = { ...row.input, quantity: scaled };
+  return { ...row, input };
 }

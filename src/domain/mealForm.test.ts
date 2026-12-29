@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Meal, Portion } from './diary';
-import { losesAllInput, mealContentOf, mealFromForm, switchContent, type MealForm, type MealContentInput } from './mealForm';
+import { losesAllInput, mealContentOf, mealFromForm, scaleNutrients, switchContent, type MealForm, type MealContentInput } from './mealForm';
 import type { NutrientKey } from './nutrients';
 
 function portion(foodId: string, amount: number): Portion {
@@ -14,6 +14,7 @@ function breakfast(): Meal {
     time: '2026-12-13T08:00',
     occasion: 'breakfast',
     name: 'Breakfast',
+    servings: 1,
     recipeId: 'sandwich',
     portions: [portion('bread', 80), portion('butter', 10)],
   };
@@ -26,13 +27,14 @@ function canteenLunch(): Meal {
     time: '2026-12-13T12:00',
     occasion: 'lunch',
     name: 'Canteen',
+    servings: 1,
     nutrients: { energy: 650, calcium: 120 },
   };
 }
 
 function formOf(meal: Meal): MealForm {
-  const { name, time, occasion } = meal;
-  return { name, time, occasion, content: mealContentOf(meal), entered: { ...meal.nutrients }, portions: meal.portions ?? [] };
+  const { name, time, occasion, servings } = meal;
+  return { name, time, occasion, servings, content: mealContentOf(meal), entered: { ...meal.nutrients }, portions: meal.portions ?? [] };
 }
 
 describe('mealFromForm', () => {
@@ -42,13 +44,13 @@ describe('mealFromForm', () => {
     expect(mealFromForm(meal, form)).toEqual(meal);
   });
 
-  it('trims the name and takes time, Occasion and Portions', () => {
+  it('trims the name and takes time, Occasion, Servings and Portions', () => {
     const portions = [portion('bread', 120)];
-    const form: MealForm = { ...formOf(breakfast()), name: ' Brunch ', time: '2026-12-13T11:30', occasion: 'lunch', portions };
+    const form: MealForm = { ...formOf(breakfast()), name: ' Brunch ', time: '2026-12-13T11:30', occasion: 'lunch', servings: 1.5, portions };
 
     const edited = mealFromForm(breakfast(), form);
 
-    expect(edited).toEqual({ ...breakfast(), name: 'Brunch', time: '2026-12-13T11:30', occasion: 'lunch', portions });
+    expect(edited).toEqual({ ...breakfast(), name: 'Brunch', time: '2026-12-13T11:30', occasion: 'lunch', servings: 1.5, portions });
   });
 
   it('takes the entered Nutrients, an emptied field as unknown rather than 0', () => {
@@ -82,6 +84,22 @@ describe('mealFromForm', () => {
     const form: MealForm = { ...formOf(breakfast()), portions: undefined };
 
     expect(mealFromForm(breakfast(), form)).toBeUndefined();
+  });
+
+  it('has no Meal while the Servings are not a positive number', () => {
+    const form: MealForm = { ...formOf(canteenLunch()), servings: undefined };
+
+    expect(mealFromForm(canteenLunch(), form)).toBeUndefined();
+  });
+});
+
+describe('scaleNutrients', () => {
+  it('scales entered and prefilled values alike to the new Servings, rounded, an emptied field staying empty', () => {
+    const input = { entered: { energy: 300.6, protein: 7.43, fat: null }, prefilled: { energy: 300.6, protein: 7.43 } };
+
+    const scaled = scaleNutrients(input, 1, 3);
+
+    expect(scaled).toEqual({ entered: { energy: 901.8, protein: 22.29, fat: null }, prefilled: { energy: 901.8, protein: 22.29 } });
   });
 });
 

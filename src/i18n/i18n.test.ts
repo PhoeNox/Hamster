@@ -14,6 +14,10 @@ describe('counted messages', () => {
     expect(rendered).toEqual(['0 Entries without value', '1 Entry without value', '2 Entries without value']);
   });
 
+  it('render a fractional count with up to two decimals', () => {
+    expect(tCount('mealServingsOne', 'mealServings', 1 / 3)).toBe('0.33 Servings');
+  });
+
   it('cannot be fetched through t', () => {
     // @ts-expect-error a counted message renders only through tCount
     t('entryWithoutValueCount');

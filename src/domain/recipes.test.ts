@@ -107,6 +107,7 @@ describe('logRecipe', () => {
       time: '2026-12-03T12:00',
       occasion: 'dinner',
       name: 'bread',
+      servings: 0.5,
       recipeId: 'bread',
       portions: [
         { foodId: 'flour', name: 'Flour', baseUnit: 'g', amount: 50, per100: { energy: 350, protein: 10 } },
@@ -117,7 +118,7 @@ describe('logRecipe', () => {
 });
 
 describe('recipeFromMeal', () => {
-  it('creates a new Recipe named after the Meal that yields one Serving of its Portions', () => {
+  it('creates a new Recipe named after the Meal that yields the Servings of the Meal in its Portions', () => {
     const bread = recipe('bread', [food('flour', 400), food('water', 300)], 4);
     const catalog = catalogOf([flour, water], []);
     const meal = logRecipe('meal-1', bread, 0.5, catalog, '2026-12-03T12:00', 'dinner');
@@ -127,7 +128,7 @@ describe('recipeFromMeal', () => {
     expect(saved).toEqual({
       id: 'recipe-1',
       name: 'bread',
-      servings: 1,
+      servings: 0.5,
       ingredients: [food('flour', 50), food('water', 37.5)],
     });
   });

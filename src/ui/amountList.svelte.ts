@@ -1,4 +1,4 @@
-import { amountItems, amountRow, type AmountKind, type AmountRow } from '../domain/amountList';
+import { amountItems, amountRow, scaledRow, type AmountKind, type AmountRow } from '../domain/amountList';
 
 /** An editor's list of Portions or Ingredients with an amount each, rendered and edited by `AmountList.svelte`. */
 export type AmountList<T> = {
@@ -9,6 +9,8 @@ export type AmountList<T> = {
   readonly items: T[] | undefined;
   add(item: T): void;
   remove(index: number): void;
+  /** Scales every row's quantity from one amount to another. */
+  scale(fromAmount: number, toAmount: number): void;
 };
 
 /** Opens an Amount list over an editor's items; the editor reads `items` back for its Draft. */
@@ -27,6 +29,11 @@ export function amountList<T>(items: T[], kind: AmountKind<T>): AmountList<T> {
     },
     remove(index) {
       rows.splice(index, 1);
+    },
+    scale(fromAmount, toAmount) {
+      rows.forEach((row, index) => {
+        rows[index] = scaledRow(row, fromAmount, toAmount);
+      });
     },
   };
 }

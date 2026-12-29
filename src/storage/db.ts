@@ -37,9 +37,23 @@ db.version(2).upgrade((transaction) =>
     }),
 );
 
+db.version(3).upgrade((transaction) =>
+  transaction
+    .table<StoredEntry>('entries')
+    .toCollection()
+    .modify((entry, row) => {
+      row.value = withServings(entry);
+    }),
+);
+
 export function withOccasion<T extends { time: string }>(entry: T): T & { occasion: Occasion } {
   const occasion = occasionAt(entry.time);
   return { ...entry, occasion };
+}
+
+/** A Meal stored before Meals counted their Servings is one Serving. */
+export function withServings<T extends { kind: string }>(entry: T): T {
+  return entry.kind === 'meal' ? { servings: 1, ...entry } : entry;
 }
 
 export async function readSettings(browserLanguages: readonly string[]): Promise<Settings> {

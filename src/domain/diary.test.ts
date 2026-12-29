@@ -251,9 +251,9 @@ function logEntry(amount: number, per100: NutrientValues): FoodEntry {
 }
 
 function logMeal(portions: Portion[]): Entry {
-  return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Meal', portions };
+  return { id: 'meal', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Meal', servings: 1, portions };
 }
 
 function logEnteredMeal(nutrients: NutrientValues): Entry {
-  return { id: 'entered', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Canteen', nutrients };
+  return { id: 'entered', kind: 'meal', time: '2026-12-03T12:00', occasion: 'lunch', name: 'Canteen', servings: 1, nutrients };
 }

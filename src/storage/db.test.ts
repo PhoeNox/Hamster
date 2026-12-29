@@ -104,7 +104,7 @@ describe('entries', () => {
   });
 
   it('get an id when a new Meal is first saved', async () => {
-    const draft: MealDraft = { kind: 'meal', time: '2026-12-07T12:00', occasion: 'lunch', name: 'Salad', portions: [] };
+    const draft: MealDraft = { kind: 'meal', time: '2026-12-07T12:00', occasion: 'lunch', name: 'Salad', servings: 1, portions: [] };
 
     await saveEntry(draft);
 
@@ -147,6 +147,7 @@ describe('logging', () => {
         time: '2026-12-06T19:00',
         occasion: 'dinner',
         name: 'Cheese Pizza',
+        servings: 1,
         recipeId: 'cheese-pizza',
         portions: [
           { foodId: 'flour', amount: 100 },
@@ -210,7 +211,7 @@ describe('saving a Meal as a Recipe', () => {
     const oats: Food = { id: 'oats', name: 'Oats', baseUnit: 'g', per100: {}, servings: [], source: 'custom' };
     const oatPortion: Portion = { foodId: 'oats', name: 'Oats', baseUnit: 'g', amount: 60, per100: {} };
     const gonePortion: Portion = { foodId: 'gone', name: 'Old Honey', baseUnit: 'g', amount: 10, per100: {} };
-    const porridge: Meal = { id: 'porridge', kind: 'meal', time: '2026-12-03T07:00', occasion: 'breakfast', name: 'Porridge', portions: [oatPortion, gonePortion] };
+    const porridge: Meal = { id: 'porridge', kind: 'meal', time: '2026-12-03T07:00', occasion: 'breakfast', name: 'Porridge', servings: 1, portions: [oatPortion, gonePortion] };
     await saveFood(oats);
 
     const refused = await saveMealAsRecipe(porridge);

@@ -109,6 +109,8 @@ const en = {
   mealEnteredAs: 'Enter as',
   mealFoodCountOne: 'Meal, {count} Food',
   mealFoodCount: 'Meal, {count} Foods',
+  mealServingsOne: '{count} Serving',
+  mealServings: '{count} Servings',
   nutrients: 'Nutrients',
   discardChanges: 'Discard changes?',
   discard: 'Discard',
@@ -229,6 +231,8 @@ const de = {
   mealEnteredAs: 'Eingabe als',
   mealFoodCountOne: 'Mahlzeit, {count} Lebensmittel',
   mealFoodCount: 'Mahlzeit, {count} Lebensmittel',
+  mealServingsOne: '{count} Portion',
+  mealServings: '{count} Portionen',
   nutrients: 'Nährwerte',
   discardChanges: 'Änderungen verwerfen?',
   discard: 'Verwerfen',
@@ -256,7 +260,8 @@ export function plainMessage(language: Language, key: PlainKey): string {
 
 export function countedMessage(language: Language, one: CountedKey, other: CountedKey, count: number): string {
   const key = count === 1 ? one : other;
-  const digits = String(count);
+  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+  const digits = format.format(count);
   return messages[language][key].replace('{count}', digits);
 }
 

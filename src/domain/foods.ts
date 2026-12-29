@@ -27,12 +27,12 @@ export function knownValues(entered: EnteredValues): NutrientValues {
   return Object.fromEntries(known);
 }
 
-/** Rounds a calculated value to the two decimals a Nutrient field shows. */
+/** Rounds a calculated value to the two decimals an entered value keeps. */
 export function roundEntered(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function rescaleValues(entered: EnteredValues, fromAmount: number, toAmount: number): EnteredValues {
+export function rescaleValues<T extends EnteredValues>(entered: T, fromAmount: number, toAmount: number): T {
   const rescaled = Object.entries(entered).map(([key, value]) => {
     if (value == null) return [key, value];
     const exact = (value * toAmount) / fromAmount;

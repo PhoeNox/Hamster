@@ -18,6 +18,7 @@ const canteenLunch: Entry = {
   time: '2026-12-03T12:30',
   occasion: 'lunch',
   name: 'Canteen',
+  servings: 1,
   nutrients: { energy: 650, protein: 30 },
 };
 const germanSettings = { trackedNutrients: ['energy' as const], language: 'de' as const };
@@ -54,21 +55,26 @@ describe('backup', () => {
     expect(settings).toEqual(germanSettings);
   });
 
-  it('gives Entries of a backup from before Occasions the Occasion of their clock time', async () => {
+  it('gives Entries of a backup from before Occasions the Occasion of their clock time, and its Meals one Serving', async () => {
     await saveEntry(breakfast);
     const exported = await exportAll();
     const exportedText = await exported.text();
     const current = JSON.parse(exportedText) as Backup;
     const { occasion: _, ...withoutOccasion } = breakfast;
-    const tables = { ...current.tables, entries: [{ ...withoutOccasion, foodIds: ['bread'] }] };
+    const { occasion: __, servings: ___, ...canteenBefore } = canteenLunch;
+    const entries = [
+      { ...withoutOccasion, foodIds: ['bread'] },
+      { ...canteenBefore, foodIds: [] },
+    ];
+    const tables = { ...current.tables, entries };
     const older = { ...current, version: 1, tables };
     const olderText = JSON.stringify(older);
     const file = new Blob([olderText]);
 
     await importAll(file);
 
-    const entries = await readEntriesOfDay('2026-12-03');
-    expect(entries).toEqual([{ ...breakfast, occasion: 'breakfast' }]);
+    const imported = await readEntriesOfDay('2026-12-03');
+    expect(imported).toEqual([{ ...breakfast, occasion: 'breakfast' }, canteenLunch]);
   });
 
   it('lets a Food saved after import fill the gaps of its imported Entries', async () => {
