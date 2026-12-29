@@ -83,7 +83,7 @@ test('logging a Meal with entered Nutrients', async ({ page }) => {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   const row = page.getByRole('region', { name: 'Lunch' }).getByRole('button', { name: /Canteen lunch/ });
-  await expect(row).toHaveText(/Canteen lunch\s+Meal\s+·\s+1 Serving\s+650\s+kcal/);
+  await expect(row).toHaveText(/Canteen lunch\s+Meal\s+650\s+kcal/);
 
   // Saving the empty Foods asks before the entered Nutrients are lost.
   await row.click();
